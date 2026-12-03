@@ -31,11 +31,6 @@ export default function ErrorsView({
   const groups = useMemo(() => groupEvents(filtered), [filtered]);
   const chrono = useMemo(() => sortEventsChronologically(filtered), [filtered]);
 
-  if (!report) {
-    return <div className="empty-state">请先导入日志</div>;
-  }
-  if (!events.length) return <div className="empty-state">当前日志未见错误记录</div>;
-
   const activeGroup = groups.find((g) => g.key === selectedKey) || groups[0] || null;
   const activeEvent = mode === 'grouped'
     ? activeGroup?.first || null
@@ -67,6 +62,11 @@ export default function ErrorsView({
     if (activeEvent.kind === 'init' || activeEvent.kind === 'channel' || activeEvent.kind === 'lockup') return byId('triage');
     return null;
   }, [activeEvent, manualTopics, xidCode]);
+
+  if (!report) {
+    return <div className="empty-state">请先导入日志</div>;
+  }
+  if (!events.length) return <div className="empty-state">当前日志未见错误记录</div>;
 
   const aerPort = activeEvent?.kind === 'aer'
     ? (activeEvent.raw?.match(/pcieport\s+((?:[\da-f]{4}:)?[\da-f]{2}:[\da-f]{2}\.[0-7])/i)?.[1] || '')
