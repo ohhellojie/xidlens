@@ -19,77 +19,60 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ohhellojie/xidlens" alt="License"></a>
 </p>
 
----
+**日志里出现了两次 Xid 79。是两张卡各报了一次，还是同一张卡报了两次？**
 
-XidLens 在本机解析 `nvidia-bug-report`、`dmesg`、`journalctl`、`nvidia-smi` 和 `lspci` 等日志。可以查看服务器与 GPU 状态、Xid / SXid / AER 错误和 PCIe 拓扑，比较两份报告，并按行号回查原文。
+XidLens 把 NVIDIA 驱动日志里的错误、PCI 地址和 GPU 清单关联起来。选中一条记录，就能沿着行号回到原文，查看前后发生了什么。拿到第二份报告后，还可以核对同一张卡的状态变化。
 
-[![设备状态：服务器概览、GPU 清单、异常标记与右侧设备详情](docs/images/devices.jpg)](docs/images/devices.jpg)
+[![设备状态页，左侧是 GPU 清单，右侧列出所选设备的身份、链路和错误记录](docs/images/devices.jpg)](docs/images/devices.jpg)
 
-截图使用合成日志。
+*界面截图使用合成数据。下方练习使用独立的三卡样例。*
 
-## 快速开始
+## 试一份 47 行的日志
 
-1. 从 [Releases](https://github.com/ohhellojie/xidlens/releases/latest) 下载最新的 Windows x64 便携 ZIP 包。
-2. 解压后双击 `XidLens.exe` 启动（免安装）。
-3. 点击顶部「导入日志」，选择日志文件或压缩包即可开始分析。
+1. 下载 [Windows x64 便携包](https://github.com/ohhellojie/xidlens/releases/latest)，解压到可写目录，运行 `XidLens.exe`。需要 Windows 10 或 11 和 Microsoft Edge WebView2 Runtime。
+2. 打开 [demo.txt](app/demo.txt)，在 GitHub 文件页下载原始文件。点击「导入日志」，选择该文件。
+3. 打开「错误记录」，切换到「按时间顺序」。依次选中两条记录，点击右侧的行号，查看第 [45、46 行](app/demo.txt#L45-L46)，核对两条 Xid 79 的 PCI 地址。
 
-已在使用 XidLens 的用户可从左下角「软件更新」下载并安装新版。软件默认自动检查更新。
+两条记录都指向 `0000:c1:00.0`，在这份报告中对应 **GPU 2**。不过，同一设备在[第 32 行](app/demo.txt#L32)和[第 42 行](app/demo.txt#L42)的型号并不一致。[继续核对型号和 ECC 计数 →](docs/usage.md#核对样例中的三张卡)
 
-> **运行环境**：Windows 10 / Windows 11 x64，需已安装 Microsoft Edge WebView2 Runtime（Windows 11 默认自带）。界面为简体中文，日志全程仅在本机解析，不上传任何日志数据。
+## 从错误记录追到原文
 
-## 核心功能
+「按类型聚合」适合找重复出现的错误，「按时间顺序」适合还原事件先后。查看 Xid、NVSwitch SXid、驱动初始化失败或 PCIe AER 时，可以按设备筛选，打开原文，再进入完整日志搜索上下文。
 
-### 1. 设备状态与异常筛选
-- 自动提取服务器 SN、机型、驱动版本与 GPU 清单（型号、PCI 地址、槽位参考、SN、UUID、PCIe 链路速率与位宽、未纠 ECC 与行重映射状态）。
-- 按 SN、UUID 或 PCI 地址搜索，筛选异常设备，查看状态检查或将设备清单复制到 Excel。
+[![错误记录页展示 Xid 分组、原始日志和中英文目录说明](docs/images/errors.png)](docs/images/errors.png)
 
-### 2. 错误记录与官方 Xid 对照
-- 支持「按类型聚合」与「按时间顺序」浏览 Xid、NVSwitch SXid、驱动初始化失败与 PCIe AER 记录，并按设备筛选。
-- 查看原始日志片段和行号，并核对 NVIDIA Xid Catalog 的中英文说明、即时操作和调查操作。可打开相关手册章节或 Xid 条目。
+按 `Ctrl+K` 搜索 Xid 目录，查看中英文说明、Xid 144–150 解码表和关联的 Xid 154。需要进一步排查时，可从[交互式分流图](docs/images/manual.jpg)进入手册对应章节。
 
-[![错误记录：按类型聚合错误并对照 NVIDIA 官方 Xid Catalog 双语说明与处理建议](docs/images/errors.png)](docs/images/errors.png)
+## 两张卡经过同一座 PCIe 桥吗？
 
-### 3. 机器拓扑与自动推导互联矩阵
-- 同时提供 **PCIe 连接树** 与 **互联矩阵**，支持 `GPU ↔ GPU` 及 `GPU ↔ 网卡` 视角切换。
-- 除解析 `nvidia-smi topo -m` / `-mp` 外，当 `nvidia-bug-report.sh` 缺少 `topo -m` 时，自动基于 `lspci -t` / `lspci -Dnnvv` 桥结构与 NUMA 节点推导 PCIe 互联矩阵（`PIX / PXB / PHB / NODE / SYS`），并在右侧可视化公共上游路径与两端链路信息。
+在「机器拓扑」里选择 GPU 与另一张 GPU 或网卡的交叉格，右侧会展开两端路径。先看矩阵来源，再解读连接类型。
 
-[![机器拓扑：基于 lspci 自动推导的 PCIe 互联矩阵与右侧路径分叉图](docs/images/topology.jpg)](docs/images/topology.jpg)
-
-### 4. 日志对比与原文抽屉
-- **日志对比**：按唯一 SN 或 UUID 匹配两份报告中的 GPU。选择变化字段后，可并排查看基准和当前报告的原文与各自的行号。长日志行可横向滚动。
-- **原文抽屉与完整日志**：点击分析结果中的任意行号，即可在右侧滑出原文抽屉就地核对，并一键切入支持虚拟滚动、`Ctrl+F` 搜索、`Ctrl+G` 行号跳转和异常定位的完整日志阅读器。
-
-[![原文对照：并排查看两份报告的累计未纠 ECC 日志与行号](docs/images/compare.jpg)](docs/images/compare.jpg)
-
-### 5. 官方 Xid 目录与交互式排查手册
-- 内置 **NVIDIA Xid Catalog**（支持 `Ctrl+K` 速查、中英文切换、Xid 144–150 解码表及关联 Xid 154）与 **GPU Debug Guidelines** 排查手册。
-- 「GPU 节点分流流程」内置中英双语、深浅主题自适应的官方分流流程图（图 1～图 3），支持放大查看与点击节点直达对应排查章节。
-
-[![排查手册：GPU 节点分流流程内置双语交互式流程图，支持放大与节点跳转](docs/images/manual.jpg)](docs/images/manual.jpg)
-
-## 支持格式与数据目录
-
-| 类别 | 说明 |
+| 来源 | 能读到什么 |
 | --- | --- |
-| **输入格式** | `nvidia-bug-report`、`dmesg`、`journalctl`、`nvidia-smi`、`lspci`、`dcgmi diag --json` 等文本及 `.gz` / `.zip` / `.tar` / `.tgz` 压缩包 |
-| **导出格式** | 设备清单复制到 Excel 或导出 `TSV`；排障摘要导出 `TXT`；完整解析结果导出 `JSON` |
-| **本机存储** | 报告、日志副本、规则与设置保存在程序同目录 `runtime/` 文件夹中；覆盖升级 EXE 时请保留该目录 |
-| **在线更新** | 左下角「软件更新」可统一检查软件本体、NVIDIA Xid 解析规则、Xid 目录与排查手册更新；自动检查可关闭，下载与安装均需确认 |
+| `nvidia-smi topo -m` 或 `-mp` | 日志中记录的矩阵。`-mp` 只显示 PCIe 路径。 |
+| `lspci` 与 NUMA 信息 | 根据桥层级和节点归属推导 PCIe 路径。推导结果不包含 NVLink。 |
 
-## 文档导航
+[![互联矩阵中选中 GPU 0 和 GPU 2，右侧展开两端的上游路径](docs/images/topology.jpg)](docs/images/topology.jpg)
 
-| 文档 | 内容 |
-| --- | --- |
-| [使用说明](docs/usage.md) | 界面操作、视图说明与导出步骤 |
-| [状态、异常检查与机器拓扑](docs/diagnostics.md) | 状态判定范围、`lspci` 拓扑推导原理与采集命令 |
-| [结构化诊断结果与事件](docs/structured-events.md) | DCGM JSON、NVSwitch SXid 与实验性 GOE 解析说明 |
-| [资料更新](docs/reference-packages.md) | Xid 目录与排查手册 JSON 资料包格式及独立发布方式 |
-| [离线与在线 Xid 规则](docs/catalog.md) | 在线规则同步与离线 XLSX/JSON 规则生成方式 |
-| [源码运行与构建](docs/development.md) | 从源码启动、测试套件、Windows 打包与隐私校验 |
-| [贡献说明](CONTRIBUTING.md) | 反馈问题规范、日志脱敏要求与提交指南 |
+## 两次采集之间，什么变了？
 
-反馈解析问题或建议请提交 [Issue](https://github.com/ohhellojie/xidlens/issues/new?template=bug_report.yml)，并附上已脱敏的最小复现日志片段。完整版本演变见 [CHANGELOG.md](CHANGELOG.md)。
+「日志对比」按唯一的 GPU 序列号或 UUID 配对，默认只显示变化项。点击「对比两侧原文」，把基准和当前报告的字段、数值与行号放在一起核对。比较累计 ECC 计数时，先确认两次采集覆盖同一统计周期。
 
-## 许可证与声明
+[![两份报告中同一块 GPU 的累计未纠 ECC 计数与原文行号](docs/images/compare.jpg)](docs/images/compare.jpg)
 
-本项目源代码采用 [MIT](LICENSE) 许可证开源。内置中文 Xid 目录与排查手册为基于 NVIDIA 官方公开文档整理的非官方译文，均保留官方来源链接；第三方组件及资料权利详见 [NOTICE.md](NOTICE.md)。
+## 文件与隐私
+
+- **导入**　支持 `nvidia-bug-report`、`dmesg`、`journalctl`、`nvidia-smi`、`lspci` 和 DCGM 诊断 JSON 等文件，可直接读取 `.gz`、`.zip`、`.tar`、`.tar.gz` 和 `.tgz`。
+- **导出**　设备清单可复制到 Excel 或导出 TSV，排障摘要为 TXT，完整记录为 JSON。对外分享前请检查设备标识和原文片段。
+- **本地保存**　日志在本机解析。便携版默认把日志副本、报告、规则和设置放在程序旁的 `runtime/`，手动升级时请保留该目录。
+- **联网更新**　「软件更新」可分别检查应用、解析规则、中文目录和排查手册。软件自动检查默认开启，可在此关闭。
+
+## 文档与反馈
+
+[使用指南](docs/usage.md) · [状态判定与拓扑采集](docs/diagnostics.md) · [DCGM、SXid 与实验性 GOE](docs/structured-events.md)
+
+[Xid 规则](docs/catalog.md) · [资料包更新](docs/reference-packages.md) · [源码与构建](docs/development.md) · [贡献指南](CONTRIBUTING.md)
+
+遇到解析问题，请在 [Issue](https://github.com/ohhellojie/xidlens/issues/new?template=bug_report.yml) 中附上能复现问题的最小脱敏片段，并说明预期结果和实际结果。
+
+源码采用 [MIT 许可证](LICENSE)。中文 Xid 目录与排查手册由 NVIDIA 公开文档翻译整理，属于非官方译文，保留原始来源。第三方组件和资料的权利归属见 [NOTICE](NOTICE.md)。
