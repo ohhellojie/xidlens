@@ -15,7 +15,7 @@ def sources(root):
              and p.suffix not in {'.pyc', '.pyo'}]
     paths.extend((root / 'licenses').glob('*.txt'))
     paths += [root / name for name in ('requirements-desktop.txt', 'requirements-build.txt',
-              'tools/build_windows.py', 'tools/build_receipt.py', 'tools/privacy_guard.py',
+              'tools/build_windows.py', 'tools/package_knowledge.py', 'tools/build_receipt.py', 'tools/privacy_guard.py',
               'tools/create_icon.py', 'tools/license_bundle.py', 'NOTICE.md', 'LICENSE', '.privacy-policy.json', 'packaging/windows-version.txt')]
     return {p.relative_to(root).as_posix(): sha(p) for p in sorted(paths)}
 

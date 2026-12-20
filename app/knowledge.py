@@ -125,6 +125,8 @@ def validate(raw,kind):
             out['en']=en_topics
         content=out
     result={'schema':1,'kind':kind,'version':version,'updatedAt':stamp,'publisher':'XidLens','sources':sources,'content':content}
+    for field in ('license','notice'):
+        if field in data:result[field]=text(data[field],field,256)
     if 'scope' in data:result['scope']=text(data['scope'],'适用范围',256)
     return result
 

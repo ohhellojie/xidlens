@@ -89,7 +89,7 @@ python tools/package_release.py
 
 检查 PyInstaller 产物时请使用与构建时相同的 Python 小版本，以便读取压缩代码对象中的源码路径。发布脚本遇到无法读取或不支持的容器会停止打包。
 
-解析规则和中文资料可独立更新，分别见[离线与在线规则](catalog.md)和[资料包构建](reference-packages.md)。HTTPS 下载使用随软件打包的 certifi 证书库，企业代理的证书链也需要通过该证书库校验。
+外部解析规则和双语资料可独立更新，分别见[离线与在线规则](catalog.md)和[资料包构建](reference-packages.md)。HTTPS 下载使用随软件打包的 certifi 证书库，企业代理的证书链也需要通过该证书库校验。
 
 ## 提交前检查
 

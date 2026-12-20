@@ -78,7 +78,7 @@ export default function KnowledgeView({
     const activeCode = xidMatches.includes(selectedCode) ? selectedCode : (xidMatches[0] || '');
     const item = activeCode ? (xidData[lang]?.codes?.[activeCode] || xidData.cn.codes[activeCode]) : null;
     const actions = item ? displayXidActions(item, lang) : [];
-    const relatedTopics = activeCode ? cnTopics.filter(t => (t.related || []).includes(activeCode) && t.id !== 'reset') : [];
+    const relatedTopics = activeCode ? cnTopics.filter(t => (t.related || []).includes(activeCode)) : [];
     const decodeRows = activeCode && Number(activeCode) >= 144 && Number(activeCode) <= 150
       ? (xidData.extra?.['Xid 144-150 Decode'] || []).slice(1).filter((r) => String(r[0]) === activeCode)
       : [];
@@ -145,7 +145,7 @@ export default function KnowledgeView({
 
               {unused.has(activeCode) && (
                 <div className="note">
-                  当前目录标记为未使用。<a href={LEGACY_XID_URL} target="_blank" rel="noreferrer" style={{ marginLeft: 8 }}>旧版目录</a>
+                  此编号可能出现在历史日志中。<a href={LEGACY_XID_URL} target="_blank" rel="noreferrer" style={{ marginLeft: 8 }}>旧版目录</a>
                 </div>
               )}
 
@@ -206,12 +206,12 @@ export default function KnowledgeView({
                   </div>
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, gap: 12 }} className="muted">
-                  <span>NVIDIA Xid Catalog · v{xidPkg.version}</span>
+                  <span>XidLens · v{xidPkg.version}</span>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
                     {guideRows.length > 0 && (
                       <button className="link-btn" onClick={() => setGuideOpen(true)}>字段说明</button>
                     )}
-                    <a href={xidPkg.sources?.[0]?.url || OFFICIAL_XID_URL} target="_blank" rel="noreferrer">官方来源</a>
+                    <a href={xidPkg.sources?.[0]?.url || OFFICIAL_XID_URL} target="_blank" rel="noreferrer">技术参考</a>
                   </div>
                 </div>
               </section>
@@ -231,7 +231,7 @@ export default function KnowledgeView({
               <details key={idx} className="manual-extract">
                 <summary className="mono">{row[1]} · {row[4]} · {row[10]}</summary>
                 <div className="kv-list" style={{ marginTop: 10 }}>
-                  {['Xid', '子代码', 'IntrInfo (R575 前)', 'IntrInfo (R575 起)', 'ErrorStatus', '恢复操作', '操作 2 (R575 前)', '操作 2 (R575 起)', '操作 2', '调查操作', '严重程度', '硬件／软件', '本地／远端'].map((label, j) => (
+                  {['Xid', '子代码', 'IntrInfo (R575 前)', 'IntrInfo (R575 起)', 'ErrorStatus', '响应建议', '备选 (R575 前)', '备选 (R575 起)', '备选', '排查方向', '严重程度', '涉及层面', '关联线索'].map((label, j) => (
                     j > 1 && row[j] ? (
                       <div className="kv-row" key={j}><span>{label}</span><span className="mono">{row[j]}</span></div>
                     ) : null
@@ -247,9 +247,9 @@ export default function KnowledgeView({
             <table className="manual-table">
               <thead>
                 <tr>
-                  <th style={{ width: 136 }}>工作表</th>
-                  <th style={{ width: 168 }}>列名称</th>
-                  <th>说明</th>
+                  <th style={{ width: 136 }}>场景</th>
+                  <th style={{ width: 168 }}>核对项</th>
+                  <th>读法</th>
                 </tr>
               </thead>
               <tbody>

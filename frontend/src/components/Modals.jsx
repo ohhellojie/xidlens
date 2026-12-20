@@ -406,12 +406,16 @@ export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onC
         {app?.state === 'available' && app.release.notes && (
           <pre className="code-box update-notes">{app.release.notes}</pre>
         )}
-        <UpdateRow name="NVIDIA Xid 解析规则" status={rules?.message}>
+        <UpdateRow name="NVIDIA 外部规则" status={rules?.message || '按需从 NVIDIA 下载，仅在本机使用'}>
+          {rules?.state !== 'available' && (
+            <button className="btn sm" disabled={checking || busy || !online}
+              onClick={() => onOnlineAction('check-rules')}>单独检查</button>
+          )}
           {rules?.state === 'available' && (
             <button className="btn sm" onClick={() => onOnlineAction('apply-rules')}>应用规则</button>
           )}
         </UpdateRow>
-        {[['xid', 'Xid 中文目录'], ['manual', 'GPU 排查手册']].map(([kind, name]) => {
+        {[['xid', 'Xid 双语目录'], ['manual', 'GPU 排查手册']].map(([kind, name]) => {
           const item = knowledgeStatus?.[kind];
           return (
             <UpdateRow

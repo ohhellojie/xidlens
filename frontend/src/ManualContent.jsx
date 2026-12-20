@@ -20,7 +20,7 @@ function Extract({ code, data, xidMeta, lang = 'cn' }) {
           </section>
         ))}
         <p className="extract-source muted">
-          {en ? `NVIDIA Xid Catalog v${xidMeta.version}` : `中文 Xid 资料 v${xidMeta.version}`}
+          {en ? `XidLens Xid Index v${xidMeta.version}` : `XidLens 双语目录 v${xidMeta.version}`}
         </p>
       </div>
     </details>
@@ -43,11 +43,6 @@ export default function ManualContent({ current, lang = 'cn', onTopic, onXid, on
     const list = figuresByStep.get(fig.step) || [];
     list.push(fig);
     figuresByStep.set(fig.step, list);
-  }
-
-  function jumpToFigure(figId) {
-    const el = document.getElementById(`manual-fig-${figId}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   async function copy(code) {
@@ -77,9 +72,7 @@ export default function ManualContent({ current, lang = 'cn', onTopic, onXid, on
                   key={fig.id}
                   figure={{ ...fig, caption: fig.caption || title }}
                   lang={lang}
-                  compactHead
                   onTopic={onTopic}
-                  onFigure={jumpToFigure}
                 />
               ))}
               {isLongText && (
@@ -112,7 +105,7 @@ export default function ManualContent({ current, lang = 'cn', onTopic, onXid, on
                 {sources.triage && (
                   <>
                     {' '}
-                    <a href={sources.triage[1]} target="_blank" rel="noreferrer">{en ? 'Source' : '平台表原文'}</a>
+                    <a href={sources.triage[1]} target="_blank" rel="noreferrer">{en ? 'Source' : '技术参考'}</a>
                   </>
                 )}
               </div>

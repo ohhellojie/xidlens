@@ -67,7 +67,7 @@ In **连接拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace bo
 - **Input** — Import `nvidia-bug-report`, `dmesg`, `journalctl`, `nvidia-smi`, `lspci` and DCGM diagnostic JSON. Supported archives include `.gz`, `.zip`, `.tar`, `.tar.gz` and `.tgz`.
 - **Export** — Copy the inventory to Excel or save it as CSV. Export the full report as JSON or the original log as TXT. Check identifiers and raw log content before sharing.
 - **Storage** — The portable app keeps log copies, reports, rules and settings in `runtime/` beside the executable by default. Keep this folder when upgrading manually.
-- **Network access** — Open **偏好设置 → 软件与资料版本** (Updates) to check for app, parser rule, Chinese catalog and guide updates. Automatic app update checks are enabled by default and can be turned off here.
+- **Network access** — Open **偏好设置 → 软件与资料版本** (Updates) to check for app, bilingual index and guide updates. External NVIDIA rules have a separate, opt-in check. Automatic app update checks are enabled by default and can be turned off here.
 
 ## Documentation and feedback
 
@@ -83,4 +83,4 @@ To [report a parsing issue](https://github.com/ohhellojie/xidlens/issues/new?tem
 
 After v2.1.0, original XidLens code in this repository is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). Commercial use is permitted. Follow the corresponding source requirements when distributing the program. If you modify it and your version supports remote network interaction, prominently offer those users access to its corresponding source at no charge.
 
-[The v2.1.0 release](https://github.com/ohhellojie/xidlens/tree/v2.1.0) and earlier MIT releases retain their [original terms](licenses/XidLens-MIT-LICENSE.txt). Third-party components, NVIDIA materials and translations have separate terms. Alternative licensing requires a separate agreement. See [scope and dependency notices](NOTICE.md).
+[The v2.1.0 release](https://github.com/ohhellojie/xidlens/tree/v2.1.0) and earlier MIT releases retain their [original terms](licenses/XidLens-MIT-LICENSE.txt). Original XidLens text and diagrams in the bilingual index and guide are under AGPL-3.0-only from reference version 2.0.0. Third-party components and external publications retain their own terms. Alternative licensing requires a separate agreement. See [scope and dependency notices](NOTICE.md).

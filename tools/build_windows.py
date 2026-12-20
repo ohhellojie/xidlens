@@ -1,5 +1,6 @@
 """Build a portable Windows GUI executable without machine-specific paths."""
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -8,6 +9,7 @@ import importlib.metadata
 from create_icon import create_icon
 from build_receipt import write as write_receipt
 from privacy_guard import Guard
+from package_knowledge import release_package
 from license_bundle import bundled_text, notices
 
 def main():
@@ -29,6 +31,12 @@ def main():
     dist = root / ('dist/preview' if args.preview else 'dist')
     if not args.catalog.is_file():
         ap.error('Catalog file not found')
+    if not args.preview and args.catalog.resolve() != (root/'app/xid_catalog.json').resolve():
+        ap.error('Use --preview for local rule files. Release builds use the bundled catalog.')
+    bundled = release_package(root/'app/knowledge/xid.json', 'xid')
+    release_package(root/'app/knowledge/manual.json', 'manual')
+    if not args.preview and json.loads(args.catalog.read_bytes()) != bundled['content']['cn']:
+        ap.error('The release parser catalog must match the bundled XidLens index.')
     env = os.environ.copy()
     env['PYINSTALLER_CONFIG_DIR'] = str(root/'build/pyinstaller-cache')
     icon = root/'build/XidLens.ico'
@@ -46,7 +54,8 @@ def main():
                '--exclude-module', 'markupsafe', '--exclude-module', 'jinja2',
                '--exclude-module', 'PyQt5', '--exclude-module', 'PySide6']
     command += ['--add-data', f'{root/"app/logo.png"}:.']
-    command += ['--add-data', f'{root/"app/web"}:web', '--add-data', f'{root/"app/knowledge"}:knowledge']
+    command += ['--add-data', f'{root/"app/web"}:web', '--add-data', f'{root/"app/knowledge/xid.json"}:knowledge',
+                '--add-data', f'{root/"app/knowledge/manual.json"}:knowledge']
     # A stage preserves the expected filename for optional local catalogs.
     import shutil
     stage = root/'build/catalog'

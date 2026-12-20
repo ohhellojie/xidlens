@@ -45,7 +45,7 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 
 [![GPU 5 的事件分组、4 条 Xid 48 原文和 ECC 读数](docs/images/errors.png)](docs/images/errors.png)
 
-按 `Ctrl+K` 搜索 Xid 目录，查看中英文说明、Xid 144–150 解码表和关联的 Xid 154。需要进一步排查时，可从交互式分流图进入手册对应章节。
+按 `Ctrl+K` 搜索 Xid 目录，查看中英文说明、Xid 144–150 解码表和关联的 Xid 154。需要进一步排查时，可在[排查手册](docs/images/manual.jpg)按现象进入对应章节。
 
 ## 两张卡经过同一座 PCIe 桥吗？
 
@@ -69,7 +69,7 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 - **导入**　支持 `nvidia-bug-report`、`dmesg`、`journalctl`、`nvidia-smi`、`lspci` 和 DCGM 诊断 JSON 等文件，可直接读取 `.gz`、`.zip`、`.tar`、`.tar.gz` 和 `.tgz`。
 - **导出**　设备清单可复制到 Excel 或导出 CSV。完整报告保存为 JSON，原始日志保存为 TXT。分享前请核对设备标识及日志内容。
 - **本地保存**　日志在本机解析。便携版默认把日志副本、报告、规则和设置放在程序旁的 `runtime/`，手动升级时请保留该目录。
-- **联网更新**　「偏好设置 → 软件与资料版本」可分别检查应用、解析规则、中文目录和排查手册。软件自动检查默认开启，可在此关闭。
+- **联网更新**　「偏好设置 → 软件与资料版本」可检查应用、双语目录和排查手册。NVIDIA 外部解析规则需单独检查。软件自动检查默认开启，可在此关闭。
 
 ## 文档与反馈
 
@@ -83,4 +83,4 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 
 本仓库的 XidLens 自有代码在 v2.1.0 之后采用 [GNU AGPL 第 3 版](LICENSE)（`AGPL-3.0-only`）。允许商业使用。分发程序时须遵守相应的源码提供义务。若修改后的程序支持网络交互，须向通过网络与其交互的用户显著提供免费获取该版本对应源码的方式。
 
-[已发布的 v2.1.0](https://github.com/ohhellojie/xidlens/tree/v2.1.0) 及更早的 MIT 版本保留[原许可](licenses/XidLens-MIT-LICENSE.txt)。第三方组件、NVIDIA 资料及译文另有权利归属。其他授权须另行取得。详见[许可范围与依赖说明](NOTICE.md)。
+[已发布的 v2.1.0](https://github.com/ohhellojie/xidlens/tree/v2.1.0) 及更早的 MIT 版本保留[原许可](licenses/XidLens-MIT-LICENSE.txt)。自编双语目录与手册从资料版 2.0.0 起采用相同的 AGPL 许可。第三方组件和外部资料适用各自条款。其他授权须另行取得。详见[许可范围与依赖说明](NOTICE.md)。

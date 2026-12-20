@@ -315,7 +315,7 @@ export default function App() {
   async function checkUpdates() {
     setCheckingUpdates(true);
     try {
-      const paths = ['/api/online/check-rules', '/api/knowledge/xid/check', '/api/knowledge/manual/check'];
+      const paths = ['/api/knowledge/xid/check', '/api/knowledge/manual/check'];
       if (online?.app?.state !== 'ready') paths.push('/api/online/check-app');
       const results = await Promise.allSettled(paths.map((path) => postJson(path)));
       await Promise.all([refreshOnline(), refreshKnowledgeStatus()]);

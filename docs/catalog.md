@@ -1,8 +1,8 @@
 # 离线与在线 Xid 规则
 
-默认使用内置中文 Xid 规则。左侧「Xid 目录」提供官方中英文对照，「排查手册」按主题整理步骤、交互式流程图与参考命令。
+默认解析规则和「Xid 目录」使用同一份 XidLens 中文说明。目录也提供英文说明。手册从现象出发，提供排查步骤、交互图和参考命令。
 
-在线更新可在左下角「偏好设置 → 软件与资料版本」中点击「检查更新」，获取并应用最新的 NVIDIA 官方 Xid 解析规则。新规则用于之后导入和重新解析的报告，每份报告会记录解析时使用的说明与来源；规则配置保存在 `runtime/rules`，重启后继续生效。
+如需在本机使用外部规则，在「偏好设置 → 软件与资料版本 → NVIDIA 外部规则」点「单独检查」。程序会从 NVIDIA 获取工作簿，仍需点击「应用规则」才会切换。普通「检查更新」不会获取工作簿。新规则用于之后导入和重新解析的报告，每份报告会记录解析时使用的说明与来源；规则配置保存在 `runtime/rules`，重启后继续生效。
 
 如需使用自有或离线准备的 XLSX 表格（需包含 `Xids` 和 `Resolution Buckets` 工作表，沿用官方表格列次序），可通过下方命令行生成本地规则文件。
 
@@ -72,10 +72,10 @@ $env:XIDLENS_CATALOG = (Resolve-Path app/xid_catalog.local.json).Path
 python app/main.py
 ```
 
-构建带自有规则的 Windows EXE：
+带自有规则的构建仅供本地预览。正式构建使用已核对的内置规则。
 
 ```sh
-python tools/build_windows.py --catalog app/xid_catalog.local.json
+python tools/build_windows.py --preview --catalog app/xid_catalog.local.json
 ```
 
 生成器检查工作表及编号，保留来源文件名、SHA-256、行号和架构字段。

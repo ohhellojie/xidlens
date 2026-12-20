@@ -85,15 +85,17 @@ class ReferenceUpdatesTests(unittest.TestCase):
             with self.assertRaises(ValueError):knowledge.checked(json.dumps(pack).encode(),'manual')
 
     def test_release_selection_ignores_other_assets_old_versions_and_drafts(self):
-        row,raw=release('xid',self.updated('xid'))
-        self.assertIsNotNone(knowledge.candidate([row],'xid','1.0.0'))
+        current=self.store.data['xid']['version']
+        newer=self.updated('xid')
+        row,raw=release('xid',newer)
+        self.assertIsNotNone(knowledge.candidate([row],'xid',current))
         for mutate in (lambda r:r.update(draft=True),lambda r:r.update(prerelease=True),
                        lambda r:r['assets'][0].update(digest=''),
                        lambda r:r['assets'][0].update(browser_download_url='https://github.com/other/file'),
                        lambda r:r['assets'][0].update(size=knowledge.MAX_PACKAGE+1)):
-            bad=copy.deepcopy(row);mutate(bad);self.assertIsNone(knowledge.candidate([bad],'xid','1.0.0'))
-        self.assertIsNone(knowledge.candidate([row],'manual','1.0.0'))
-        self.assertIsNone(knowledge.candidate([row],'xid','1.0.1'))
+            bad=copy.deepcopy(row);mutate(bad);self.assertIsNone(knowledge.candidate([bad],'xid',current))
+        self.assertIsNone(knowledge.candidate([row],'manual',current))
+        self.assertIsNone(knowledge.candidate([row],'xid',newer['version']))
 
     def test_cancel_and_concurrent_actions_keep_previous_data(self):
         pack=self.updated('manual');raw=self.check('manual',pack);gate=threading.Event();entered=threading.Event()
@@ -114,11 +116,12 @@ class ReferenceUpdatesTests(unittest.TestCase):
         self.assertEqual(loaded.data['manual'],pack);self.assertTrue(loaded.warning['manual']);self.assertEqual(path.read_text(),'{broken')
 
     def test_schema_valid_tampering_fails_saved_checksum(self):
+        original=self.store.data['xid']
         pack=self.updated('xid');self.apply('xid',self.check('xid',pack))
         path=self.root/'knowledge/xid/active.json';saved=json.loads(path.read_bytes())
         saved['package']['content']['cn']['codes']['79']['title']='modified';path.write_text(json.dumps(saved))
         loaded=knowledge.KnowledgeStore(self.root)
-        self.assertEqual(loaded.data['xid']['version'],'1.0.0');self.assertTrue(loaded.warning['xid'])
+        self.assertEqual(loaded.data['xid'],original);self.assertTrue(loaded.warning['xid'])
 
     def test_rules_and_reports_are_not_modified(self):
         for name in ('rules/active.json','results/report.json'):

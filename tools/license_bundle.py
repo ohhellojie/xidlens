@@ -9,7 +9,7 @@ STATIC = (
     'XidLens-MIT-LICENSE.txt', 'PHOSPHOR-LICENSE.txt', 'LUCIDE-LICENSE.txt',
     'PCRE2-LICENSE.txt', 'WEBVIEW2-LICENSE.txt', 'WEBVIEW2-NOTICE.txt',
     'PROXY-TOOLS-LICENSE.txt', 'WERKZEUG-LICENSE.txt', 'DOMJSON-LICENSE.txt',
-    'TCL-LICENSE.txt',
+    'TCL-LICENSE.txt', 'NVIDIA-DRIVER-LICENSE.txt',
 )
 PYTHON_PACKAGES = (
     'pyinstaller', 'pywebview', 'pythonnet', 'clr_loader', 'cffi', 'pycparser',

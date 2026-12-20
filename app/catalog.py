@@ -139,7 +139,14 @@ class CatalogStore:
         self.data=copy.deepcopy(initial if initial is not None else DEFAULT);self.origin=self.data.pop('_origin','builtin' if initial is None or self.data==DEFAULT else 'imported');self.imported_at='';self.warning=warning
         if self.path.exists():
             try:
-                saved=read_json(self.path.read_bytes());data=validate(saved['catalog'],allow_empty=True)
+                saved=read_json(self.path.read_bytes())
+                # A reset selects the bundled rules, not a frozen copy from an earlier build.
+                if isinstance(saved,dict) and saved.get('origin')=='builtin':
+                    if self.origin!='builtin':
+                        self.data=copy.deepcopy(DEFAULT)
+                        self.origin='builtin'
+                    return
+                data=validate(saved['catalog'],allow_empty=True)
                 stamp=text(saved.get('importedAt',''),'导入时间',64)
                 self.data=data if data['codes'] else copy.deepcopy(DEFAULT);self.imported_at=stamp if data['codes'] else '';self.warning=''
                 origin=saved.get('origin');self.origin=origin if origin in ('builtin','imported','official') else ('builtin' if self.data==DEFAULT else 'official' if self.data.get('provider')=='NVIDIA' else 'imported')
