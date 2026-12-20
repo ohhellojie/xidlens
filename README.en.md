@@ -19,17 +19,19 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ohhellojie/xidlens" alt="License"></a>
 </p>
 
-**Two Xid 79 events appear in a log. Did two GPUs report one event each, or did the same GPU report both?**
+XidLens analyzes NVIDIA logs locally on Windows. Trace a PCI address to the GPU that reported an error, open the original log line, then use the serial number or UUID to follow that GPU across captures.
 
-XidLens connects NVIDIA driver events to PCI addresses and GPU identities. Follow a line number back to the source, inspect the surrounding messages, then compare the same GPU across two reports. Log analysis runs locally on Windows.
+[Try the sample](#try-a-47-line-log) · [Trace PCIe paths](#do-two-devices-share-a-pcie-bridge) · [Preview the development build](#development-preview)
 
 [![Device inventory with GPU identity, PCIe link details and error records for the selected GPU](docs/images/devices.jpg)](docs/images/devices.jpg)
 
-*The interface is in Simplified Chinese. Screenshots use synthetic data from a different system than the three-GPU sample below.*
+*Device status in v2.0.3. The interface is in Simplified Chinese. All screenshots and examples use synthetic data.*
 
 ## Try a 47-line log
 
-1. Download the [portable Windows x64 ZIP](https://github.com/ohhellojie/xidlens/releases/latest), extract it to a writable folder and run `XidLens.exe`. You need Windows 10 or 11 and the Microsoft Edge WebView2 Runtime.
+**Two Xid 79 events appear in a log. Did two GPUs report one event each, or did the same GPU report both?**
+
+1. Under **Assets** on the [release page](https://github.com/ohhellojie/xidlens/releases/latest), download `XidLens_v2.0.3_Windows_x64.zip`. Extract it to a writable folder and run `XidLens.exe`. You need Windows 10 or 11 and the Microsoft Edge WebView2 Runtime.
 2. Download the raw [demo.txt](app/demo.txt) file from GitHub. Choose **导入日志** (Import logs) and select the file.
 3. Open **错误记录** (Errors) and select **按时间顺序** (Timeline). Select each Xid 79 event and follow its line number to [lines 45 and 46](app/demo.txt#L45-L46).
 
@@ -59,6 +61,16 @@ In **机器拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace bo
 **日志对比** (Compare) matches GPUs by unique serial number or UUID and initially shows only changed fields. Choose **对比两侧原文** to inspect both values and their original line numbers side by side. Before interpreting a change in aggregate ECC counts, check that both captures cover the same counting period.
 
 [![Aggregate uncorrectable ECC counts in the baseline and current logs](docs/images/compare.jpg)](docs/images/compare.jpg)
+
+## Development preview
+
+**Reconstruct an incident in sequence.** This view comes from the [development branch](https://github.com/ohhellojie/xidlens/tree/6da1ebc695efe16eff3169ab1f1493783f180ab2). It is not included in v2.0.3.
+
+In this eight-GPU sample, GPU 5 has seven Xid records. Six of them form three pairs. In the first pair, Xid 48 reports an uncorrectable ECC error. After 3.825 seconds, Xid 63 reports that the driver recorded the repair information. Switch to **按类型** (By type) to inspect all seven records and their source lines.
+
+[![Development view with three possible incidents on the left and GPU 5 identifiers and event counts on the right](docs/images/status.png)](docs/images/status.png)
+
+The development build also checks for duplicate records across log sources. When multiple GPUs report errors, it distinguishes events close in time from those with supporting interconnect evidence. Use the source lines and topology to investigate the cause.
 
 ## Files and privacy
 

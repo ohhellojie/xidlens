@@ -19,17 +19,19 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ohhellojie/xidlens" alt="License"></a>
 </p>
 
-**日志里出现了两次 Xid 79。是两张卡各报了一次，还是同一张卡报了两次？**
+XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿行号回到原文，再用序列号或 UUID 核对两次采集中的同一张卡。
 
-XidLens 把 NVIDIA 驱动日志里的错误、PCI 地址和 GPU 清单关联起来。选中一条记录，就能沿着行号回到原文，查看前后发生了什么。拿到第二份报告后，还可以核对同一张卡的状态变化。
+[试用三卡样例](#试一份-47-行的日志) · [查看 PCIe 路径](#两张卡经过同一座-pcie-桥吗) · [预览开发版](#开发版预览)
 
 [![设备状态页，左侧是 GPU 清单，右侧列出所选设备的身份、链路和错误记录](docs/images/devices.jpg)](docs/images/devices.jpg)
 
-*界面截图使用合成数据。下方练习使用独立的三卡样例。*
+*正式版 v2.0.3 · 设备状态。本文截图和练习均使用合成数据。*
 
 ## 试一份 47 行的日志
 
-1. 下载 [Windows x64 便携包](https://github.com/ohhellojie/xidlens/releases/latest)，解压到可写目录，运行 `XidLens.exe`。需要 Windows 10 或 11 和 Microsoft Edge WebView2 Runtime。
+**日志里有两条 Xid 79，是两张卡各报了一次，还是同一张卡报了两次？**
+
+1. 在[正式版下载页](https://github.com/ohhellojie/xidlens/releases/latest)的 **Assets** 中选择 `XidLens_v2.0.3_Windows_x64.zip`，解压到可写目录，运行 `XidLens.exe`。需要 Windows 10 或 11 和 Microsoft Edge WebView2 Runtime。
 2. 打开 [demo.txt](app/demo.txt)，在 GitHub 文件页下载原始文件。点击「导入日志」，选择该文件。
 3. 打开「错误记录」，切换到「按时间顺序」。依次选中两条记录，点击右侧的行号，查看第 [45、46 行](app/demo.txt#L45-L46)，核对两条 Xid 79 的 PCI 地址。
 
@@ -59,6 +61,16 @@ XidLens 把 NVIDIA 驱动日志里的错误、PCI 地址和 GPU 清单关联起�
 「日志对比」按唯一的 GPU 序列号或 UUID 配对，默认只显示变化项。点击「对比两侧原文」，把基准和当前报告的字段、数值与行号放在一起核对。比较累计 ECC 计数时，先确认两次采集覆盖同一统计周期。
 
 [![两份报告中同一块 GPU 的累计未纠 ECC 计数与原文行号](docs/images/compare.jpg)](docs/images/compare.jpg)
+
+## 开发版预览
+
+**按时间还原一次故障。** 下图来自[开发分支](https://github.com/ohhellojie/xidlens/tree/6da1ebc695efe16eff3169ab1f1493783f180ab2)，正式版 v2.0.3 尚未包含这个视图。
+
+在八卡样例中，GPU 5 有 7 条 Xid 记录。其中 6 条可以配成 3 组。第一组里，Xid 48 报告不可纠正的 ECC 错误，3.825 秒后，Xid 63 记录了修复信息。切到「按类型」可以查看全部 7 条记录，逐条回查原文。
+
+[![开发版排障概览，左侧按时间列出三组疑似故障，右侧显示 GPU 5 的身份和事件计数](docs/images/status.png)](docs/images/status.png)
+
+开发版还会核对多个日志来源中可能重复的记录。遇到多卡报错时，会区分时间接近的事件和有互联证据的跨卡线索。分组方便追查先后顺序，故障原因仍需结合原文和拓扑确认。
 
 ## 文件与隐私
 
