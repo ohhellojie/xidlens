@@ -100,6 +100,7 @@ _KERNEL_PREFIX = (
     r'(?:\[ *\d+\.\d+\] )?|\[ *\d+\.\d+\] )NVRM: ')
 _TRACE_BODY = '|'.join((
     r"API mismatch: the client '[\w.-]+' \(pid \d+\)", _REGISTER, _LINK,
+    r'nvGpuOpsReportFatalError: uvm encountered global fatal error 0x[\da-fA-F]+, requiring os reboot to recover\.',
     r'_issueRpcAndWait: rpcSendMessage failed with status 0x[\da-fA-F]+ for fn \d+ sequence \d+!',
     r'_intrServiceStallCommonCheckBegin: Failed GPU reg read : 0x[\da-fA-F]+\. Check whether GPU is present on the bus',
     r'nvAssertOkFailedNoLog: Assertion failed: GPU lost from the bus \[NV_ERR_GPU_IS_LOST\] '
@@ -116,7 +117,10 @@ _PLAIN_ROW = '|'.join((
     r' *NVRM: ' + _VERSION,  # Untimestamped continuations of one API mismatch.
     _KERNEL_PREFIX + '(?:' + _TRACE_BODY + ')',
 ))
-_PLAIN_BLOCK = re.compile((r'(?:(?=[^\r\n]{1,511}\r?\n)(?:' + _PLAIN_ROW + r')\r?\n)+').encode())
+_PLAIN_BLOCK = re.compile((r'(?:(?=[^\n]{1,511}\n)(?:' + _PLAIN_ROW + r')\r?\n)+').encode())
+# Fixed-width register dumps need neither a separate length scan nor
+# attempts to match the other line grammars on every register.
+_NETIR_BLOCK = re.compile(rb'(?:0x[0-9a-fA-F]{8}(?: 0x[0-9a-fA-F]{8}){1,3} ?\r?\n)+')
 _PLAIN_TEXT = re.compile(_PLAIN_ROW, re.ASCII)
 
 
@@ -139,6 +143,10 @@ _FM = (
     rb'|subnet manager call to lift CnD (?:sent|responded)\.'
     rb'|Completed processing topology events - ID: 0x[\da-fA-F]{1,16}, Events: \d{1,5}, '
     rb'Start Time: [A-Z][a-z]{2} [A-Z][a-z]{2} {1,2}\d\d? \d\d:\d\d:\d\d \d{4})'
+    rb'|\[[A-Z][a-z]{2} {1,2}\d\d? \d{4} \d\d:\d\d:\d\d\] (?:'
+    rb'\[ERROR\] \[tid \d{1,12}\] (?:fabric manager request with subnet manager to clear contain and drain'
+    rb' of links failed with error \d{1,6} \(\)|Could not lift CnD links on gpus sent to partition \d{1,10})'
+    rb'|\[WARNING\] \[tid \d{1,12}\] Could not lift contain and drain for reset GPUs on partition \d{1,10})'
     rb'|Reset GPU - ' + _UID + rb' ?'
     rb'|Message payload details:Team setup (?:response: Team Handle:[\da-fA-F]{1,16} Flags:[\da-fA-F]{1,8}'
     rb' Address Base:[\da-fA-F]{1,16} Address Size:[\da-fA-F]{1,16}'
@@ -167,6 +175,29 @@ _TIMING = (
 # Allow empty separators only after a recognized message. Isolated blank
 # lines are too common in unrelated sections to trigger dense probing.
 _FABRIC_BLOCK = re.compile(rb'(?:(?:' + _FM + rb'|' + _SWEEP + rb'|' + _TIMING + rb')\r?\n(?:\r?\n)*)+')
+
+
+# Only the closed byte grammars are accelerated. The leading anchor is
+# essential: never search past an unknown line to find a later match.
+try:
+    import pcre2
+except (ImportError, OSError):
+    pcre2 = None
+
+
+def _compile_prefix():
+    if pcre2 is None:
+        return None
+    try:
+        # Possessive repetition keeps long runs of tiny rows off the JIT
+        # backtracking stack. All alternatives end at a line boundary.
+        pattern = rb'\A(?:' + _FABRIC_BLOCK.pattern + rb'+|' + _PLAIN_BLOCK.pattern + rb'+' + rb')'
+        return pcre2.compile(pattern, flags=pcre2.ASCII).search
+    except (pcre2.LibraryError, pcre2.PatternError, ValueError):
+        return None
+
+
+_fast_prefix = _compile_prefix()
 
 
 def _structured_candidate(line):
@@ -210,6 +241,8 @@ class Parser(BaseParser):
         self.init_count = 0
         self.subnet = Subnet()
         self.slot_history = SlotHistory()
+        self._module_rows = set()
+        self._port_tables = {}
         self.module_evidence = module_slots.ModuleEvidence()
         self.filtered_smi = module_slots.FilteredSmi()
         self.r['nvlinkPorts'] = self.remote_links.rows
@@ -333,12 +366,25 @@ class Parser(BaseParser):
                 or 'hostname' in self.section.lower() or not self._plain_rows()):
             return 0
         if self.slot_history.pending:
-            return self.slot_history.entry_prefix(data, self.r['lines_read'] + 1)
+            return self.slot_history.entry_prefix(data, self.r['lines_read'] + 1, self._port_tables)
+        if _fast_prefix is not None:
+            try:
+                match = _fast_prefix(data)
+                return match.end() if match else 0
+            except pcre2.LibraryError:
+                pass
+        if data.startswith(b'0x') and (match := _NETIR_BLOCK.match(data)):
+            return match.end()
         match = _FABRIC_BLOCK.match(data) or _PLAIN_BLOCK.match(data)
         return match.end() if match else 0
 
     def consume_block(self, block):
         if self.slot_history.pending:
+            # Cache only whole validated tables, never fragments or a
+            # decision about their owner. The current header binds the rows.
+            if not self.slot_history.pending[1] and block.count(b'\n') == 18:
+                if len(self._port_tables) < 16:
+                    self._port_tables[block[:48]] = block
             self.slot_history.accept_entries(block)
 
     def _background_message(self, line, n):
@@ -365,6 +411,10 @@ class Parser(BaseParser):
         # line numbers and the content digest, but skip diagnostic regexes.
         if (self.structured.json_mode is False and not self.structured.goe_enabled
                 and not self.subnet.block and not self.remote_links.active and not self.link_status.active):
+            # observe() above must run even for a known module line:
+            # the latest line number and identity conflict checks matter.
+            if line.startswith('fmMajorVer ') and line in self._module_rows:
+                return
             if 'NVRM: ' in line and len(line) < 512 and LOG_MESSAGE.match(line):
                 message = line.partition('NVRM: ')[2].strip()
                 if DRIVER_TRACE.fullmatch(message):
@@ -389,6 +439,8 @@ class Parser(BaseParser):
                 if not any(t in line for t in ('Xid', 'Probe', 'Missing ', 'Updated links', 'nvidia-smi',
                                                'GPU at PCI', 'GPU Board Serial', 'AER:', 'PCIe Bus Error',
                                                'NVSwitch', 'NVRM: GPU', '*** ', 'nvlsm-bug-report:')):
+                    if line.startswith('fmMajorVer ') and len(line) <= 2048 and len(self._module_rows) < 16:
+                        self._module_rows.add(line)
                     return
         if (line.startswith('[') and ('PCI bridge to [bus ' in line or 'pciehp: Slot #' in line or
                 ' type 0' in line and ' class 0x' in line) and not self.structured.json_mode):

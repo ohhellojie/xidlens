@@ -86,11 +86,15 @@ class SlotHistory:
         self.pending = None
         self.in_lids = self.done = self.bad = False
 
-    def entry_prefix(self, data, first):
+    def entry_prefix(self, data, first, tables):
         """Only batch contiguous rows still belonging to this response."""
         start, rows = self.pending
         if self.bad or first != start + len(rows) + 1:
             return 0
+        # The first bytes only narrow the search. Even the last byte of
+        # the last port must agree before reusing the validated length.
+        if not rows and (prior := tables.get(data[:48])) and data.startswith(prior):
+            return len(prior)
         match = ENTRY_BLOCK.match(data)
         if not match or data.count(b'\n', 0, match.end()) > 18 - len(rows):
             return 0

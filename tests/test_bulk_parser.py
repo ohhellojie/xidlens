@@ -140,6 +140,28 @@ class BulkParserTests(unittest.TestCase):
                 self.assertEqual(vars(reader.slot_history), vars(reference.slot_history))
         self.assertTrue(reference.slot_history.blocks[guid.decode()][1][-1].endswith(' '))
 
+    def test_repeated_tables_keep_current_owner_and_validate_last_port(self):
+        guid = '0x123400000000abcd'
+        module = f'fmMajorVer 1, nodeID 0, moduleId 2, gpuGuid {guid},'
+        header = (f'( UID: {guid} ) received general port info response message: '
+                  'NodeId 0, moduleId 2, numPortEntries 18')
+        table = [f'entries[{i}] smPortNum {i+1} portLID 0x{i+1:04x}' for i in range(18)]
+        other = '0x123400000000abee'
+        fresh = [module.replace(guid, other).replace('moduleId 2', 'moduleId 3'),
+                 header.replace(guid, other).replace('moduleId 2', 'moduleId 3')]
+        for last in (table[-1], table[-1][:-1]+'f', 'entries[17] invalid', EVENT.decode()):
+            records = ([module, header]+table)*3 + fresh + table[:-1] + [last, '']
+            data = INTRO + (PCI+b'\n')*32 + '\n'.join(records).encode()
+            ref = parser.Parser('sample.log')
+            expected = ref.parse(io.BytesIO(data))
+            reader = parser.Parser('sample.log')
+            with io.BufferedReader(io.BytesIO(data), 32768) as stream:
+                self.assertEqual(reader.parse(stream), expected)
+            self.assertTrue(reader._port_tables)
+            self.assertIn(module, reader._module_rows)
+            self.assertEqual(vars(reader.slot_history), vars(ref.slot_history))
+            self.assertIn(other, reader.slot_history.blocks)
+
     def test_disabled_collector_cannot_hide_other_checks(self):
         inactive = SourceEvidence(dict(events=[], complete=False))
         active = SourceEvidence(dict(events=[], complete=True, server=dict(host='demo')))
@@ -164,6 +186,59 @@ class BulkParserTests(unittest.TestCase):
             result = parser.Parser('sample.log').parse(stream)
             self.assertFalse(result['complete'])
             self.assertIsNone(result['sha256_content'])
+
+    def test_gzip_members_and_limits_match_line_reader(self):
+        rows = INTRO + (b'0x12345678 0x00000000\n' * 1800) + EVENT + b'\n'
+        packed = gzip.compress(rows[:32768]) + gzip.compress(rows[32768:])
+        for limit in (32767, 32768, len(rows)-1, len(rows), len(rows)+1):
+            with gzip.GzipFile(fileobj=io.BytesIO(packed)) as source:
+                chunks = parser.core._GzipChunks(source, limit)
+                with io.BufferedReader(chunks, 32768) as stream:
+                    result = parser.Parser('sample.log', limit).parse(stream)
+                    self.assertEqual(result, ordinary(rows, limit))
+                    self.assertLessEqual(source.tell(), limit+1)
+
+    def test_bad_gzip_trailer_preserves_prior_evidence(self):
+        data = INTRO + EVENT + b'\n' + BLOCK
+        packed = gzip.compress(data)
+        for broken in (packed[:-4], packed[:-8] + bytes(8)):
+            with gzip.GzipFile(fileobj=io.BytesIO(broken)) as source:
+                with io.BufferedReader(parser.core._GzipChunks(source, len(data)), 32768) as stream:
+                    result = parser.Parser('sample.log').parse(stream)
+            self.assertFalse(result['complete'])
+            self.assertIsNone(result['sha256_content'])
+            self.assertEqual([e['evidence']['line'] for e in result['event_records']], [201])
+
+    def test_byte_matchers_stop_before_nonstandard_payloads(self):
+        header = b'[Jan 01 2026 00:00:00] [ERROR] [tid 1] '
+        rows = [
+            header + b'Could not lift CnD links on gpus sent to partition 5',
+            header + b'fabric manager request with subnet manager to clear contain and drain of links failed with error 1 ()',
+            header.replace(b'ERROR', b'WARNING') + b'Could not lift contain and drain for reset GPUs on partition 5',
+            b'[  3.32] NVRM: nvGpuOpsReportFatalError: uvm encountered global fatal error 0x1, requiring os reboot to recover.',
+            b'0x12345678 0x00000000',
+        ]
+        for row in rows:
+            data = INTRO + (row+b'\r\n')*64 + EVENT + b'\n' + (row+b'\n')*4
+            reference = ordinary(data)
+            for engine in (None, parser._fast_prefix):
+                with patch.object(parser, '_fast_prefix', engine):
+                    self.assertEqual(buffered(data), reference)
+                    reader = parser.Parser('sample.log')
+                    reader.structured.json_mode = False
+                    first = row+b'\r\n'
+                    for unexpected in (EVENT, b'\x00', b'\xff', b'\rX', b' Missing GPU node guid'):
+                        block = first + row + unexpected + b'\n' + first
+                        self.assertEqual(reader.plain_prefix(block), len(first))
+                        self.assertEqual(reader.plain_prefix(block[len(first):]), 0)
+                    self.assertEqual(reader.plain_prefix(first[:-1]), 0)
+
+    @unittest.skipUnless(parser.pcre2, 'optional PCRE2 accelerator')
+    def test_native_failure_retries_same_bytes(self):
+        self.assertIsNotNone(parser._fast_prefix)
+        data = INTRO + BLOCK + EVENT
+        with patch.object(parser, '_fast_prefix', side_effect=parser.pcre2.LibraryError(-46)):
+            self.assertEqual(buffered(data), ordinary(data))
 
     def test_batch_is_cancellable(self):
         cancelled = threading.Event()

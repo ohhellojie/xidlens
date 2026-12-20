@@ -113,6 +113,28 @@ def timestamp(line):
     return {'kind': 'unknown', 'raw': ''}
 
 
+class _GzipChunks(io.RawIOBase):
+    """Expose read1 to a larger line buffer without requiring a full read.
+
+    A full gzip.read can encounter a bad trailer before returning valid
+    preceding rows. Keep the prefix, and cap reads at the overflow sentinel.
+    """
+    def __init__(self, stream, limit):
+        self.stream = stream
+        self.remaining = limit + 1
+
+    def readable(self):
+        return True
+
+    def readinto(self, view):
+        if not self.remaining:
+            return 0
+        chunk = self.stream.read1(min(len(view), self.remaining))
+        view[:len(chunk)] = chunk
+        self.remaining -= len(chunk)
+        return len(chunk)
+
+
 class Parser:
     # Optional adapter hooks. Probe without side effects, commit after read.
     plain_prefix = None
@@ -451,7 +473,8 @@ def analyze_path(path, max_bytes=512*1024*1024, max_members=100, max_total_bytes
         parser = Parser(label, min(max_bytes, remaining), cancel_event=cancel_event, progress=report_progress if progress else None)
         if gz:
             with gzip.GzipFile(fileobj=stream) as inner:
-                report = parser.parse(inner)
+                with io.BufferedReader(_GzipChunks(inner, parser.max_bytes), 32768) as buffered:
+                    report = parser.parse(buffered)
         else:
             report = parser.parse(stream)
         used += report['bytes_read']

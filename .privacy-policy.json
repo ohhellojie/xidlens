@@ -188,6 +188,7 @@
     "libcrypto-3.dll",
     "libffi-8.dll",
     "libssl-3.dll",
+    "pcre2/_cy.cp313-win_amd64.pyd",
     "pyexpat.pyd",
     "python313.dll",
     "select.pyd",
