@@ -10,6 +10,7 @@ PORTS = re.compile(r'UID: ' + GUID + r' \) received general port info response m
                    r'NodeId 0, moduleId ([0-7]), numPortEntries 18\b')
 MISSING = re.compile(r'Missing GPU node guid ' + GUID + r', chassisId 0, slotNumber \d+, hostId 1, deviceId ([1-8]) ')
 ENTRY = re.compile(r'entries\[(\d\d?)\] smPortNum (\d\d?) portLID (0x[\da-fA-F]{1,4})')
+ENTRY_BLOCK = re.compile(rb'(?:' + ENTRY.pattern.encode() + rb' {0,4}\r?\n){1,18}')
 LID = re.compile(GUID + r'\s+(0x[\da-fA-F]{1,4})\s+(0x[\da-fA-F]{1,4})')
 DOWN = re.compile(r'Switch ' + GUID + r'.*? port (\d{1,3})\s*\(Access\) changed state from ACTIVE to DOWN')
 REMOVE = re.compile(r'Removed port with GUID:' + GUID + r' LID range \[(\d{1,5}), (\d{1,5})\]')
@@ -84,6 +85,24 @@ class SlotHistory:
         self.removed, self.down, self.lids = {}, {}, {}
         self.pending = None
         self.in_lids = self.done = self.bad = False
+
+    def entry_prefix(self, data, first):
+        """Only batch contiguous rows still belonging to this response."""
+        start, rows = self.pending
+        if self.bad or first != start + len(rows) + 1:
+            return 0
+        match = ENTRY_BLOCK.match(data)
+        if not match or data.count(b'\n', 0, match.end()) > 18 - len(rows):
+            return 0
+        return match.end()
+
+    def accept_entries(self, block):
+        # Keep the original rows (including padding) for resolve() to check
+        # numbering, duplicate LIDs and completeness just as for observe().
+        _, rows = self.pending
+        rows.extend(block.decode('ascii').splitlines())
+        if len(rows) == 18:
+            self.pending = None
 
     def observe(self, line, n):
         if self.bad:

@@ -114,8 +114,11 @@ def timestamp(line):
 
 
 class Parser:
-    # Optional adapter hook returning the byte length of verified no-op lines.
+    # Optional adapter hooks. Probe without side effects, commit after read.
     plain_prefix = None
+
+    def consume_block(self, block):
+        """Apply any state changes for a verified batch of complete lines."""
 
     def __init__(self, source, max_bytes=512*1024*1024, max_groups=2000, cancel_event=None, progress=None):
         self.cancel_event = cancel_event
@@ -329,6 +332,7 @@ class Parser:
         last_progress = 0
         batch = self.plain_prefix if type(stream) in (io.BufferedReader, gzip.GzipFile) else None
         next_probe = 200
+        dense_until = 0
         try:
             while True:
                 check_cancel(self.cancel_event)
@@ -339,15 +343,18 @@ class Parser:
                     size = batch(stream.peek(1)[:min(remaining, 65536)])
                     if size:
                         block = stream.read(size)
+                        self.consume_block(block)
                         digest.update(block)
                         self.r['bytes_read'] += size
                         self.r['lines_read'] += block.count(b'\n')
+                        # Short headers often separate successive tables.
+                        dense_until = self.r['lines_read'] + 32
                         if self.progress and (now := time.monotonic()) - last_progress >= .15:
                             self.progress(self.r['bytes_read'], self.r['lines_read'])
                             last_progress = now
                         check_cancel(self.cancel_event)
                     else:
-                        next_probe = self.r['lines_read'] + 16
+                        next_probe = self.r['lines_read'] + (1 if self.r['lines_read'] < dense_until else 16)
                 raw = stream.readline(min(1024*1024, self.max_bytes-self.r['bytes_read']+1))
                 if not raw:
                     break

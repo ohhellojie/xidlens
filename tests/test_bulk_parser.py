@@ -86,9 +86,75 @@ class BulkParserTests(unittest.TestCase):
         prefix = b'NVIDIA bug report log file\n' + b'[  2.0] startup\n'*197
         data = prefix + '\n'.join(header+rows+['']).encode() + BLOCK
         reader = parser.Parser('sample.log')
+        history = reader.slot_history
         with io.BufferedReader(io.BytesIO(data)) as stream:
-            reader.parse(stream)
-        self.assertEqual(reader.slot_history.blocks[guid][1], rows)
+            with patch.object(history, 'accept_entries', wraps=history.accept_entries) as accept:
+                reader.parse(stream)
+                accept.assert_called_once_with(('\n'.join(rows) + '\n').encode())
+        self.assertEqual(history.blocks[guid][1], rows)
+
+    def test_subnet_telemetry_stops_at_unknown_suffix_and_fault(self):
+        prefix = b'Jan 01 00:00:00 000000 [ABCD] 0x01 -> '
+        rows = [
+            b'[Jan 01 2026 00:00:00] [INFO] [tid 1] Processing Topology Update',
+            b'      {', b'        "name": "DISCOVERY",',
+            b'        "start_time": "2026 Jan 01 00:00:00:000001",',
+            b'        "duration": 2', b'      },', b'',
+            prefix + b'do_sweep:', b'*'*24 + b' HEAVY SWEEP START ' + b'*'*24,
+            b'AR Manager - Configuration cycle (number 1) completed successfully',
+            prefix + b'SUBNET UP',
+        ]
+        batch = b'\r\n'.join(rows) + b'\r\n'
+        self.assertEqual(parser._FABRIC_BLOCK.match(batch).end(), len(batch))
+        self.assertIsNone(parser._FABRIC_BLOCK.match(b'\n' + batch))
+        setup = (b'[Jan 01 2026 00:00:00] [INFO] [tid 1] Received an inband message:  '
+                 b'Message header details: magic Id:abcd request Id:10 status:0 type:1 length:4\n')
+        self.assertEqual(parser._FABRIC_BLOCK.match(setup).end(), len(setup))
+        self.assertIsNone(parser._FABRIC_BLOCK.match(setup.replace(b'status:0', b'status:1')))
+        for tail in (EVENT, b'\0', b' Missing GPU node guid', b' Updated links for switch',
+                     b' changed state from ACTIVE to DOWN', b' Removed port with GUID:'):
+            line = rows[0] + tail + b'\n'
+            self.assertEqual(parser._FABRIC_BLOCK.match(batch + line).end(), len(batch))
+            data = INTRO + batch*4 + line + EVENT + b'\n' + batch*2
+            self.assertEqual(buffered(data), ordinary(data))
+        reader = parser.Parser('sample.log')
+        reader.structured.json_mode = True
+        self.assertEqual(reader.plain_prefix(batch), 0)
+
+    def test_port_batches_match_line_reader_across_interruptions(self):
+        guid = b'0x123400000000abcd'
+        module = b'fmMajorVer 1, nodeID 0, moduleId 2, gpuGuid ' + guid + b','
+        header = (b'( UID: ' + guid + b' ) received general port info response message: '
+                  b'NodeId 0, moduleId 2, numPortEntries 18')
+        rows = [f'entries[{i}] smPortNum {i+1} portLID 0x{i+1:04x} '.encode() for i in range(18)]
+        conflict = module.replace(guid, b'0x123400000000abce')
+        for middle in (rows, rows[:7], rows[:3]+[EVENT]+rows[3:], rows[:4]+[rows[3]]+rows[5:],
+                       rows[:4]+[b'entries[4] invalid']+rows[5:], rows+[conflict], rows+[header]+rows[:8]):
+            data = INTRO + b'\r\n'.join([module, header] + middle + [EVENT])
+            reference = parser.Parser('sample.log')
+            expected = reference.parse(io.BytesIO(data))
+            for size in (61, 501, 8192):
+                reader = parser.Parser('sample.log')
+                with io.BufferedReader(io.BytesIO(data), size) as stream:
+                    self.assertEqual(reader.parse(stream), expected)
+                self.assertEqual(vars(reader.slot_history), vars(reference.slot_history))
+        self.assertTrue(reference.slot_history.blocks[guid.decode()][1][-1].endswith(' '))
+
+    def test_disabled_collector_cannot_hide_other_checks(self):
+        inactive = SourceEvidence(dict(events=[], complete=False))
+        active = SourceEvidence(dict(events=[], complete=True, server=dict(host='demo')))
+        sink = _Windows((), (), (inactive, active))
+        sink.write(b'noise\n'*40 + b'*** dm')
+        sink.write(b'esg:\n')
+        self.assertEqual(active.section, 'dmesg')
+        digest = hashlib.sha256(EVENT).digest()
+        link = (2, 'dmesg', 4, '/var/log/messages', 1, digest, digest, '0000:41:00.0', False)
+        sink = _Windows((), (link,), (inactive,))
+        sink.write(b'dmesg:\n'+EVENT+b'\n')
+        sink.write(b'/var/log/messages:\n'+EVENT+b'\n')
+        self.assertEqual(sink.verified, 2)
+        with patch.object(sink, '_outside_evidence', side_effect=AssertionError):
+            sink.write(b'noise\n'*1024)
 
     def test_exact_limits_partial_lines_and_bad_gzip(self):
         data = INTRO + (PCI+b'\n')*256

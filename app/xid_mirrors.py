@@ -438,6 +438,12 @@ class _Windows:
             raise ValueError('line too long')
         if not end:
             return
+        # A source collector that reached its evidence limit permanently
+        # rejects all matches. Still hash the entire input in copy_original,
+        # and never short-circuit a pending target or a live collector.
+        if (not self.ranges and not self.expected and
+                all(isinstance(c, SourceEvidence) and c.disabled for c in self.collectors)):
+            return
         # Include the previous tail when checking for split headers.
         # copy_original still hashes the entire input.
         last = self.number + block.count(b'\n')

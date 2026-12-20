@@ -120,6 +120,55 @@ _PLAIN_BLOCK = re.compile((r'(?:(?=[^\r\n]{1,511}\r?\n)(?:' + _PLAIN_ROW + r')\r
 _PLAIN_TEXT = re.compile(_PLAIN_ROW, re.ASCII)
 
 
+# These grammars cover only complete, fixed-format telemetry lines inside
+# text reports. No free-form message tails, identity or port response headers.
+_UID = rb'\( UID: 0x[\da-fA-F]{16} \)'
+_FM = (
+    rb'\[[A-Z][a-z]{2} {1,2}\d\d? \d{4} \d\d:\d\d:\d\d\] \[INFO\] \[tid \d{1,12}\] (?:'
+    rb'sent (?:Hello Message \(0-entry Remap\)|(?:class port|general(?: port)?) info request message)'
+    rb' to ' + _UID + rb', port LID {1,2}0x[\da-fA-F]{1,4}\.'
+    rb'|received class port info response message status: 0 from: ' + _UID +
+    rb'|' + _UID + rb' received general info response message: ?'
+    rb'|Unicast remap update completed for Partition \d{1,10} GPU ' + _UID +
+    rb'|Received an inband message:  Message header details: magic Id:[\da-fA-F]{1,8} '
+    rb'request Id:[\da-fA-F]{1,16} status:0 type:[\da-fA-F]{1,8} length:[\da-fA-F]{1,8}'
+    rb'|Processing Topology Update|Events from topology update  ID: \d{1,12}'
+    rb'|Successfully modified unicast routing for partition \d{1,10}\. There were 0 unresponsive GPUs\.'
+    rb'|Enable routing operation, notified (\d{1,3})/\1 GPUs in Partition \d{1,10}\. '
+    rb'0 GPUs were missing 0 GPUs were unresponsive'
+    rb'|subnet manager call to lift CnD (?:sent|responded)\.'
+    rb'|Completed processing topology events - ID: 0x[\da-fA-F]{1,16}, Events: \d{1,5}, '
+    rb'Start Time: [A-Z][a-z]{2} [A-Z][a-z]{2} {1,2}\d\d? \d\d:\d\d:\d\d \d{4})'
+    rb'|Reset GPU - ' + _UID + rb' ?'
+    rb'|Message payload details:Team setup (?:response: Team Handle:[\da-fA-F]{1,16} Flags:[\da-fA-F]{1,8}'
+    rb' Address Base:[\da-fA-F]{1,16} Address Size:[\da-fA-F]{1,16}'
+    rb'|request v\d{1,2}: Allocation Size:[\da-fA-F]{1,16} Flags:[\da-fA-F]{1,8} Number of GPUs:\d{1,3}'
+    rb' Number of Keys:\d{1,3} GPU Handles:(?:[\da-fA-F]{1,16} ){1,16})'
+    rb'|baseVer \d{1,3}, classVersion \d{1,3}, capabilityMask 0x[\da-fA-F]{1,16}'
+    rb'(?:, (?:capabMask2RespTime|(?:redirect|gfm)(?:GIDLo|GIDHi|TC_SL_FL|LID|Pkey|QP|QKey|QP_HL|Qkey))'
+    rb' 0x[\da-fA-F]{1,16}){1,20}')
+_SWEEP = (
+    rb'[A-Z][a-z]{2} {1,2}\d\d? \d\d:\d\d:\d\d \d{6} \[[\da-fA-F]{1,16}\] 0x[\da-fA-F]{2} -> (?:'
+    rb'do_sweep:(?: Sanity heavy sweep is triggered| Entering heavy sweep with flags: force_heavy_sweep [01],'
+    rb' coming out of standby [01], subnet initialization error [01], sm port change [01])?'
+    rb'|osm_ucast_mgr_process: ar_minhop tables configured on all switches'
+    rb'|osm_ar_calculate_pfrn: No fabric switch supports pFRN\. Hence, avoid configuring pFRN'
+    rb'|SUBNET UP|GFM_PLUGIN - HandleEvents: Pkey sweep done'
+    rb'|mcmr_rcv_join_mgrp: ERR 1B12: validate_more_comp_fields, validate_port_caps, or JoinState = 0 failed'
+    rb' for MGID: [\da-fA-F:]{1,39} port 0x[\da-fA-F]{16} \(MT\d{1,6} ConnectX\d {1,6}Mellanox Technologies\),'
+    rb' sending IB_SA_MAD_STATUS_REQ_INVALID)'
+    rb'|AR Manager - Configuration cycle \(number \d{1,12}\) completed successfully'
+    rb'|\*{12,100}(?: HEAVY SWEEP (?:START|END) \*{1,100})?')
+# Timing arrays embedded in a text dump. A standalone JSON input always
+# belongs to the structured collector, even when its fields look identical.
+_TIMING = (
+    rb' {2,16}(?:\{|\},?|\],|"subtasks": \[|"name": "[A-Z_]{1,64}",|"duration": \d{1,16}'
+    rb'|"(?:start|end)_time": "\d{4} [A-Z][a-z]{2} {1,2}\d\d? \d\d:\d\d:\d\d:\d{6}",)')
+# Allow empty separators only after a recognized message. Isolated blank
+# lines are too common in unrelated sections to trigger dense probing.
+_FABRIC_BLOCK = re.compile(rb'(?:(?:' + _FM + rb'|' + _SWEEP + rb'|' + _TIMING + rb')\r?\n(?:\r?\n)*)+')
+
+
 def _structured_candidate(line):
     if line.isascii():
         lower = line.lower()
@@ -280,11 +329,17 @@ class Parser(BaseParser):
     def plain_prefix(self, data):
         if (self.structured.json_mode is not False or self.structured.goe_enabled
                 or self.subnet.block or self.remote_links.active or self.link_status.active
-                or self.slot_history.pending or self.slot_history.in_lids
+                or self.slot_history.in_lids
                 or 'hostname' in self.section.lower() or not self._plain_rows()):
             return 0
-        match = _PLAIN_BLOCK.match(data)
+        if self.slot_history.pending:
+            return self.slot_history.entry_prefix(data, self.r['lines_read'] + 1)
+        match = _FABRIC_BLOCK.match(data) or _PLAIN_BLOCK.match(data)
         return match.end() if match else 0
+
+    def consume_block(self, block):
+        if self.slot_history.pending:
+            self.slot_history.accept_entries(block)
 
     def _background_message(self, line, n):
         """A no-op only when no active section needs a row or a state reset."""

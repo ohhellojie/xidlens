@@ -37,7 +37,9 @@ python -c "import sys, pathlib; sys.path.insert(0, 'app'); from parser import an
 
 ### 大日志的分块读取
 
-[parser.py](../app/parser.py) 的 `plain_prefix` 只批量处理格式完整、不会改变解析状态的连续行。遇到陌生后缀、表格、未收齐的端口映射或半行时，交回逐行解析。所有字节仍参与摘要计算，行号和解压上限不变。新增解析规则时，检查它能否匹配 `_PLAIN_ROW` 中的任意一行，并在 [test_bulk_parser.py](../tests/test_bulk_parser.py) 中补充反例。
+[解析器](../app/parser.py) 的 `plain_prefix` 只检查缓冲区内的完整行。普通背景行、Fabric Manager 周期消息和子网扫描记录必须整行匹配。陌生后缀、半行、活动中的设备表格与独立 JSON 输入仍逐行处理。新增规则时，检查 `_PLAIN_ROW` 和 `_FABRIC_BLOCK` 是否也能匹配该记录，在 [分块测试](../tests/test_bulk_parser.py) 中加入反例。
+
+[端口表](../app/subnet_history.py) 的模块声明和响应头始终逐行解析。确认模块身份后，只有紧接响应头、行号连续且不超过剩余表长的条目才能批量读取。读完后再写入原始行，保留末尾空格，沿用原有的端口编号、LID 和完整性校验。所有字节仍参与摘要计算，行号和解压上限不变。
 
 [原文索引](../app/log_reader.py) 在首次查看时单独构建。首行、混合编码、嵌入 NUL 和没有换行符的末行都需要核对。用 [test_log_reader.py](../tests/test_log_reader.py) 检查每个偏移量对应的文本和章节目录。
 
