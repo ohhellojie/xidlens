@@ -26,6 +26,10 @@ export default function KnowledgeView({
   const [guideOpen, setGuideOpen] = useState(false);
   const [manualQuery, setManualQuery] = useState('');
   const searchRef = useRef(null);
+  const indexRef = useRef(null);
+  useEffect(() => {
+    indexRef.current?.querySelector('.doc-row.is-active')?.scrollIntoView({ block: 'nearest' });
+  }, [selectedCode, selectedTopic, mode, knowledge, xidQuery, xidFilter, manualQuery]);
   const sessionState = useRef({});
 
   useEffect(() => {
@@ -45,15 +49,17 @@ export default function KnowledgeView({
   const codes = useMemo(() => Object.keys(xidData?.cn?.codes || {}), [xidData]);
   const unused = useMemo(() => new Set(xidData?.unused || []), [xidData]);
 
+  useEffect(() => {
+    if (unused.has(selectedCode)) setXidFilter(filter => filter === 'active' ? 'all' : filter);
+  }, [selectedCode, unused]);
+
   const xidMatches = useMemo(() => {
     if (!xidData) return [];
     const q = xidQuery.trim().toLowerCase().replace(/^xid\s*/, '');
     return codes.filter((k) => {
-      if (!q) {
-        if (xidFilter === 'active' && unused.has(k)) return false;
-        if (xidFilter === 'unused' && !unused.has(k)) return false;
-        return true;
-      }
+      if (xidFilter === 'active' && unused.has(k)) return false;
+      if (xidFilter === 'unused' && !unused.has(k)) return false;
+      if (!q) return true;
       if (/^\d+$/.test(q)) return k === String(Number(q));
       return JSON.stringify([xidData.cn.codes[k], xidData.en?.codes?.[k]]).toLowerCase().includes(q);
     });
@@ -65,14 +71,14 @@ export default function KnowledgeView({
   }, [activeTopics, peerTopics, manualQuery, xidData]);
 
   if (!xidData || !manualPkg) {
-    return <div className="empty-state">加载资料中…</div>;
+    return <div className="empty-state">正在加载本地资料…</div>;
   }
 
   if (mode === 'xid') {
     const activeCode = xidMatches.includes(selectedCode) ? selectedCode : (xidMatches[0] || '');
     const item = activeCode ? (xidData[lang]?.codes?.[activeCode] || xidData.cn.codes[activeCode]) : null;
     const actions = item ? displayXidActions(item, lang) : [];
-    const relatedTopics = activeCode ? cnTopics.filter((t) => (t.related || []).includes(activeCode) && t.id !== 'reset') : [];
+    const relatedTopics = activeCode ? cnTopics.filter(t => (t.related || []).includes(activeCode) && t.id !== 'reset') : [];
     const decodeRows = activeCode && Number(activeCode) >= 144 && Number(activeCode) <= 150
       ? (xidData.extra?.['Xid 144-150 Decode'] || []).slice(1).filter((r) => String(r[0]) === activeCode)
       : [];
@@ -87,7 +93,7 @@ export default function KnowledgeView({
               className="input"
               type="search"
               value={xidQuery}
-              onChange={(e) => setXidQuery(e.target.value)}
+              onChange={e => setXidQuery(e.target.value)}
               placeholder="搜索 Xid 编号、符号或说明"
               aria-label="搜索 Xid"
             />
@@ -97,7 +103,8 @@ export default function KnowledgeView({
                   key={k}
                   style={{ flex: 1 }}
                   className={xidFilter === k ? 'is-active' : ''}
-                  onClick={() => { setXidFilter(k); setXidQuery(''); }}
+                  aria-pressed={xidFilter === k}
+                  onClick={() => setXidFilter(k)}
                 >
                   {label}
                 </button>
@@ -105,15 +112,16 @@ export default function KnowledgeView({
             </div>
           </div>
 
-          <div className="doc-index-list">
+          <div className="doc-index-list" ref={indexRef}>
             {xidMatches.map((k) => (
               <button
                 key={k}
                 className={`doc-row ${activeCode === k ? 'is-active' : ''}`}
+                aria-current={activeCode === k ? true : undefined}
                 onClick={() => onSelectCode(k)}
               >
                 <span className="mono" style={{ fontWeight: 600 }}>Xid {k}</span>
-                <span className="muted trunc">{xidData.cn.codes[k]?.title || '—'}</span>
+                <span className="muted trunc">{xidData[lang]?.codes?.[k]?.title || xidData.cn.codes[k]?.title || '—'}</span>
               </button>
             ))}
           </div>
@@ -121,7 +129,7 @@ export default function KnowledgeView({
           {xidMatches.length > 0 && <div className="doc-index-foot">{xidMatches.length} 条</div>}
         </section>
 
-        <article className="doc-reader" aria-label="Xid 详情">
+        <article key={activeCode} className="doc-reader" aria-label="Xid 详情">
           {item ? (
             <div className="doc-article">
               <div style={{ paddingBottom: 14, borderBottom: '1px solid var(--line)' }}>
@@ -181,10 +189,10 @@ export default function KnowledgeView({
                     </div>
                   ))}
                 </div>
-                {item.association154 && (
+                {item.association154 && activeCode !== '154' && (
                   <div className="muted" style={{ fontSize: 12 }}>
                     关联 Xid 154：<span className="mono" style={{ color: 'var(--text)' }}>{item.association154}</span>
-                    <button className="link-btn" style={{ marginLeft: 10 }} onClick={() => onSelectCode('154')}>查看 Xid 154</button>
+                    <button className="link-btn" style={{ marginLeft: 10 }} onClick={() => { setXidQuery(''); setXidFilter('all'); onSelectCode('154'); }}>查看 Xid 154</button>
                   </div>
                 )}
                 {relatedTopics.length > 0 && (
@@ -192,7 +200,7 @@ export default function KnowledgeView({
                     <span className="muted" style={{ fontSize: 12 }}>相关排查：</span>
                     {relatedTopics.map((t) => (
                       <button key={t.id} className="chip-btn" onClick={() => onNavigate('manual', undefined, t.id)}>
-                        {t.title}
+                        {activeTopics.find(topic => topic.id === t.id)?.title || t.title}
                       </button>
                     ))}
                   </div>
@@ -210,7 +218,8 @@ export default function KnowledgeView({
             </div>
           ) : (
             <div className="empty-state" role="status">
-              <h2>未找到匹配条目</h2>
+              <h2>未找到匹配的 Xid，请检查编号或筛选范围</h2>
+              {xidFilter !== 'all' && <button className="link-btn" onClick={() => setXidFilter('all')}>在全部条目中搜索</button>}
               <a href={OFFICIAL_XID_URL} target="_blank" rel="noreferrer">查看官方 Xid 目录</a>
             </div>
           )}
@@ -276,7 +285,7 @@ export default function KnowledgeView({
             aria-label="搜索排查手册"
           />
         </div>
-        <div className="doc-index-list">
+        <div className="doc-index-list" ref={indexRef}>
           {groups.map((grp) => {
             const grpItems = manualMatchesList.filter((t) => t.group === grp);
             if (!grpItems.length) return null;
@@ -287,6 +296,7 @@ export default function KnowledgeView({
                   <button
                     key={t.id}
                     className={`doc-row ${currentTopic?.id === t.id ? 'is-active' : ''}`}
+                    aria-current={currentTopic?.id === t.id ? true : undefined}
                     onClick={() => onSelectTopic(t.id)}
                   >
                     <span style={{ fontWeight: 500 }}>{t.title}</span>
@@ -299,16 +309,16 @@ export default function KnowledgeView({
         </div>
       </section>
 
-      <article className="doc-reader" aria-label="排查手册正文">
+      <article key={currentTopic?.id} className="doc-reader" aria-label="排查手册正文">
         {currentTopic ? (
           <div className={`doc-article ${(currentTopic.figures?.length || FALLBACK_TOPIC_FIGURES[currentTopic.id]?.length) ? 'has-figures' : ''}`}>
             <div style={{ paddingBottom: 14, borderBottom: '1px solid var(--line)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                 <h1>{currentTopic.title}</h1>
                 {enTopics.length > 0 && (
-                  <div className="segmented">
-                    <button className={lang === 'cn' ? 'is-active' : ''} onClick={() => setLang('cn')}>中文</button>
-                    <button className={lang === 'en' ? 'is-active' : ''} onClick={() => setLang('en')}>English</button>
+                  <div className="segmented" role="group" aria-label="排查手册语言">
+                    <button className={lang === 'cn' ? 'is-active' : ''} aria-pressed={lang === 'cn'} onClick={() => setLang('cn')}>中文</button>
+                    <button className={lang === 'en' ? 'is-active' : ''} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
                   </div>
                 )}
               </div>
@@ -328,7 +338,7 @@ export default function KnowledgeView({
             />
           </div>
         ) : (
-          <div className="empty-state" role="status">未找到相关章节</div>
+          <div className="empty-state" role="status">未找到相关章节，请尝试 Xid 编号或工具名称。</div>
         )}
       </article>
     </div>

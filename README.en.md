@@ -21,33 +21,33 @@
 
 XidLens analyzes NVIDIA logs locally on Windows. Trace a PCI address to the GPU that reported an error, open the original log line, then use the serial number or UUID to follow that GPU across captures.
 
-[Try the sample](#try-a-47-line-log) · [Trace PCIe paths](#do-two-devices-share-a-pcie-bridge) · [Preview the development build](#development-preview)
+[Try the sample](#try-a-47-line-log) · [Trace PCIe paths](#do-two-devices-share-a-pcie-bridge) · [Investigate incidents](docs/usage.md#按过程查看故障)
 
-[![Device inventory with GPU identity, PCIe link details and error records for the selected GPU](docs/images/devices.jpg)](docs/images/devices.jpg)
+**How many incidents do seven Xid records represent?** Choose **导入八卡示例** to load the eight-GPU sample. Six of the seven records on GPU 5 form three pairs. In the first pair, Xid 48 reports an uncorrectable ECC error. After 3.825 seconds, Xid 63 reports that the driver recorded the repair information. Switch to **按类型** (By type) to inspect all seven records.
 
-*Device status in v2.0.3. The interface is in Simplified Chinese. All screenshots and examples use synthetic data.*
+[![Overview with three possible incidents on the left and GPU 5 identifiers and event counts on the right](docs/images/status.png)](docs/images/status.png)
+
+*The interface is in Simplified Chinese. All examples use synthetic data. Check the source lines and topology before drawing conclusions about the cause.*
 
 ## Try a 47-line log
 
-**Two Xid 79 events appear in a log. Did two GPUs report one event each, or did the same GPU report both?**
+1. Under **Assets** on the [release page](https://github.com/ohhellojie/xidlens/releases/latest), download `XidLens_v2.1.0_Windows_x64.zip`. Extract it to a writable folder and run `XidLens.exe`. You need Windows 10 or 11 and the Microsoft Edge WebView2 Runtime.
+2. Choose **导入三卡示例** on the welcome screen or **三卡示例** under **导入日志**. You can also import [demo.txt](app/demo.txt).
+3. Open **事件分析** (Events) and select **按时间顺序** (Timeline). Select each Xid 79 event and follow its line number to [lines 45 and 46](app/demo.txt#L45-L46).
 
-1. Under **Assets** on the [release page](https://github.com/ohhellojie/xidlens/releases/latest), download `XidLens_v2.0.3_Windows_x64.zip`. Extract it to a writable folder and run `XidLens.exe`. You need Windows 10 or 11 and the Microsoft Edge WebView2 Runtime.
-2. Download the raw [demo.txt](app/demo.txt) file from GitHub. Choose **导入日志** (Import logs) and select the file.
-3. Open **错误记录** (Errors) and select **按时间顺序** (Timeline). Select each Xid 79 event and follow its line number to [lines 45 and 46](app/demo.txt#L45-L46).
-
-Both events point to `0000:c1:00.0`, which maps to **GPU 2** in this report. The model names on [line 32](app/demo.txt#L32) and [line 42](app/demo.txt#L42) disagree. Open **完整日志** (Full log) and press `Ctrl+G` to inspect each source.
+Both events point to `0000:c1:00.0`, which maps to **GPU 2** in this report. The model names on [line 32](app/demo.txt#L32) and [line 42](app/demo.txt#L42) disagree. Open **原始日志** (Full log) and press `Ctrl+G` to inspect each source.
 
 ## Trace an event back to the log
 
 Group events by type to spot recurring errors, or switch to the timeline to see what happened first. Filter by device to investigate Xid, NVSwitch SXid, driver initialization failures and PCIe AER. Open a source line and press `Ctrl+F` in the full log to search for related messages.
 
-[![Grouped Xid events alongside the source line and bilingual catalog entry](docs/images/errors.png)](docs/images/errors.png)
+[![Grouped Xid events, four matching log lines and ECC counts for GPU 5](docs/images/errors.png)](docs/images/errors.png)
 
-Press `Ctrl+K` to search the Xid catalog. It includes English and Chinese entries, decoding tables for Xids 144–150 and links to related Xid 154 events. The [interactive triage diagrams](docs/images/manual.jpg) link to the relevant sections of the troubleshooting guide.
+Press `Ctrl+K` to search the Xid catalog. It includes English and Chinese entries, decoding tables for Xids 144–150 and links to related Xid 154 events. The interactive triage diagrams link to the relevant sections of the troubleshooting guide.
 
 ## Do two devices share a PCIe bridge?
 
-In **机器拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace both paths upstream. Check the matrix source before interpreting the connection.
+In **连接拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace both paths upstream. Check the matrix source before interpreting the connection.
 
 | Source | What the matrix shows |
 | --- | --- |
@@ -58,26 +58,16 @@ In **机器拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace bo
 
 ## What changed between captures?
 
-**日志对比** (Compare) matches GPUs by unique serial number or UUID and initially shows only changed fields. Choose **对比两侧原文** to inspect both values and their original line numbers side by side. Before interpreting a change in aggregate ECC counts, check that both captures cover the same counting period.
+**报告对比** (Compare) matches GPUs by unique serial number or UUID and hides unchanged fields by default. Missing or conflicting readings are flagged for review and excluded from the change count. Choose **对照原文** to inspect both values and their original line numbers in one window. Before interpreting a change in aggregate ECC counts, check that both captures cover the same counting period.
 
 [![Aggregate uncorrectable ECC counts in the baseline and current logs](docs/images/compare.jpg)](docs/images/compare.jpg)
-
-## Development preview
-
-**Reconstruct an incident in sequence.** This view comes from the [development branch](https://github.com/ohhellojie/xidlens/tree/6da1ebc695efe16eff3169ab1f1493783f180ab2). It is not included in v2.0.3.
-
-In this eight-GPU sample, GPU 5 has seven Xid records. Six of them form three pairs. In the first pair, Xid 48 reports an uncorrectable ECC error. After 3.825 seconds, Xid 63 reports that the driver recorded the repair information. Switch to **按类型** (By type) to inspect all seven records and their source lines.
-
-[![Development view with three possible incidents on the left and GPU 5 identifiers and event counts on the right](docs/images/status.png)](docs/images/status.png)
-
-The development build also checks for duplicate records across log sources. When multiple GPUs report errors, it distinguishes events close in time from those with supporting interconnect evidence. Use the source lines and topology to investigate the cause.
 
 ## Files and privacy
 
 - **Input** — Import `nvidia-bug-report`, `dmesg`, `journalctl`, `nvidia-smi`, `lspci` and DCGM diagnostic JSON. Supported archives include `.gz`, `.zip`, `.tar`, `.tar.gz` and `.tgz`.
-- **Export** — Copy the inventory to Excel or export it as TSV. Save a troubleshooting summary as TXT or the full record as JSON. Review identifiers and log excerpts before sharing.
+- **Export** — Copy the inventory to Excel or save it as CSV. Export the full report as JSON or the original log as TXT. Check identifiers and raw log content before sharing.
 - **Storage** — The portable app keeps log copies, reports, rules and settings in `runtime/` beside the executable by default. Keep this folder when upgrading manually.
-- **Network access** — Open **软件更新** (Updates) to check for app, parser rule, Chinese catalog and guide updates. Automatic app update checks are enabled by default and can be turned off here.
+- **Network access** — Open **偏好设置 → 软件与资料版本** (Updates) to check for app, parser rule, Chinese catalog and guide updates. Automatic app update checks are enabled by default and can be turned off here.
 
 ## Documentation and feedback
 

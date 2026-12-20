@@ -24,6 +24,7 @@
       "01204a23995d6f7cf31a8b8af15b0e2ee728fa69cf938624731337226bf95bfb"
     ],
     "docs/images/errors.png": [
+      "d16fdfafcd81ebbd1c9276d3a77f6b467200ac759f831de2d304bec9429fcd7a",
       "356e4483d269755f96761424daf6bf874c6a46309fa5186f5c7d6da2221d2dc1",
       "4b1a3b79db5b32296b6c270e3c2b170757216d17ca51d9de8db83c87e9398042",
       "9cca7e0292d871afda2453b79ed77a4201c2bc5674def6c6080e575e7998334f"
@@ -39,6 +40,7 @@
       "7daa3e39cc6f222144f6b944f1d9537aa69ef0bf5d206ee251c6a8ecfb2adc0d"
     ],
     "docs/images/topology.jpg": [
+      "acfe2847f93956c88ab19aa00ba0b76edd13f448992f39d0e3c9020abf7849db",
       "b114526654acbc6af4f65a3e783b633f1724d52e1a157239c3816b6b9e543c61",
       "c1ba2958b8724874b4bddbcfa72f2867954fd2ed5606745c7b2cc6a7f8118b51"
     ],
@@ -56,6 +58,7 @@
       "fa0518704e6d26f2bff19ab0b46aa2121b1fdeea93b6aafd59ccba2863968931"
     ],
     "docs/images/compare.jpg": [
+      "2a4a5c236656838b09e50f2ca0de9b71cc03d2c088fe7544ea159dd744037df4",
       "57fc00916456363eda42c1229d5aae29b58fa857645690f22052eb707b72af5b"
     ]
   },
@@ -189,6 +192,7 @@
     "libcrypto-3.dll",
     "libffi-8.dll",
     "libssl-3.dll",
+    "pcre2/_cy.cp313-win_amd64.pyd",
     "pyexpat.pyd",
     "python313.dll",
     "select.pyd",

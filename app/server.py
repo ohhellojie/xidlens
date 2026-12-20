@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse, concurrent.futures, errno, hashlib, json, mimetypes, os, secrets, select, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from tempfile import TemporaryFile
 from urllib.parse import urlparse, parse_qs
 sys.dont_write_bytecode=True
 from parser import analyze, core, CATALOG, CATALOG_WARNING
@@ -11,7 +12,9 @@ from online import OnlineUpdates
 from knowledge import KnowledgeStore
 from version import VERSION
 from report_data import normalize_report
-from log_reader import LogStore
+import slot_calibration
+from log_reader import LogStore, copy_original
+from xid_mirrors import find_mirrors
 import recovery
 
 ROOT=Path(__file__).resolve().parent
@@ -33,6 +36,25 @@ INVALID_REPORTS=[]
 CATALOG_STORE=CatalogStore(RUNTIME,CATALOG,CATALOG_WARNING)
 ONLINE=OnlineUpdates(RUNTIME,CATALOG_STORE)
 KNOWLEDGE=KnowledgeStore(RUNTIME)
+
+UI_DEFAULTS = {'theme': 'light', 'dense': False, 'wrap': True}
+
+
+def read_preferences():
+    try:
+        data = json.loads((RUNTIME / 'preferences.json').read_text(encoding='utf-8'))
+        if valid_preferences(data):
+            return data
+    except (OSError, ValueError):
+        pass
+    return UI_DEFAULTS
+
+
+def valid_preferences(data):
+    return (isinstance(data, dict) and data.keys() == UI_DEFAULTS.keys()
+            and data['theme'] in ('light', 'dark')
+            and type(data['dense']) is bool and type(data['wrap']) is bool)
+
 
 def sidebar_pinned():
     try:return json.loads((RUNTIME/'ui-settings.json').read_text(encoding='utf-8')).get('sidebarPinned',True) is not False
@@ -57,7 +79,7 @@ def register_job(job):
             JOBS.pop(key)
     for key,old in list(JOBS.items()):
         if len(JOBS)<MAX_JOBS:break
-        if old.result['state'] in {'done','error','cancelled'}:JOBS.pop(key)
+        if old.snapshot()['state'] in {'done','error','cancelled'}:JOBS.pop(key)
     if len(JOBS)>=MAX_JOBS:raise ValueError('待处理任务过多，请等待当前任务结束')
     key=uuid.uuid4().hex;JOBS[key]=job;return key
 
@@ -65,6 +87,7 @@ class ImportJob:
     def __init__(self):
         self.created=time.monotonic()
         self.cancelled=threading.Event()
+        self.cleaned=threading.Event()
         self.result={'state':'ready','phase':'uploading','bytes':0,'lines':0,'totalBytes':None}
         self.future=None
         self.path=None
@@ -80,7 +103,20 @@ class ImportJob:
         with LOCK:
             if self.result['state']!='cancelling':self.result.update(values)
 
+    def snapshot(self):
+        # The transaction can be committed while its temporary files are still
+        # in use. Keep polling until the cleanup attempt has finished.
+        if self.path and not self.cleaned.is_set() and self.result['state'] in {'done', 'error', 'cancelled'}:
+            return {'state': 'running', 'phase': 'cleaning'}
+        return dict(self.result)
+
     def cleanup(self):
+        try:
+            self._cleanup()
+        finally:
+            self.cleaned.set()
+
+    def _cleanup(self):
         if self.result['state'] in {'done','error','cancelled'}:
             self.catalog=None;self.target=None
         if self.path and (self.path.parent/'transaction.json').exists():return
@@ -260,16 +296,29 @@ def case_list():
                 if cached and cached[0]==stamp:summary=cached[1]
                 else:
                     d=normalize_report(json.loads(p.read_text(encoding='utf-8')));server=d['server']
-                    summary={'id':p.stem,'source':d['source'],'gpus':len(d['gpus']),'events':len(d['events']),
+                    summary={'id':p.stem,'source':d['source'],'gpus':len(d['gpus']),
+                             'events':sum(e.get('occurrenceCount', 1) for e in d['events']),
                              'complete':d.get('complete',True),'collected':server.get('time',''),
                              'server':{k:(server.get(k) or '') for k in ('sn','model','time')},
                              'identities':[{k:(g.get(k) or '') for k in ('label','sn','uuid')} for g in d['gpus']],
                              'bytes':d.get('bytes'),'modified':stat.st_mtime}
-                    CASE_CACHE[p.stem]=(stamp,summary)
+                    CASE_CACHE[p.stem]=(stamp,summary,slot_calibration.profile(d))
                 cases.append(summary)
             except (OSError,ValueError,KeyError,TypeError,AttributeError,RecursionError):INVALID_REPORTS.append(p.stem)
         for key in set(CASE_CACHE)-seen:CASE_CACHE.pop(key,None)
         return sorted(cases,key=lambda d:(d['modified'],d['id']))
+
+
+def apply_local_references(report):
+    # The regular report cache owns the references. Reconcile deletions and
+    # reparses before each lookup; never persist predictions as future inputs.
+    current = slot_calibration.profile(report)
+    if current and not all(current['slots']):
+        with RESULTS_LOCK:
+            cases = case_list()
+            candidates = (CASE_CACHE[c['id']][2] for c in cases if c['id'] != report['id'])
+            slot_calibration.suggest(report, current, candidates)
+    slot_calibration.single_machine(report)
 
 def delete_cases(ids):
     if not isinstance(ids,list) or not 0<len(ids)<=1000 or any(not isinstance(key,str) or not re_id(key) for key in ids):
@@ -351,6 +400,22 @@ def reader_source(key):
 
 READER=LogStore(RUNTIME/'reader-cache',reader_source)
 
+
+def export_original(key, expected, target):
+    if not isinstance(key, str) or not re_id(key):
+        raise ValueError('报告不存在')
+    path, report, revision = reader_source(key)
+    if (report.get('contentSha256') or '') != expected:
+        raise ValueError('报告已变更，请重新打开后导出')
+    try:
+        size = copy_original(path, report, target, STOP_EVENT)
+    except core.AnalysisCancelled as exc:
+        raise ValueError('原始日志导出已取消') from exc
+    if reader_source(key)[2] != revision:
+        raise ValueError('日志已变更，请重新打开后导出')
+    return size
+
+
 def static_asset(rel_path):
     clean=rel_path.lstrip('/')
     if not clean or '..' in Path(clean).parts or '\\' in clean:return None
@@ -373,6 +438,32 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
         try:self.end_headers();self.wfile.write(body)
         except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
+
+    def download_original(self, key, expected):
+        # Verify the selected member before sending even the first response byte.
+        # The temporary file is private and removed on close, including disconnects.
+        with TemporaryFile(dir=RUNTIME) as spool:
+            try:
+                size = export_original(key, expected, spool)
+                spool.seek(0)
+            except ValueError as exc:
+                return self.respond({'error': str(exc)}, 400)
+            except OSError as exc:
+                return self.respond({'error': import_error(exc)}, 503)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/octet-stream')
+            self.send_header('Content-Disposition', 'attachment; filename="XidLens-original.txt"')
+            self.send_header('Content-Length', str(size))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            try:
+                self.end_headers()
+                while chunk := spool.read(256 * 1024):
+                    self.wfile.write(chunk)
+            except OSError:
+                # A truncated Content-Length fails the browser's stream. Never append JSON.
+                self.close_connection = True
+
     def do_GET(self):
         url=urlparse(self.path)
         if not self.allowed():return self.respond({'error':'拒绝访问'},403)
@@ -388,10 +479,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(asset.read_bytes(),ctype=ctype)
             return self.respond({'error':'不存在的资源'},404)
         if not self.authenticated():return self.respond({'error':'会话已失效，请重新打开程序'},403)
+        if url.path == '/api/preferences':
+            return self.respond(read_preferences())
         if url.path.startswith('/api/log/'):
             q=parse_qs(url.query);value=lambda name,default='':q.get(name,[default])[0]
             key=value('id');revision=value('revision')
             try:
+                if url.path=='/api/log/export':return self.download_original(key, value('sha256'))
                 if url.path=='/api/log/meta':
                     if value('retry')=='1':READER.drop(key)
                     return self.respond(READER.meta(key))
@@ -420,13 +514,25 @@ class Handler(BaseHTTPRequestHandler):
             with RESULTS_LOCK:
                 try:
                     report,_=read_case(key)
-                    return self.respond(report)
+                    path=source_path(report.get('input'))
                 except FileNotFoundError:return self.respond({'error':'不存在的记录'},404)
                 except ValueError as exc:return self.respond({'error':str(exc)},422)
                 except OSError:return self.respond({'error':'报告读取失败'},500)
+            apply_local_references(report)
+            # The retained source can be large. Never hold the results lock during verification.
+            # Upgrade unknown timestamps in old saved reports without rewriting them.
+            for event in report['events']:
+                if event.get('time') == '—' and not event.get('structured'):
+                    stamp = core.timestamp(event.get('raw', ''))
+                    if stamp['raw']:
+                        event.update(time=stamp['raw'], timeInfo={**stamp, 'boot': event.get('boot')})
+            report.pop('xidMirrors', None)
+            mirrors=find_mirrors(report,path,STOP_EVENT)
+            if mirrors:report['xidMirrors']=mirrors
+            return self.respond(report)
         if url.path.startswith('/api/job/'):
             with LOCK:
-                job=JOBS.get(url.path.rsplit('/',1)[-1]);d=dict(job.result) if job else {'state':'error','message':'任务不存在'}
+                job=JOBS.get(url.path.rsplit('/',1)[-1]);d=job.snapshot() if job else {'state':'error','message':'任务不存在'}
             return self.respond(d)
         return self.respond({'error':'不存在的资源'},404)
     def do_POST(self):
@@ -434,6 +540,23 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authenticated():return self.respond({'error':'拒绝访问'},403)
         origin=self.headers.get('Origin')
         if origin and origin!=f'http://127.0.0.1:{self.server.server_port}':return self.respond({'error':'拒绝跨站请求'},403)
+        if url.path == '/api/preferences':
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 512:
+                    raise ValueError
+                data = json.loads(self.rfile.read(length))
+                if not valid_preferences(data):
+                    raise ValueError
+                with LOCK:
+                    pending = RUNTIME / 'preferences.pending'
+                    pending.write_text(json.dumps(data), encoding='utf-8')
+                    pending.replace(RUNTIME / 'preferences.json')
+                return self.respond({'ok': True})
+            except ValueError:
+                return self.respond({'error': '偏好设置无效'}, 400)
+            except OSError:
+                return self.respond({'error': '无法保存偏好设置，请检查目录权限'}, 500)
         if url.path in ('/api/sidebar/pin','/api/sidebar/unpin'):
             try:
                 with LOCK:
@@ -531,9 +654,11 @@ class Handler(BaseHTTPRequestHandler):
         if url.path!='/api/import':return self.respond({'error':'不存在的资源'},404)
         try:length=int(self.headers.get('Content-Length','0'))
         except ValueError:return self.respond({'error':'无效文件长度'},400)
-        if not 0<length<=512*1024*1024:return self.respond({'error':'请选择 512 MB 以内的文件'},413)
         query=parse_qs(url.query)
         name=Path(query.get('name',['log.txt'])[0].replace('\\','/')).name
+        limit = core.SINGLE_REPORT_LIMIT if core.single_report(name) else core.ARCHIVE_MEMBER_LIMIT
+        if not 0 < length <= limit:
+            return self.respond({'error':f'请选择非空文件，当前格式上限为 {limit // 1024**2} MiB'},413)
         if not name or name in ('.','..') or '\x00' in name:return self.respond({'error':'无效文件名'},400)
         if not (core.log_member(name.lower()) or name.lower().endswith(('.zip','.tar','.tgz','.tar.gz'))):return self.respond({'error':'不支持此文件类型，请选择日志文本或 GZ、ZIP、TAR 压缩包'},415)
         key=query.get('job',[''])[0]

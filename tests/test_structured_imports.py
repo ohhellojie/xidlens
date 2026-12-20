@@ -174,8 +174,12 @@ class StructuredImportTests(unittest.TestCase):
     def test_sxid_boot_boundary_and_repeated_headers_do_not_deduplicate(self):
         text=SXID+'\n'+SXID+'\n-- Boot demo-next --\n'+SXID.replace('Non-fatal, Link 3 synthetic issue','Data {0x1}')
         loaded=self.import_text(text,'switch.log')
-        self.assertEqual([],loaded['gpus']);self.assertEqual([1,2,4],[row['line'] for row in loaded['events']])
-        self.assertEqual('unknown',loaded['events'][-1]['structured']['severity'])
+        self.assertEqual([],loaded['gpus'])
+        self.assertEqual([1,2],[row['line'] for row in loaded['events']])
+        evidence = loaded['structured']['events']
+        self.assertEqual([[1], [2], [4]], [[r['line'] for r in e['representations']] for e in evidence])
+        self.assertTrue(evidence[-1]['continuation'])
+        self.assertEqual('unknown', evidence[-1]['severity'])
 
     def test_goe_text_legacy_code_is_a_hint_and_does_not_merge_xid(self):
         text=IDENTITY+XID+'\n*** nvidia-smi event-log\n'+GOE_BODY+'\n'

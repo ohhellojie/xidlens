@@ -7,6 +7,7 @@ import csv
 from datetime import date, datetime
 import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -16,6 +17,9 @@ import time
 import uuid
 import zipfile
 import zlib
+
+SINGLE_REPORT_LIMIT = 3 * 1024**3
+ARCHIVE_MEMBER_LIMIT = 512 * 1024**2
 
 VERSION = '0.1.0'
 REFERENCE = 'https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html'
@@ -45,12 +49,22 @@ TEXT_EXT = {'.log', '.txt', '.out', '.xml', '.csv', '.json'}
 COMMAND_RE = re.compile(r'^(?:(?:\$\s*|[^\s]+[#$]\s+))?(?:sudo\s+)?((?:lspci|lscpu|dmidecode|nvidia-smi(?:\s+topo)?)(?:\s+-.*)?)\s*$')
 
 
+def single_report(name):
+    return not str(name).lower().endswith(('.zip', '.tar', '.tgz', '.tar.gz'))
+
+
 def section_boundary(line):
     s = line.strip()
-    return (line.startswith('*** ') and not line.startswith('*** ls:')) or (s.startswith('__________') and set(s) == {'_'}) or s.startswith('-- Boot ') or s == '-- Reboot --' or bool(COMMAND_RE.fullmatch(s))
+    return ((line.startswith('*** ') and not line.startswith('*** ls:'))
+            or (s.startswith('__________') and set(s) == {'_'})
+            or s.startswith('-- Boot ') or s == '-- Reboot --'
+            or (('lspci' in s or 'lscpu' in s or 'dmidecode' in s or 'nvidia-smi' in s)
+                and bool(COMMAND_RE.fullmatch(s))))
 
 def nvidia_driver_version(line):
-    match = re.match(r'^\s*\|?\s*(?:NVIDIA-SMI\s+\S+\s+)?Driver Version\s*:\s*(\d[\d.]+)(?=\s|\||$)', line, re.I)
+    if line.isascii() and 'version' not in line.lower():
+        return ''
+    match = re.match(r'^\s*(?:\|\s*)?(?:NVIDIA-SMI\s+\S+\s+)?Driver Version\s*:\s*(\d[\d.]+)(?=\s|\||$)', line, re.I)
     if not match and 'NVRM version:' in line:
         match = re.search(r'Kernel Module.*?(\d{3,}\.\d+(?:\.\d+)?)', line)
     return match[1] if match else ''
@@ -81,10 +95,16 @@ def clean(text):
 
 def timestamp(line):
     # 保留原始时区/年份缺失；不把 uptime 换算成故障发生日期。
+    # util-linux dmesg --time-format iso uses a comma before microseconds.
+    line = re.sub(r'^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d),(?=\d)', r'\1.', line)
+    wrapped = re.match(r'^(?:([\w.:-]{1,128}):\s+kern:\s+\w+:\s+)?\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(Z|[+-]\d\d:?\d\d)?)\]:?\s+', line)
+    if wrapped:
+        return {'kind': 'calendar', 'raw': wrapped[2], 'timezone': wrapped[3] or None,
+                'host': wrapped[1]}
     m = re.match(r'^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(Z|[+-]\d\d:?\d\d)?)(?=\s|$)', line)
     if m:
         return {'kind': 'calendar', 'raw': m[1], 'timezone': m[2] or None}
-    m = re.match(r'^([A-Z][a-z]{2}\s+\d{1,2}\s+\d\d:\d\d:\d\d)', line)
+    m = re.match(r'^((?:[A-Z][a-z]{2}|(?:0?[1-9]|1[0-2])月)\s+\d{1,2}\s+\d\d:\d\d:\d\d)', line)
     if m:
         return {'kind': 'calendar_without_year_or_zone', 'raw': m[1]}
     m = re.match(r'^\[\s*(\d+(?:\.\d+)?)\]', line)
@@ -93,7 +113,35 @@ def timestamp(line):
     return {'kind': 'unknown', 'raw': ''}
 
 
+class _GzipChunks(io.RawIOBase):
+    """Expose read1 to a larger line buffer without requiring a full read.
+
+    A full gzip.read can encounter a bad trailer before returning valid
+    preceding rows. Keep the prefix, and cap reads at the overflow sentinel.
+    """
+    def __init__(self, stream, limit):
+        self.stream = stream
+        self.remaining = limit + 1
+
+    def readable(self):
+        return True
+
+    def readinto(self, view):
+        if not self.remaining:
+            return 0
+        chunk = self.stream.read1(min(len(view), self.remaining))
+        view[:len(chunk)] = chunk
+        self.remaining -= len(chunk)
+        return len(chunk)
+
+
 class Parser:
+    # Optional adapter hooks. Probe without side effects, commit after read.
+    plain_prefix = None
+
+    def consume_block(self, block):
+        """Apply any state changes for a verified batch of complete lines."""
+
     def __init__(self, source, max_bytes=512*1024*1024, max_groups=2000, cancel_event=None, progress=None):
         self.cancel_event = cancel_event
         self.progress = progress
@@ -132,10 +180,15 @@ class Parser:
             return
         gpu = self.r['gpu_inventory'].setdefault(address, {'address': address, 'fields': {}})
         vals = gpu['fields'].setdefault(key, [])
+        # Preserve the original spelling and evidence, but compare UUIDs as
+        # identifiers just as we do when associating lifecycle events.
+        if key == 'uuid' and any(v['value'].lower() == value.lower() for v in vals):
+            return
         if not any(v['value'] == value for v in vals):
             vals.append({'value': value, 'origin': origin, 'evidence': self.evidence(n, line)})
         if len(vals) > 1:
-            self.warn(f'{address} 的 {key} 存在多个值，请核对字段来源。')
+            label = {'model': '型号', 'serial': '序列号', 'uuid': 'UUID', 'pci': 'PCI 地址'}.get(key, key)
+            self.warn(f'{address} 的{label}记录不一致，请核对字段来源。')
 
     def event(self, kind, address, code, n, line):
         self.r['recognized'] = True
@@ -169,6 +222,10 @@ class Parser:
             self.health_block = None
             command = COMMAND_RE.fullmatch(s)
             if command: self.section = clean(command[1])
+            elif s.startswith('__________'): self.section = '输入正文'
+        if s.startswith(('/usr/bin/', '/sbin/', '/usr/sbin/', '/var/log/', 'journalctl ', 'dmesg:', 'dmesg --time-format iso')):
+            if re.fullmatch(r'(?:(?:/usr/bin/|/sbin/|/usr/sbin/)?(?:nvidia-smi|lspci|dmidecode|journalctl)(?:\s+[^:]{1,160})?|/var/log/[\w./-]+|dmesg(?: --time-format iso)?):?', s):
+                self.section = clean(s.rstrip(':'))
         if n <= 100 and ('NVIDIA bug report log file' in line or 'MODS start:' in line):
             self.r['recognized'] = True
         if line.startswith('*** ') and not line.startswith('*** ls:'):
@@ -257,30 +314,37 @@ class Parser:
                         else:
                             self.r['complete'] = False
                             self.warn('非零健康计数达到保存上限。')
+        self.consume_events(line, n)
+
+    def consume_events(self, line, n):
+        """Inspect unanchored faults in both report rows and system messages."""
         # 只提取实际记录；不把 lspci 的能力、掩码或 "UESta: ...-" 当成 AER 故障。
-        if 'NVRM:' in line:
-            m = XID_RE.search(line)
-            if m:
-                self.event('xid', bdf(m[1]), m[2], n, line)
+        lower = line.lower()
+        nvrm = 'NVRM:' in line
+        xid = XID_RE.search(line) if nvrm else None
+        if nvrm:
+            if xid:
+                self.event('xid', bdf(xid[1]), xid[2], n, line)
             m = INIT_RE.search(line)
             if m:
                 self.event('init', bdf(m[1]), m[2] or '', n, line)
-            if 'fallen off the bus' in line.lower() and not XID_RE.search(line):
+            if 'fallen off the bus' in lower and not xid:
                 m = BDF_RE.search(line)
                 self.event('fallen', bdf(m[1]) if m else None, '', n, line)
-            if not XID_RE.search(line) and re.search(r'(?:channel.*timed?\s*out|channel.*timeout)', line, re.I):
+            if not xid and 'channel' in lower and re.search(r'(?:channel.*timed?\s*out|channel.*timeout)', line, re.I):
                 m = BDF_RE.search(line)
                 self.event('channel', bdf(m[1]) if m else None, '', n, line)
         if 'AER:' in line or 'PCIe Bus Error:' in line:
             if re.search(r'PCIe Bus Error:|AER:.*(?:error|aer_status:\s*0x0*[1-9a-f]|severity=|Uncorrect|Corrected)', line, re.I):
                 m = BDF_RE.search(line)
                 self.event('aer', bdf(m[1]) if m else None, '', n, line)
-        if 'soft lockup' in line.lower() and ('watchdog' in line.lower() or 'BUG:' in line):
+        if 'soft lockup' in lower and ('watchdog' in lower or 'BUG:' in line):
             self.event('lockup', None, '', n, line)
-        if re.search(r'Unable to determine the device handle|Failed: No devices were found|NVIDIA-SMI has failed|^No devices were found', line, re.I):
+        if (('device handle' in lower or 'devices were found' in lower or 'nvidia-smi has failed' in lower or not line.isascii())
+                and re.search(r'Unable to determine the device handle|Failed: No devices were found|NVIDIA-SMI has failed|^No devices were found', line, re.I)):
             m = BDF_RE.search(line)
             self.event('smi_error', bdf(m[1]) if m else None, '', n, line)
-        if 'NVRM:' in line and not XID_RE.search(line) and re.search(r'uncorrectable.*ECC|ECC.*uncorrectable|double.bit.*ECC', line, re.I):
+        if nvrm and not xid and 'ecc' in lower and re.search(r'uncorrectable.*ECC|ECC.*uncorrectable|double.bit.*ECC', line, re.I):
             m = BDF_RE.search(line)
             self.event('ecc', bdf(m[1]) if m else None, '', n, line)
         if 'Error Code =' in line or 'Nonmemory error code' in line or 'NONMEMORY FAILURE' in line:
@@ -292,9 +356,31 @@ class Parser:
     def parse(self, stream):
         digest = hashlib.sha256()
         last_progress = 0
+        batch = self.plain_prefix if type(stream) in (io.BufferedReader, gzip.GzipFile) else None
+        next_probe = 200
+        dense_until = 0
         try:
             while True:
                 check_cancel(self.cancel_event)
+                # Only inspect buffered data. Do not read ahead into another
+                # archive member or bypass the decompressed byte budget.
+                if batch and self.r['lines_read'] >= next_probe:
+                    remaining = self.max_bytes - self.r['bytes_read']
+                    size = batch(stream.peek(1)[:min(remaining, 65536)])
+                    if size:
+                        block = stream.read(size)
+                        self.consume_block(block)
+                        digest.update(block)
+                        self.r['bytes_read'] += size
+                        self.r['lines_read'] += block.count(b'\n')
+                        # Short headers often separate successive tables.
+                        dense_until = self.r['lines_read'] + 32
+                        if self.progress and (now := time.monotonic()) - last_progress >= .15:
+                            self.progress(self.r['bytes_read'], self.r['lines_read'])
+                            last_progress = now
+                        check_cancel(self.cancel_event)
+                    else:
+                        next_probe = self.r['lines_read'] + (1 if self.r['lines_read'] < dense_until else 16)
                 raw = stream.readline(min(1024*1024, self.max_bytes-self.r['bytes_read']+1))
                 if not raw:
                     break
@@ -391,7 +477,8 @@ def analyze_path(path, max_bytes=512*1024*1024, max_members=100, max_total_bytes
         parser = Parser(label, min(max_bytes, remaining), cancel_event=cancel_event, progress=report_progress if progress else None)
         if gz:
             with gzip.GzipFile(fileobj=stream) as inner:
-                report = parser.parse(inner)
+                with io.BufferedReader(_GzipChunks(inner, parser.max_bytes), 32768) as buffered:
+                    report = parser.parse(buffered)
         else:
             report = parser.parse(stream)
         used += report['bytes_read']

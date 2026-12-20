@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'app'))
@@ -46,6 +47,58 @@ def parse(text):
     return parser.convert(parser.Parser('synthetic.txt').parse(io.BytesIO(text.encode())))
 
 class ParserTests(unittest.TestCase):
+    def test_verbose_pci_description_and_kernel_sections(self):
+        from report_data import PCI_CONFLICT, normalize_report
+        device = '41:00.0 3D controller: NVIDIA Demo GPU (rev a1)'
+        verbose = '0000:' + device + ' (prog-if 00 [VGA controller])'
+        log = '\n'.join([device, verbose, '*** /sys/bus/pci/devices/0000:41:00.0/numa_node',
+                         '0', '__________', '  journalctl -b -0:', 'NVRM: Xid (PCI:0000:41:00): 79, test'])
+        report = parse(log)
+        self.assertNotIn(PCI_CONFLICT, report['warnings'])
+        self.assertEqual(report['events'][0]['section'], 'journalctl -b -0')
+        models = report['gpus'][0]['pciFields']['pci_model']
+        self.assertEqual(len(models), 1)
+        models.append({'value': verbose.split(' ', 1)[1]})
+        report['warnings'].append(PCI_CONFLICT)
+        self.assertNotIn(PCI_CONFLICT, normalize_report(report)['warnings'])
+        self.assertIn(PCI_CONFLICT, parse(log.replace('0000:' + device, '0000:' + device.replace('Demo', 'Other')))['warnings'])
+
+    def test_background_messages_preserve_mixed_evidence_and_section_state(self):
+        noise = '[ 300.010] systemd[1]: Started daily timer\n'
+        events = [
+            'NVRM: Xid (PCI:0000:41:00): 79, GPU has fallen off the bus.',
+            'NVRM: GPU 0000:41:00.0: RmInitAdapter failed!',
+            'pcieport 0000:42:00.0: AER: Uncorrected error',
+            'pcieport 0000:42:00.0: PCIe Bus Error: severity=Corrected',
+            'watchdog: BUG: soft lockup',
+            'Unable to determine the device handle for GPU 0000:41:00.0',
+            'Failed: No devices were found',
+            'NVIDIA-SMI has failed',
+            'GPU reset executed: GPU-11111111-2222-3333-4444-555555555555, success: true',
+            'NVRM: loading NVIDIA UNIX x86_64 Kernel Module  580.65.06  synthetic',
+            'nvidia-nvswitch0: SXid (PCI:0000:03:00.0): 12028, Non-fatal, synthetic',
+        ]
+        for prefix in ('[ 301.001] ', 'Dec 18 11:05:07 demo kernel: ',
+                       '2026-12-18T11:05:07Z demo kernel: ', 'kernel: '):
+            with self.subTest(prefix=prefix):
+                text = (noise * 220 + prefix + 'heartbeat\n-- Boot synthetic --\n' +
+                        ''.join(prefix + message + '\n' for message in events) +
+                        'NVRM: GPU at PCI:0000:41:00: GPU-A\n' + noise +
+                        'NVRM: GPU Board Serial Number: NOT-ADJACENT\n' +
+                        '41:00.0 3D controller: NVIDIA GPU\n' + noise +
+                        '    LnkSta: Speed 8GT/s, Width x8\n' +
+                        'GPU 0000:41:00.0\n' + noise + '    Product Name : WRONG\n' +
+                        'CPU NODE SOCKET\n' + noise + '0 0 0\n' +
+                        'index, name, pci.bus_id\n' + prefix + 'heartbeat\n0, Ignore, 0000:61:00.0\n' +
+                        '[12]-00.0\n' + noise + '    +-01.0\n' +
+                        '2026-12-18 11:05:07 - INFO - GPU0 GPU1 CPU Affinity\n' +
+                        'GPU0 X PHB 0-7\nGPU1 PHB X 8-15\n')
+                actual = parse(text)
+                with patch.object(parser.Parser, '_background_message', return_value=False):
+                    self.assertEqual(actual, parse(text))
+                self.assertEqual(actual['events'][0]['line'], 223)
+                self.assertEqual(len(actual['lifecycleEvents']), 2)
+
     def test_cancellation_stops_active_read(self):
         cancelled=threading.Event()
         class Stream(io.BytesIO):
@@ -84,6 +137,42 @@ class ParserTests(unittest.TestCase):
         c=parse(SAMPLE+'\n*** /proc/driver/nvidia/gpus/0000:41:00.0/information\nGPU UUID: GPU-OTHER\n')
         self.assertEqual(c['gpus'][0]['uuid'],'冲突')
         self.assertEqual(len(c['gpus'][0]['fields']['uuid']),2)
+
+    def test_uuid_case_keeps_first_spelling_and_line(self):
+        c = parse('pci.bus_id,uuid\n41:00.0,GPU-AbcDef\n41:00.0,gpu-aBCdef\n')
+        gpu = c['gpus'][0]
+        self.assertEqual(gpu['uuid'], 'GPU-AbcDef')
+        self.assertEqual(gpu['fields']['uuid'][0]['evidence']['line'], 2)
+        self.assertEqual(gpu['status'], '已读取')
+
+    def test_nested_identity_is_not_physical_gpu_identity(self):
+        gpu = parse('''Attached GPUs : 1
+GPU 0000:41:00.0
+    GPU UUID : GPU-PHYSICAL
+    MIG Device
+        Index : 0
+        GPU UUID : GPU-INSTANCE
+        Serial Number : CHILD-SERIAL
+    Serial Number : PARENT-SERIAL
+''')['gpus'][0]
+        self.assertEqual(gpu['uuid'], 'GPU-PHYSICAL')
+        self.assertEqual(gpu['sn'], 'PARENT-SERIAL')
+
+    def test_model_conflict_in_demo_has_two_sources(self):
+        demo = Path(__file__).resolve().parents[1] / 'app' / 'demo.txt'
+        report = parse(demo.read_text(encoding='utf-8'))
+        gpu = report['gpus'][2]
+        self.assertEqual(gpu['status'], '有冲突')
+        self.assertEqual(gpu['model'], '冲突')
+        self.assertEqual([(v['value'], v['evidence']['line']) for v in gpu['fields']['model']],
+                         [('NVIDIA A100', 32), ('NVIDIA H100', 42)])
+        self.assertEqual(gpu['fields']['index'][0]['evidence']['line'], 19)
+
+    def test_conflicting_gpu_numbers_keep_both_evidence_lines(self):
+        gpu = parse('index,pci.bus_id,uuid\n0,41:00.0,GPU-A\n1,41:00.0,GPU-A\n')['gpus'][0]
+        self.assertEqual(gpu['status'], '有冲突')
+        self.assertEqual(gpu['index'], '冲突')
+        self.assertEqual([v['evidence']['line'] for v in gpu['fields']['index']], [2, 3])
 
     def test_bracketed_unavailable_identity_is_not_a_serial_or_conflict(self):
         for marker in ('[N/A]', '[ n/a ]', '[Not Supported]', 'Not Supported'):

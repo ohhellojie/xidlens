@@ -22,7 +22,10 @@ def main():
         raise SystemExit('certifi 2026.10.19 or newer is required; reinstall requirements-build.txt.')
     ap = argparse.ArgumentParser()
     ap.add_argument('--catalog', type=Path, default=root/'app/xid_catalog.json')
+    ap.add_argument('--preview', action='store_true',
+                    help='Build in dist/preview, leaving the release executable and receipt intact.')
     args = ap.parse_args()
+    dist = root / ('dist/preview' if args.preview else 'dist')
     if not args.catalog.is_file():
         ap.error('Catalog file not found')
     env = os.environ.copy()
@@ -31,7 +34,7 @@ def main():
     create_icon(icon)
     command = [sys.executable, '-m', 'PyInstaller', '--onefile', '--windowed', '--noupx',
                '--clean', '--noconfirm', '--name', 'XidLens', '--icon', str(icon),
-               '--version-file', str(root/'packaging/windows-version.txt'), '--distpath', str(root/'dist'),
+               '--version-file', str(root/'packaging/windows-version.txt'), '--distpath', str(dist),
                '--workpath', str(root/'build/pyinstaller'), '--specpath', str(root/'build'),
                '--paths', str(root/'app'),
                '--hidden-import', 'webview.platforms.edgechromium',
@@ -51,10 +54,10 @@ def main():
     command += ['--add-data', f'{stage/"xid_catalog.json"}:.',
                 '--add-data', f'{root/"LICENSE"}:.', str(root/'app/main.py')]
     subprocess.run(command, cwd=root, env=env, check=True)
-    privacy.asset((root/'dist/XidLens.exe').read_bytes(), 'XidLens.exe')
+    privacy.asset((dist/'XidLens.exe').read_bytes(), 'XidLens.exe')
     if privacy.errors:
         raise SystemExit('\n'.join(sorted(privacy.errors)))
-    write_receipt(root)
+    write_receipt(root, dist)
 
 if __name__ == '__main__':
     main()

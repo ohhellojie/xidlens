@@ -138,6 +138,28 @@ class DcgmTests(unittest.TestCase):
 
 
 class InputBoundsTests(unittest.TestCase):
+    def test_sparse_line_index_and_escaped_keys_across_blocks(self):
+        key = 'a/~1' * 3000
+        text = ('\n' * se.LINE_BLOCK + '{"' + key + '": [\n' + '\n' * 8500 +
+                '  {"中文": true},\n  {"中文": false}\n]}')
+        document = se.JsonDocument(text, 'synthetic.json')
+        pointer = se._pointer('', key) + '/1/中文'
+        evidence = document.evidence(pointer)
+        self.assertEqual(evidence['text'], 'false')
+        self.assertEqual(evidence['line'], se.LINE_BLOCK + 8503)
+        self.assertEqual(document.evidence('')['line'], se.LINE_BLOCK + 1)
+        self.assertEqual(document.evidence('')['endLine'], se.LINE_BLOCK + 8504)
+
+    def test_buffered_blocks_keep_blank_rows_and_drop_oversized_json(self):
+        body = '\n' * 8192 + json.dumps(dcgm(('Pass',)), indent=2)
+        self.assertEqual(collect(body), se.parse_dcgm_json(body, 'synthetic.log'))
+        collector = se.Collector('synthetic.log', max_json_bytes=8200)
+        for i, line in enumerate(body.splitlines(), 1):
+            collector.consume(line, i)
+        self.assertFalse(collector.finish()['complete'])
+        self.assertEqual(collector.json_blocks, [])
+        self.assertEqual(collector.json_lines, [])
+
     def test_duplicate_keys_rejected(self):
         with self.assertRaisesRegex(se.StructuredInputError, '重复'):
             se.parse_dcgm_json('{"DCGM Diagnostic":{},"DCGM Diagnostic":{"version":"4"}}')
@@ -195,6 +217,8 @@ class InputBoundsTests(unittest.TestCase):
 
 class SxidTests(unittest.TestCase):
     HEADER = '[ 10.500] nvidia-nvswitch3: SXid (PCI:0000:c1:00.0): 28006, Non-fatal, Link 46 synthetic issue'
+    SEVERITY = '[ 10.501] nvidia-nvswitch3: SXid (PCI:0000:c1:00.0): 28006, Severity 0 Engine instance 46'
+    DATA = '[ 10.502] nvidia-nvswitch3: SXid (PCI:0000:c1:00.0): 28006, Data {0x0, 0x1}'
 
     def test_switch_namespace_does_not_create_gpu(self):
         bundle = collect(self.HEADER)
@@ -207,9 +231,7 @@ class SxidTests(unittest.TestCase):
         self.assertEqual(row['structured']['severity'], 'non-fatal')
 
     def test_multiline_details_are_one_event_with_all_evidence(self):
-        text = '\n'.join([self.HEADER,
-            '[ 10.501] nvidia-nvswitch3: SXid (PCI:0000:c1:00.0): 28006, Severity 0 Engine instance 46',
-            '[ 10.502] nvidia-nvswitch3: SXid (PCI:0000:c1:00.0): 28006, Data {0x0, 0x1}'])
+        text = '\n'.join([self.HEADER, self.SEVERITY, self.DATA])
         bundle = collect(text)
         self.assertEqual(len(bundle['events']), 1)
         self.assertEqual([e['line'] for e in bundle['events'][0]['representations']], [1, 2, 3])
@@ -227,6 +249,65 @@ class SxidTests(unittest.TestCase):
         data = collect('[ 12] nvidia-nvswitch0: SXid (PCI:0000:42:00.0): 22003, Data {0}')
         self.assertEqual(data['events'][0]['severity'], 'unknown')
         self.assertTrue(data['events'][0]['continuation'])
+        merged = se.merge_into_report(report(), data)
+        self.assertTrue(merged['recognized'])
+        self.assertEqual(merged['events'], [])
+        self.assertEqual(merged['structured']['events'][0]['occurrences'], 0)
+
+    def test_interleaved_detail_lines_stay_with_their_own_switch(self):
+        def other(line):
+            return line.replace('switch3', 'switch7').replace('c1:00', 'c2:00')
+
+        data = collect('\n'.join([self.HEADER, other(self.HEADER), 'unrelated kernel line',
+                                  other(self.SEVERITY), self.SEVERITY, self.DATA, other(self.DATA)]))
+        merged = se.merge_into_report(report(), data)
+        self.assertEqual([row['representationCount'] for row in merged['events']], [3, 3])
+        self.assertEqual([[ev['line'] for ev in row['representations']] for row in data['events']],
+                         [[1, 5, 6], [2, 4, 7]])
+
+    def test_repeated_detail_pairs_are_not_extra_alarms(self):
+        text = '\n'.join([self.HEADER, self.SEVERITY, self.DATA,
+                          self.SEVERITY.replace('10.501', '10.503'), self.DATA.replace('10.502', '10.504'),
+                          self.HEADER.replace('10.500', '10.505'), self.DATA.replace('10.502', '10.506')])
+        rows = se.merge_into_report(report(), collect(text))['events']
+        self.assertEqual([r['representationCount'] for r in rows], [5, 2])
+
+    def test_ambiguous_or_conflicting_switch_details_stay_detached(self):
+        for marker in [self.HEADER, self.SEVERITY.replace('46', '47'),
+                       self.SEVERITY.replace('Severity 0', 'Severity 1'),
+                       self.SEVERITY.replace('28006', '28007'), '-- Reboot --']:
+            with self.subTest(marker=marker):
+                data = collect('\n'.join([self.HEADER, marker, self.DATA]))
+                alerts = se.merge_into_report(report(), data)['events']
+                self.assertEqual(len(alerts), 2 if marker == self.HEADER else 1)
+                self.assertTrue(all(r['representationCount'] == 1 for r in alerts))
+                self.assertTrue(data['events'][-1]['continuation'])
+
+    def test_reject_delayed_reversed_or_cross_source_continuations(self):
+        for line, n, section in [(self.DATA, 2, 'journalctl -b -1'),
+                                 (self.DATA.replace('10.502', '09.750'), 2, 'dmesg'),
+                                 (self.DATA.replace('10.502', '12.502'), 2, 'dmesg'),
+                                 (self.DATA, 300, 'dmesg'),
+                                 (self.DATA.replace('switch3', 'switch2'), 2, 'dmesg'),
+                                 (self.DATA.replace('c1:00', 'ca:00'), 2, 'dmesg')]:
+            with self.subTest(line=line, n=n, section=section):
+                collector = se.Collector('synthetic.log')
+                collector.consume(self.HEADER, 1, 'dmesg')
+                collector.consume(line, n, section)
+                self.assertEqual(len(collector.finish()['events']), 2)
+
+    def test_unstamped_rows_require_adjacency(self):
+        header, detail = [s.split('] ', 1)[1] for s in [self.HEADER, self.DATA]]
+        self.assertEqual(len(collect(header + '\n' + detail)['events']), 1)
+        self.assertEqual(len(collect(header + '\nother\n' + detail)['events']), 2)
+
+    def test_clock_and_host_scope(self):
+        for prefix in ['Apr 05 20:21:25', '2025-04-05T20:21:25.234567+08:00']:
+            with self.subTest(clock=prefix):
+                header = prefix + ' host-a kernel: ' + self.HEADER.split('] ', 1)[1]
+                detail = prefix + ' host-a kernel: ' + self.DATA.split('] ', 1)[1]
+                self.assertEqual(len(collect(header + '\nother\n' + detail)['events']), 1)
+                self.assertEqual(len(collect(header + '\n' + detail.replace('host-a', 'host-b'))['events']), 2)
 
     def test_gpu_xid_is_not_switch_xid(self):
         self.assertIsNone(se.parse_sxid_line('[ 1.0] NVRM: Xid (PCI:0000:41:00): 79, synthetic'))
@@ -286,6 +367,16 @@ class GoeTests(unittest.TestCase):
         conflicting['gpus'].append({'id': 1, 'pci': '0000:81:00.0', 'uuid': 'GPU-DEMO-001'})
         se.merge_into_report(conflicting, bundle)
         self.assertIsNone(conflicting['events'][0]['gpu'])
+
+    def test_uuid_match_checks_case_and_hidden_conflict_candidates(self):
+        bundle = se.parse_goe_json(json.dumps(goe_document()))
+        unique = report()
+        unique['gpus'][0]['uuid'] = 'gpu-demo-001'
+        self.assertEqual(se.merge_into_report(unique, bundle)['events'][0]['gpu'], 0)
+        ambiguous = report()
+        ambiguous['gpus'].append({'id': 1, 'pci': '0000:81:00.0', 'uuid': '冲突',
+                                  'fields': {'uuid': [{'value': 'gpu-demo-001'}, {'value': 'GPU-OTHER'}]}})
+        self.assertIsNone(se.merge_into_report(ambiguous, bundle)['events'][0]['gpu'])
 
     def test_legacy_xid_code_is_only_a_hint(self):
         base = report()

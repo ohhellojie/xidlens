@@ -1,47 +1,70 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { APP_VERSION, apiRequest, postJson, saveTextFile } from './lib/api';
-import { buildSummaryText, buildTsv } from './lib/analysis';
+import { fabricEvidence } from './lib/fabricEvidence.js';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { APP_VERSION, apiRequest, postJson, saveTextFile, saveOriginalLog } from './lib/api';
+import { analyzeSequences } from './lib/incidents';
+import { buildCsv, eventView } from './lib/analysis';
 import { Icon } from './lib/icons';
+import Overview, { Welcome, Checks } from './views/Overview';
 import DevicesView from './views/DevicesView';
 import ErrorsView from './views/ErrorsView';
 import TopologyView from './views/TopologyView';
 import CompareView from './views/CompareView';
 import KnowledgeView from './views/KnowledgeView';
 import FullReaderView from './views/FullReaderView';
+import ReportPicker from './components/ReportPicker';
 import LogDrawer from './components/LogDrawer';
-import { CompareSourceModal, ImportModal, ReportsModal, UpdateModal } from './components/Modals';
+import { ModalFrame, CompareSourceModal, ImportModal, ReportsModal, UpdateModal } from './components/Modals';
 
-const NAV_ANALYSIS = [
-  { id: 'devices', label: '设备状态', icon: 'devices' },
-  { id: 'errors', label: '错误记录', icon: 'errors' },
-  { id: 'topology', label: '机器拓扑', icon: 'topology' },
-  { id: 'compare', label: '日志对比', icon: 'compare' },
-];
-
-const NAV_REF = [
-  { id: 'reader', label: '完整日志', icon: 'log' },
+const NAV = [
+  { id: 'overview', label: '排障概览', icon: 'overview' },
+  { id: 'errors', label: '事件分析', icon: 'errors' },
+  { id: 'devices', label: '设备清单', icon: 'devices' },
+  { id: 'topology', label: '连接拓扑', icon: 'topology' },
+  { id: 'compare', label: '报告对比', icon: 'compare' },
+  { id: 'reader', label: '原始日志', icon: 'log' },
   { id: 'xid', label: 'Xid 目录', icon: 'search', title: 'Xid 目录 (Ctrl+K)' },
   { id: 'manual', label: '排查手册', icon: 'book' },
 ];
 
 const EXPORTS = {
-  tsv: { name: 'GPU设备清单.tsv', label: '设备清单', mime: 'text/tab-separated-values;charset=utf-8', content: buildTsv },
-  txt: { name: 'GPU日志摘要.txt', label: '排障摘要', mime: 'text/plain;charset=utf-8', content: buildSummaryText },
-  json: { name: 'GPU日志证据.json', label: '完整记录', mime: 'application/json;charset=utf-8', content: (report) => JSON.stringify(report, null, 2) },
+  csv: { name: 'GPU设备清单.csv', label: '设备清单', detail: 'CSV · 型号、地址、序列号和读数', mime: 'text/csv;charset=utf-8', content: buildCsv },
+  json: { name: 'GPU完整报告.json', label: '完整报告', detail: 'JSON · 事件、设备、检查结果和原文片段', mime: 'application/json;charset=utf-8', content: (report) => JSON.stringify(report.rawReport || report, null, 2) },
+  raw: { label: '原始日志', detail: 'TXT · 当前报告对应的原始文件内容' },
 };
 
+const defaults = { theme: 'light', dense: false, wrap: true };
+
 export default function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('xidlens-theme') || 'light');
+  const [prefs, setPrefs] = useState(defaults);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  const pendingSave = useRef(Promise.resolve());
+  const [baseId, setBaseId] = useState('');
+  const [exporting, setExporting] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(() => document.getElementById('root')?.dataset.sidebarPinned !== 'false');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [savingSidebar, setSavingSidebar] = useState(false);
   const sidebarRef = useRef(null);
   const sidebarToggleRef = useRef(null);
-  const [page, setPage] = useState('devices');
-  const [prevPage, setPrevPage] = useState('devices');
+  const [history, setHistory] = useState(['overview']);
+  const page = history.at(-1);
+  const goBack = () => setHistory(stack => stack.length > 1 ? stack.slice(0, -1) : stack);
+  const setPage = (next) => setHistory(stack =>
+    stack.at(-1) === next ? stack : [...stack.slice(-30), next]);
+  const [importFiles, setImportFiles] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryId, setRetryId] = useState('');
+  const [caseWarning, setCaseWarning] = useState('');
+  const [knowledgeError, setKnowledgeError] = useState('');
+  const [errorView, setErrorView] = useState({});
+  const requestId = useRef(0);
+  const currentRef = useRef('');
   const [cases, setCases] = useState([]);
   const [currentId, setCurrentId] = useState('');
   const [report, setReport] = useState(null);
+  const fabric = useMemo(() => fabricEvidence(report), [report]);
+  const { processes: incidents, byEvent, hints, channels, owner } = useMemo(() => analyzeSequences(report, fabric), [report, fabric]);
   const [selectedGpuId, setSelectedGpuId] = useState(0);
   const [errorGpuFilter, setErrorGpuFilter] = useState('all');
   const [selectedTopoAddr, setSelectedTopoAddr] = useState('');
@@ -56,9 +79,9 @@ export default function App() {
   // Drawer, Reader & Modals
   const [drawer, setDrawer] = useState({ open: false, line: 1 });
   const [readerLine, setReaderLine] = useState(0);
-  const [modal, setModal] = useState(null); // 'import' | 'reports' | 'update' | null
+  const [modal, setModal] = useState(null);
   const [compareSource, setCompareSource] = useState(null);
-  const [exportOpen, setExportOpen] = useState(false);
+
   const [toast, setToast] = useState('');
   const toastTimer = useRef(null);
 
@@ -84,50 +107,101 @@ export default function App() {
   }
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('xidlens-theme', theme);
-  }, [theme]);
-
-  const loadCase = useCallback(async (id) => {
-    if (!id) { setReport(null); setCurrentId(''); return; }
-    try {
-      const data = await apiRequest(`/api/case/${id}`);
-      setCurrentId(id);
-      setReport(data);
-      const firstErrGpu = (data.gpus || []).find((g) => g.errors > 0);
-      setSelectedGpuId(firstErrGpu ? firstErrGpu.id : (data.gpus?.[0]?.id ?? 0));
-      setErrorGpuFilter('all');
-      setSelectedTopoAddr('');
-    } catch (err) {
-      notify(err.message || '报告读取失败');
-    }
+    apiRequest('/api/preferences').then(setPrefs)
+      .catch(() => notify('未能读取偏好设置，暂用默认外观'))
+      .finally(() => setPreferencesReady(true));
   }, [notify]);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = prefs.theme;
+  }, [prefs.theme]);
+
+  function changePrefs(patch) {
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    pendingSave.current = pendingSave.current.then(() => postJson('/api/preferences', next))
+      .catch(err => notify(err.message || '偏好设置未保存'));
+  }
+
+  const loadCase = useCallback(async (id) => {
+    const token = ++requestId.current;
+    setLoadError('');
+    setLoading(true);
+    if (!id) {
+      currentRef.current = '';
+      setReport(null);
+      setCurrentId('');
+      setLoading(false);
+      return true;
+    }
+    try {
+      const data = eventView(await apiRequest(`/api/case/${id}`));
+      if (token !== requestId.current) return false;
+      currentRef.current = id;
+      setCurrentId(id);
+      setBaseId('');
+      setHistory(stack => [stack.at(-1)]);
+      setErrorView({});
+      setReaderLine(0);
+      setDrawer({ open: false, line: 1 });
+      setCompareSource(null);
+      setReport(data);
+      const devices = data.gpus || [];
+      // Start with an affected card with diagnostic evidence when available.
+      const firstErrGpu = devices.find(g => g.errors > 0 && (Number(g.ecc) > 0 || g.status === '有冲突'))
+        || devices.find(g => g.errors > 0);
+      setSelectedGpuId(firstErrGpu ? firstErrGpu.id : (data.gpus?.[0]?.id ?? 0));
+      setErrorGpuFilter('all');
+      setSelectedTopoAddr(firstErrGpu?.pci || '');
+    } catch (err) {
+      if (token === requestId.current) {
+        setRetryId(id);
+        setLoadError(err.message || '报告读取失败');
+      }
+      return false;
+    } finally {
+      if (token === requestId.current) setLoading(false);
+    }
+    return true;
+  }, []);
+
   const refreshCases = useCallback(async (preferId = '') => {
+    const token = requestId.current;
     try {
       const res = await apiRequest('/api/cases');
       const list = res.cases || [];
       setCases(list);
-      const target = preferId && list.some((c) => c.id === preferId)
-        ? preferId
-        : (list.some((c) => c.id === currentId) ? currentId : (list.at(-1)?.id || ''));
-      if (target && target !== currentId) {
-        await loadCase(target);
-      } else if (!target) {
-        setCurrentId('');
-        setReport(null);
-      } else if (preferId && preferId === currentId) {
-        await loadCase(target);
+      setCaseWarning([
+        res.unreadable && `${res.unreadable} 份报告无法读取，已保留本地文件，请重新导入原日志。`,
+        res.recovery?.pending && '部分导入任务尚未恢复，请关闭程序后重试。',
+      ].filter(Boolean).join(' '));
+      if (token !== requestId.current) return false;
+      const current = currentRef.current;
+      if (preferId && !list.some(c => c.id === preferId)) {
+        throw new Error('找不到刚才的报告，请刷新列表后重试。');
       }
-    } catch {}
-  }, [currentId, loadCase]);
+      const target = preferId || (list.some(c => c.id === current) ? current : list.at(-1)?.id || '');
+      if (!target || target !== current || preferId) return loadCase(target);
+      setLoading(false);
+      setLoadError('');
+      return true;
+    } catch (err) {
+      if (token === requestId.current) {
+        setRetryId('');
+        setLoadError(err.message || '报告列表读取失败');
+        setLoading(false);
+      }
+      return false;
+    }
+  }, [loadCase]);
 
   const refreshKnowledge = useCallback(async () => {
     try {
       const { packages, status } = await apiRequest('/api/knowledge/content');
+      setKnowledgeError('');
       setKnowledge(packages);
       setKnowledgeStatus(status);
-    } catch {}
+    } catch (err) { setKnowledgeError(err.message || '本地资料读取失败'); }
   }, []);
 
   const refreshKnowledgeStatus = useCallback(async () => {
@@ -175,25 +249,29 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        if (modal || compareSource) return;
+        if (modal || compareSource || drawer.open || document.querySelector('[aria-modal=true]')) return;
         e.preventDefault();
         setPage('xid');
         setXidFocusSignal((n) => n + 1);
+      } else if (e.ctrlKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        if (!modal && !compareSource && !drawer.open && !document.querySelector('[aria-modal=true]')) startImport();
       } else if (e.key === 'Escape') {
-        setExportOpen(false);
+        if (e.defaultPrevented || modal || compareSource) return;
+        if (!drawer.open && page !== 'reader' && !document.querySelector('[aria-modal=true]')) goBack();
         if (!modal && !compareSource && drawer.open) setDrawer((d) => ({ ...d, open: false }));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [modal, drawer.open, compareSource]);
-
-  useEffect(() => setExportOpen(false), [page, currentId, modal]);
+  }, [modal, drawer.open, compareSource, page]);
 
   async function handleDeleteCases(ids) {
     const res = await postJson('/api/cases/delete', { ids });
-    await refreshCases();
+    const recalibrate = report?.calibrationInput && !res.deleted?.includes(currentRef.current);
+    await refreshCases(recalibrate ? currentRef.current : '');
     notify(`已删除 ${res.deleted?.length || 0} 份报告`);
+    if (res.failed?.length) throw new Error(`${res.failed.length} 份报告删除失败，请检查文件是否被占用。`);
   }
 
   async function handleReparse(id) {
@@ -206,8 +284,7 @@ export default function App() {
       await new Promise((r) => setTimeout(r, 250));
       const job = await apiRequest(`/api/job/${res.job}`);
       if (job.state === 'done') {
-        await refreshCases(id);
-        notify('重新解析完成');
+        if (await refreshCases(id)) notify('重新解析完成');
         return;
       }
       if (job.state === 'error' || job.state === 'cancelled') {
@@ -218,13 +295,20 @@ export default function App() {
   }
 
   async function handleExport(kind) {
-    setExportOpen(false);
-    if (!report) return;
+    if (!report || exporting) return;
+    setExporting(true);
     const { name, label, mime, content } = EXPORTS[kind];
     try {
-      if (await saveTextFile(name, content(report), mime)) notify(`已导出${label}`);
+      const saved = kind === 'raw' ? await saveOriginalLog(report) : await saveTextFile(name, content(report), mime);
+      if (saved) {
+        const downloaded = !window.pywebview && !(kind === 'raw' && window.showSaveFilePicker);
+        notify(downloaded ? '已发起下载' : `已导出${label}`);
+        setModal(null);
+      }
     } catch (err) {
       notify(err.message || '导出失败');
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -272,7 +356,6 @@ export default function App() {
 
   function openFullReaderAt(line) {
     setDrawer((d) => ({ ...d, open: false }));
-    setPrevPage(page === 'reader' ? prevPage : page);
     setReaderLine(Number(line) || 0);
     setPage('reader');
   }
@@ -283,17 +366,54 @@ export default function App() {
     setPage(targetPage);
   }
 
-  const totalEvents = (report?.events || []).reduce(
-    (s, e) => s + (Number(e.occurrenceCount) > 0 ? Number(e.occurrenceCount) : 1),
-    0
-  );
-  const hasAppUpdate = Boolean(online?.app?.notify || online?.app?.state === 'ready');
+  function startImport(files = null) {
+    clearTimeout(toastTimer.current);
+    setToast('');
+    setDragging(false);
+    setImportFiles(files);
+    setModal('import');
+  }
 
-  const pageLabels = { devices: '设备状态', errors: '错误记录', topology: '机器拓扑', compare: '日志对比' };
+  function openErrors(groupKey = '', gpuId = 'all', incident) {
+    setErrorView(incident == null ? { selectedKey: groupKey } : { mode: 'timeline', incident });
+    setErrorGpuFilter(String(gpuId));
+    setPage('errors');
+  }
+
+  function selectDevice(id) {
+    setSelectedGpuId(id);
+    setSelectedTopoAddr(report.gpus.find(g => g.id === id)?.pci || '');
+  }
+
+  function openDevice(id) {
+    selectDevice(id);
+    setPage('devices');
+  }
+
+  function openTopology(address) {
+    setSelectedTopoAddr(address || '');
+    setPage('topology');
+  }
+
+  const needsReport = !['manual', 'xid'].includes(page);
+  const showWelcome = needsReport && !report && !loading && !loadError;
+  const canDrop = !modal && !compareSource && !drawer.open;
+  const hasAppUpdate = Boolean(online?.app?.notify || online?.app?.state === 'ready');
 
   return (
     <div
-      className={`shell${sidebarPinned ? '' : ' sidebar-unpinned'}`}
+      className={`shell${prefs.dense ? ' dense' : ''}${sidebarPinned ? '' : ' sidebar-unpinned'}`}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        if (canDrop) setDragging(true);
+      }}
+      onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false); }}
+      onDrop={event => {
+        event.preventDefault();
+        setDragging(false);
+        if (canDrop && event.dataTransfer.files.length) startImport(Array.from(event.dataTransfer.files));
+      }}
       onPointerDown={(event) => {
         if (sidebarOpen && !sidebarRef.current?.contains(event.target)) setSidebarOpen(false);
       }}
@@ -342,174 +462,126 @@ export default function App() {
             </button>
           )}
           <span className="brand-name">XidLens</span>
-          <button
-            className="icon-btn sidebar-pin"
-            title={sidebarPinned ? '取消固定导航栏' : '固定导航栏'}
-            aria-label="固定导航栏"
-            aria-pressed={sidebarPinned}
-            aria-disabled={savingSidebar}
-            onClick={toggleSidebarPin}
-          >
-            <Icon name={sidebarPinned ? 'pin' : 'pinOff'} />
-          </button>
         </div>
-
         <nav className="nav" id="sidebar-nav">
-          <div className="nav-group">
-            {NAV_ANALYSIS.map((item) => (
-              <button
-                key={item.id}
-                className={`nav-item ${page === item.id ? 'is-active' : ''}`}
-                title={item.label}
-                onClick={() => setPage(item.id)}
-              >
-                <Icon name={item.icon} />
-                <span className="nav-label">{item.label}</span>
-                {item.id === 'errors' && totalEvents > 0 && (
-                  <span className="nav-count">{totalEvents}</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <div className="nav-sep" />
-
-          <div className="nav-group">
-            {NAV_REF.map((item) => (
-              <button
-                key={item.id}
-                className={`nav-item ${page === item.id ? 'is-active' : ''}`}
-                title={item.title || item.label}
-                onClick={() => {
-                  if (item.id === 'reader') {
-                    setPrevPage(page === 'reader' ? prevPage : page);
-                    setReaderLine(0);
-                  }
-                  setPage(item.id);
-                }}
-              >
-                <Icon name={item.icon} />
-                <span className="nav-label">{item.label}</span>
-              </button>
-            ))}
-          </div>
+          {NAV.map(item => (
+            <button key={item.id} className={`nav-item ${page === item.id ? 'is-active' : ''}`}
+              aria-label={item.label} title={item.title || item.label}
+              aria-current={page === item.id ? 'page' : undefined}
+              onClick={() => {
+                if (item.id === 'reader' && page !== 'reader') setReaderLine(0);
+                if (item.id === 'errors' && errorView.incident != null) {
+                  setErrorView({});
+                  setErrorGpuFilter('all');
+                }
+                setPage(item.id);
+              }}>
+              <Icon name={item.icon} />
+              <span className="nav-label">{item.label}</span>
+            </button>
+          ))}
         </nav>
-
         <div className="sidebar-foot">
-          <button className="update-btn" title="软件更新" onClick={() => setModal('update')}>
+          <button className="nav-item" aria-label="偏好设置" title="偏好设置" onClick={() => setModal('prefs')}>
             <span className="update-icon-wrap">
-              <Icon name="refresh" size={14} />
+              <Icon name="settings" />
               {hasAppUpdate && <span className="update-dot" />}
             </span>
-            <span className="nav-label">软件更新</span>
+            <span className="nav-label">偏好设置</span>
           </button>
-          <div className="version-text">v{APP_VERSION}</div>
         </div>
       </aside>
 
       <div className="workspace">
-        <header className="topbar">
+        {(!showWelcome || history.length > 1) && <header className="topbar">
           <div className="topbar-left">
-            {cases.length > 0 && (
-              <select
-                className="select-report"
-                aria-label="切换报告"
-                value={currentId}
-                onChange={(e) => loadCase(e.target.value)}
-              >
-                {cases.slice().reverse().map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.source}{c.collected ? ` · ${c.collected}` : ''}
-                  </option>
-                ))}
-              </select>
-            )}
+            {history.length > 1 && <button className="icon-btn back" aria-label="返回" title="返回上一步 (Esc)" onClick={goBack}><Icon name="chevron" size={21} /></button>}
+            {cases.length > 0 && <ReportPicker cases={cases} value={currentId} onSelect={loadCase}
+              disabled={loading} onManage={() => setModal('reports')} />}
           </div>
-
           <div className="topbar-right">
-            <button className="btn" onClick={() => setModal('reports')}>
-              报告{cases.length ? ` (${cases.length})` : ''}
-            </button>
-            <button className="btn primary" onClick={() => setModal('import')}>导入日志</button>
-
-            {report && <div className="dropdown-wrap">
-              <button
-                className="btn"
-                onClick={() => setExportOpen((v) => !v)}
-              >
-                导出
-              </button>
-              {exportOpen && (
-                <div className="dropdown-menu" role="menu">
-                  <button onClick={() => handleExport('tsv')}><span>设备清单</span><span className="mono muted">TSV</span></button>
-                  <button onClick={() => handleExport('txt')}><span>排障摘要</span><span className="mono muted">TXT</span></button>
-                  <button onClick={() => handleExport('json')}><span>完整记录</span><span className="mono muted">JSON</span></button>
-                </div>
-              )}
-            </div>}
-
-            <button
-              className="icon-btn"
-              aria-label="切换外观"
-              title={theme === 'dark' ? '切换浅色外观' : '切换深色外观'}
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            >
-              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-            </button>
+            {report && <button className="btn" disabled={loading} onClick={() => setModal('export')}><Icon name="download" />导出</button>}
+            {!showWelcome && <button className="btn primary" title="导入日志 (Ctrl+O)" onClick={() => startImport()}><Icon name="upload" />导入日志</button>}
           </div>
-        </header>
+        </header>}
 
-        <main className="main" onClick={() => { if (exportOpen) setExportOpen(false); }}>
-          {page === 'devices' && (
-            <DevicesView
+        <main className="main">
+          {report && page !== 'overview' && needsReport && report.complete === false &&
+            <div className="overview-alert" role="status">报告读取不完整。请在排障概览查看解析提示。</div>}
+          {caseWarning && <div className="overview-alert" role="status">{caseWarning}</div>}
+          {loadError && <div role="alert" className="overview-alert">{loadError} <button className="link-btn" onClick={() => refreshCases(retryId)}>重试</button></div>}
+          {needsReport && loading ? <div role="status" className="empty-state">正在读取报告…</div> : <>
+          {showWelcome && <Welcome onImport={startImport} onCatalog={() => setPage('xid')} />}
+          {page === 'overview' && report && (
+            <Overview fabricGroups={fabric.groups} incidents={incidents} onNotify={notify} key={report.id} report={report} onDevice={openDevice} onGroup={openErrors}
+              onLine={openLineInDrawer} onTopology={openTopology} gpuId={selectedGpuId}
+              onSelect={selectDevice} />
+          )}
+          {page === 'devices' && report && (
+            <DevicesView key={report.id}
               report={report}
               selectedGpuId={selectedGpuId}
-              onSelectGpu={setSelectedGpuId}
+              onSelectGpu={selectDevice}
+              onOpenTopology={openTopology}
               onOpenLine={openLineInDrawer}
-              onJumpGpuErrors={(id) => { setErrorGpuFilter(String(id)); setPage('errors'); }}
+              onJumpGpuErrors={(id) => openErrors('', id)}
               onNotify={notify}
             />
           )}
-          {page === 'errors' && (
-            <ErrorsView
+          {page === 'errors' && report && (
+            <ErrorsView channels={channels} owner={owner} portMatches={fabric.matches} fabricEvidence={fabric} incidents={incidents} byEvent={byEvent} hints={hints}
+              onNotify={notify}
               report={report}
               knowledge={knowledge}
+              view={errorView}
+              onViewChange={setErrorView}
               gpuFilter={errorGpuFilter}
               onGpuFilterChange={setErrorGpuFilter}
               onOpenLine={openLineInDrawer}
-              onOpenDevice={(id) => { setSelectedGpuId(id); setPage('devices'); }}
+              onOpenDevice={openDevice}
               onOpenXid={(code) => navigateKnowledge('xid', code)}
               onOpenManual={(topicId) => navigateKnowledge('manual', undefined, topicId)}
-              onOpenTopology={(addr) => { setSelectedTopoAddr(addr); setPage('topology'); }}
+              onOpenTopology={openTopology}
+              onOpenFullReader={openFullReaderAt}
             />
           )}
-          {page === 'topology' && (
-            <TopologyView
+          {page === 'topology' && report && (
+            <TopologyView onNotify={notify} key={report.id}
               report={report}
               selectedAddress={selectedTopoAddr}
-              onSelectAddress={setSelectedTopoAddr}
+              onSelectAddress={address => {
+                setSelectedTopoAddr(address);
+                const gpu = report.gpus.find(g => g.pci === address);
+                if (gpu) setSelectedGpuId(gpu.id);
+              }}
+              onJumpGpuErrors={id => openErrors('', id)}
               onOpenLine={openLineInDrawer}
-              onOpenDevice={(id) => { setSelectedGpuId(id); setPage('devices'); }}
+              onOpenDevice={openDevice}
             />
           )}
-          {page === 'compare' && (
+          {page === 'compare' && report && (
             <CompareView
               cases={cases}
               currentReport={report}
               onOpenCompareSource={setCompareSource}
+              onSelectReport={loadCase}
+              preferredBaseId={baseId}
+              onBaseApplied={() => setBaseId('')}
             />
           )}
-          {page === 'reader' && (
+          {page === 'reader' && report && (
             <FullReaderView
               key={report?.id}
               report={report}
               initialLine={readerLine}
-              backLabel={pageLabels[prevPage] || ''}
-              onBack={() => setPage(prevPage || 'devices')}
+              wrap={prefs.wrap}
+              onWrap={wrap => changePrefs({ wrap })}
+              onBack={goBack}
             />
           )}
-          {(page === 'xid' || page === 'manual') && (
-            <KnowledgeView
+          {!needsReport && knowledgeError && <div className="empty-state">{knowledgeError}<button className="btn" onClick={refreshKnowledge}>重新加载资料</button></div>}
+          {!needsReport && !knowledgeError && (
+            <KnowledgeView key={page}
               mode={page}
               knowledge={knowledge}
               selectedCode={xidCode}
@@ -521,23 +593,79 @@ export default function App() {
               focusSignal={xidFocusSignal}
             />
           )}
+          </>}
         </main>
-
+        {cases.length > 0 && <footer className="workspace-foot">
+          <span><Icon name="layers" size={18} /> 本地报告 · {cases.length} 份</span>
+          {report && needsReport && !loading && <button className="check-link" onClick={() => setModal('checks')}>
+            检查结果 <Icon name="chevron" />
+          </button>}
+        </footer>}
       </div>
 
-      <LogDrawer
+      {canDrop && dragging && <div className="drop-cover">松开鼠标，导入日志</div>}
+      {modal === 'checks' && report && (
+        <ModalFrame title="检查结果" onClose={() => setModal(null)}>
+          <Checks report={report} onDevice={id => { setModal(null); openDevice(id); }}
+            onLine={line => { setModal(null); openLineInDrawer(line); }} />
+        </ModalFrame>
+      )}
+      {modal === 'export' && report && (
+        <ModalFrame title="导出报告" onClose={() => { if (!exporting) setModal(null); }}>
+          <p className="muted">文件可能包含设备标识和日志原文，分享前请核对。</p>
+          {Object.entries(EXPORTS).map(([kind, { label, detail }]) =>
+            <button className="export-option" key={kind} disabled={exporting} onClick={() => handleExport(kind)}>
+              <Icon name="download" size={23} />
+              <span>{label}<small>{detail}</small></span>
+            </button>)}
+          {exporting && <p role="status">正在准备导出…</p>}
+        </ModalFrame>
+      )}
+      {modal === 'prefs' && (
+        <ModalFrame title="偏好设置" onClose={() => setModal(null)}>
+          <div className="preferences">
+            {[['theme', '外观', ['浅色', '深色'], ['light', 'dark']], ['dense', '信息密度', ['标准', '紧凑'], [false, true]]].map(([key, label, names, values]) =>
+              <div className="pref" key={key}>
+                <span>{label}</span>
+                <div className="segmented" role="group" aria-label={label}>
+                  {names.map((name, i) => <button key={name} disabled={!preferencesReady} aria-pressed={prefs[key] === values[i]}
+                    className={prefs[key] === values[i] ? 'is-active' : ''} onClick={() => changePrefs({ [key]: values[i] })}>{name}</button>)}
+                </div>
+              </div>)}
+            <label className="pref"><span>固定展开侧栏<small className="compact-rail-note">窗口较窄时自动收起</small></span><input type="checkbox" role="switch" checked={sidebarPinned} disabled={savingSidebar} onChange={toggleSidebarPin} /></label>
+            <label className="pref">原始日志自动换行<input type="checkbox" role="switch" checked={prefs.wrap} disabled={!preferencesReady} onChange={e => changePrefs({ wrap: e.target.checked })} /></label>
+            <div className="pref"><span>快捷键</span><small className="muted">Ctrl + O 导入　 Ctrl + K 查 Xid　 Esc 返回</small></div>
+            <div className="pref">
+              <button className="link-btn" onClick={() => setModal('update')}><Icon name="refresh" />软件与资料版本{hasAppUpdate && ' · 有更新'}</button>
+              <button className="link-btn" disabled={!preferencesReady || savingSidebar} onClick={() => {
+                changePrefs(defaults);
+                if (!sidebarPinned) toggleSidebarPin();
+              }}>恢复默认</button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {drawer.open && <LogDrawer
+        key={currentId}
         open={drawer.open}
         report={report}
         targetLine={drawer.line}
         onClose={() => setDrawer((d) => ({ ...d, open: false }))}
         onOpenFullReader={openFullReaderAt}
         onNotify={notify}
-      />
+      />}
 
       {modal === 'import' && (
         <ImportModal
-          onClose={() => setModal(null)}
-          onImported={(id) => { refreshCases(id); notify('日志导入完成'); }}
+          initialFiles={importFiles}
+          onClose={() => { setImportFiles(null); setModal(null); }}
+          onImported={async (id) => {
+            if (await refreshCases(id)) {
+              setHistory(['overview']);
+              notify('日志导入完成');
+            }
+          }}
           onInterrupted={refreshCases}
           onNotify={notify}
         />
@@ -547,7 +675,8 @@ export default function App() {
         <ReportsModal
           cases={cases}
           currentId={currentId}
-          onSelect={loadCase}
+          onSelect={async id => { if (await loadCase(id)) setHistory(['overview']); }}
+          onCompare={id => { setBaseId(id); setPage('compare'); setModal(null); }}
           onDelete={handleDeleteCases}
           onReparse={handleReparse}
           onClose={() => setModal(null)}
@@ -563,7 +692,7 @@ export default function App() {
           onCheck={checkUpdates}
           onOnlineAction={handleOnlineAction}
           onKnowledgeAction={handleKnowledgeAction}
-          onClose={() => setModal(null)}
+          onClose={() => setModal('prefs')}
         />
       )}
 

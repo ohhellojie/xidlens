@@ -6,7 +6,6 @@ No function in this module executes commands or accesses the network.
 """
 from __future__ import annotations
 
-from bisect import bisect_right
 from datetime import datetime, timezone
 import json
 import math
@@ -20,6 +19,7 @@ MAX_RECORDS = 10000
 MAX_NODES = 200000
 MAX_DEPTH = 64
 MAX_EVIDENCE = 16384
+LINE_BLOCK = 4096
 DCGM_ROOTS = ('DCGM Diagnostic', 'DCGM GPU Diagnostic')
 DCGM_DOC = 'https://docs.nvidia.com/datacenter/dcgm/latest/reference/command-line-reference/dcgmi/dcgmi-diag.html'
 SXID_DOC = 'https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html#runtime-nvswitch-and-gpu-errors'
@@ -77,7 +77,11 @@ class JsonDocument:
         if len(text) > max_bytes or len(text.encode('utf-8')) > max_bytes:
             raise StructuredInputError('结构化 JSON 超过 16 MiB 读取上限。')
         self.text, self.source = text.lstrip('\ufeff'), source
-        self.lines = [m.start() for m in re.finditer('\n', self.text)]
+        # A list of Python integers for every LF can cost hundreds of MiB
+        # even inside the byte limit. Keep one line number per text block.
+        self.block_lines = [1]
+        for end in range(LINE_BLOCK, len(self.text) + 1, LINE_BLOCK):
+            self.block_lines.append(self.block_lines[-1] + self.text.count('\n', end - LINE_BLOCK, end))
         # Bound nesting before the standard decoder allocates nested containers.
         quoted = escaped = False
         depth = 0
@@ -106,7 +110,11 @@ class JsonDocument:
             raise StructuredInputError('JSON 内容不完整或格式无效。') from exc
         self.positions = {}
         self.decoder = json.JSONDecoder()
-        self._index(self._space(0), '')
+        self._index(self._space(0), ())
+
+    def _line(self, position):
+        block = position // LINE_BLOCK
+        return self.block_lines[block] + self.text.count('\n', block * LINE_BLOCK, position + 1)
 
     def _space(self, i):
         while i < len(self.text) and self.text[i] in ' \r\n\t':
@@ -124,7 +132,9 @@ class JsonDocument:
             while self.text[i] != '}':
                 key, i = self.decoder.raw_decode(self.text, i)
                 i = self._space(self._space(i) + 1)  # colon
-                i = self._space(self._index(i, _pointer(pointer, key)))
+                # Share parent keys. Copying the entire serialized pointer
+                # into every descendant amplifies a single long field name.
+                i = self._space(self._index(i, pointer + (key,)))
                 if self.text[i] == ',':
                     i = self._space(i + 1)
                 else:
@@ -133,7 +143,7 @@ class JsonDocument:
         elif opening == '[':
             i, index = self._space(i + 1), 0
             while self.text[i] != ']':
-                i = self._space(self._index(i, _pointer(pointer, index)))
+                i = self._space(self._index(i, pointer + (str(index),)))
                 index += 1
                 if self.text[i] == ',':
                     i = self._space(i + 1)
@@ -146,9 +156,10 @@ class JsonDocument:
         return end
 
     def evidence(self, pointer):
-        start, end = self.positions.get(pointer, self.positions[''])
-        return {'source': self.source, 'line': bisect_right(self.lines, start) + 1,
-                'endLine': bisect_right(self.lines, max(start, end - 1)) + 1,
+        keys = tuple(part.replace('~1', '/').replace('~0', '~') for part in pointer.split('/')[1:])
+        start, end = self.positions.get(keys, self.positions[()])
+        return {'source': self.source, 'line': self._line(start),
+                'endLine': self._line(max(start, end - 1)),
                 'jsonPointer': pointer, 'text': self.text[start:min(end, start + MAX_EVIDENCE)],
                 'truncated': end - start > MAX_EVIDENCE, 'section': '结构化 JSON',
                 'time': {'kind': 'unknown', 'raw': ''}, 'boot_marker': None}
@@ -418,8 +429,30 @@ def parse_sxid_line(line, n=1, source='', section='输入正文', boot=None):
     return {'kind': 'sxid', 'address': core.bdf(match['address']), 'code': match['code'],
             'switch': int(match['switch']), 'severity': severity, 'continuation': continuation,
             'link': int(link[1]) if link else None, 'message': message[:MAX_EVIDENCE],
-            'evidence': evidence, 'representations': [evidence], 'occurrences': 1,
+            'evidence': evidence, 'representations': [evidence], 'occurrences': 0 if continuation else 1,
             'lastLine': n}
+
+
+def evidence_clock(ev):
+    """Keep local clocks separate. Never infer a missing date or timezone."""
+    ts = ev['time']
+    raw = ts['raw']
+    host = re.search(r'\s(\S+)\s+kernel(?:\[\d+\])?:', ev['text'])
+    scope = (ev['section'], ev['boot_marker'], ts['kind'], ts.get('timezone'),
+             ts.get('host') or (host[1] if host else None))
+    try:
+        if ts['kind'] == 'calendar':
+            moment = datetime.fromisoformat(raw)
+            return scope, (moment - moment.replace(year=1, month=1, day=1,
+                                                   hour=0, minute=0, second=0, microsecond=0)).total_seconds()
+        if ts['kind'] == 'calendar_without_year_or_zone':
+            h, m, s = map(int, raw[-8:].split(':'))
+            return (*scope, raw[:-8]), h * 3600 + m * 60 + s
+        if ts['kind'] == 'uptime_seconds':
+            return scope, float(raw)
+    except (ValueError, OverflowError):
+        pass
+    return scope, None
 
 
 class Collector:
@@ -429,11 +462,13 @@ class Collector:
         self.result = _bundle(source)
         self.json_mode = None
         self.json_lines, self.json_bytes, self.json_overflow = [], 0, False
+        self.json_blocks = []
         self.goe_enabled = False
         self.goe_lines, self.goe_fields, self.goe_start = [], {}, None
         self.goe_device = ''
         self.goe_driver = ''
-        self.sxid_previous = None
+        self.sxid_pending = {}
+        self.sxid_scope = None
         self.finished = False
 
     def _append(self, event):
@@ -445,6 +480,53 @@ class Collector:
             return
         self.result['recognized'] = True
         self.result['events'].append(event)
+
+    def _sxid(self, event):
+        # Multiple switches can interleave their header, Severity and Data
+        # messages. Retain only a small local burst; time alone never joins rows.
+        ev = event['evidence']
+        n = ev['line']
+        scope, now = evidence_clock(event['evidence'])
+        if scope != self.sxid_scope:
+            self.sxid_pending.clear()
+            self.sxid_scope = scope
+        key = (event['switch'], event['address'])
+        prior = self.sxid_pending.pop(key, None)
+        if prior:
+            parent, start, stage = prior
+            gap = n - parent['lastLine']
+            adjacent = (gap == 1 if now is None and start is None else
+                        now is not None and start is not None and 0 <= now - start <= 1)
+            if (not adjacent or gap <= 0 or n - parent['evidence']['line'] > 256
+                    or event['code'] != parent['code']):
+                prior = None
+        if event['continuation']:
+            severity = re.match(r'Severity\s+(\d+)(?:\s+Engine instance\s+(\d+))?', event['message'], re.I)
+            if prior and stage != 'ambiguous':
+                # Some errors have multiple Severity/Data pairs. A mismatched
+                # engine or severity invalidates the pending pair, including Data.
+                if severity:
+                    expected = {'fatal': '1', 'non-fatal': '0'}.get(parent['severity'])
+                    match = (stage != 'severity' and (not expected or expected == severity[1])
+                             and (parent['link'] is None or not severity[2]
+                                  or str(parent['link']) == (severity[2].lstrip('0') or '0')))
+                else:
+                    match = stage != 'data'
+                if match:
+                    parent['representations'].append(ev)
+                    parent['lastLine'] = n
+                    self.sxid_pending[key] = (parent, start, 'severity' if severity else 'data')
+                    return
+            # Retain detached evidence in the structured bundle without
+            # inventing an additional switch alarm or attaching to a later one.
+            self._append(event)
+            return
+        self._append(event)
+        if len(self.sxid_pending) >= 256:
+            self.sxid_pending.clear()
+        # An unfinished earlier header of the same code makes attribution
+        # uncertain. Keep both alerts, but do not guess where details belong.
+        self.sxid_pending[key] = (event, now, 'ambiguous' if prior and stage != 'data' else 'header')
 
     def _flush_goe(self):
         if not self.goe_fields:
@@ -469,6 +551,20 @@ class Collector:
             self.result['warnings'].append('event-log 块缺少有效的事件标识，未推断类别或事件码。')
         self.goe_lines, self.goe_fields, self.goe_start = [], {}, None
 
+    def _buffer_json(self, line):
+        if self.json_overflow:
+            return
+        self.json_bytes += len(line.encode('utf-8')) + 1
+        if self.json_bytes > self.max_json_bytes:
+            self.json_overflow = True
+            self.json_lines.clear()
+            self.json_blocks.clear()
+            return
+        self.json_lines.append(line)
+        if len(self.json_lines) == 4096:
+            self.json_blocks.append('\n'.join(self.json_lines))
+            self.json_lines.clear()
+
     def consume(self, line, n, section='输入正文', boot=None):
         if self.finished:
             raise ValueError('Collector 已结束。')
@@ -477,11 +573,7 @@ class Collector:
         stripped = line.lstrip('\ufeff').strip()
         if self.json_mode is None and not stripped:
             # Retain leading blank lines so JSON pointers report real line numbers.
-            self.json_lines.append(line)
-            self.json_bytes += len(line.encode('utf-8')) + 1
-            if self.json_bytes > self.max_json_bytes:
-                self.json_overflow = True
-                self.json_lines.clear()
+            self._buffer_json(line)
             return False
         if self.json_mode is None:
             # Supported JSON documents have object roots. Kernel timestamps use
@@ -489,26 +581,16 @@ class Collector:
             self.json_mode = stripped.startswith('{')
             if not self.json_mode:
                 self.json_lines.clear()
+                self.json_blocks.clear()
         if self.json_mode:
-            self.json_bytes += len(line.encode('utf-8')) + 1
-            if self.json_bytes > self.max_json_bytes:
-                self.json_overflow = True
-                self.json_lines.clear()
-            elif not self.json_overflow:
-                self.json_lines.append(line)
+            self._buffer_json(line)
             return False
         sxid = parse_sxid_line(line, n, self.source, section, boot)
         if sxid:
-            previous = self.sxid_previous
-            if (sxid['continuation'] and previous and previous['lastLine'] == n - 1
-                    and previous['address'] == sxid['address'] and previous['code'] == sxid['code']
-                    and previous['switch'] == sxid['switch'] and previous['evidence']['boot_marker'] == boot):
-                previous['representations'].append(sxid['evidence'])
-                previous['lastLine'] = n
-            else:
-                self._append(sxid)
-                self.sxid_previous = sxid
+            self._sxid(sxid)
             return True
+        if self.sxid_pending and (core.section_boundary(line) or 'NVRM: loading' in line):
+            self.sxid_pending.clear()
         if re.search(r'\bnvidia-smi\s+event-log\b', line) or re.match(r'^\s*(?:=+\s*)?GPU Operational Events?\b', line, re.I):
             self._flush_goe()
             self.goe_enabled = True
@@ -559,7 +641,10 @@ class Collector:
                 self.result['warnings'].append('结构化 JSON 超过读取上限，未解析剩余内容。')
             else:
                 try:
-                    document = JsonDocument('\n'.join(self.json_lines), self.source, self.max_json_bytes)
+                    text = '\n'.join(self.json_blocks + self.json_lines)
+                    self.json_blocks.clear()
+                    self.json_lines.clear()
+                    document = JsonDocument(text, self.source, self.max_json_bytes)
                     parsed = _dcgm(document, self.max_records) or _goe(document, self.max_records)
                     if parsed:
                         self.result = parsed
@@ -587,13 +672,24 @@ def merge_into_report(report, bundle):
     if bundle.get('recognized'):
         report['warnings'] = [w for w in report['warnings'] if w != '未识别到支持的 GPU 日志结构或错误记录。']
     gpus = report.get('gpus', [])
+    # An ambiguous address still claims its UUIDs. If one also appears on a
+    # seemingly unambiguous GPU, neither can receive that device's events.
+    by_uuid = {}
+    for gpu in gpus:
+        candidates = {ref['value'].lower() for ref in gpu.get('fields', {}).get('uuid', [])}
+        identity = gpu.get('uuid', '').lower()
+        if identity and identity != '冲突':
+            candidates.add(identity)
+        for candidate in candidates:
+            unique = len(candidates) == 1 and candidate == identity and candidate not in by_uuid
+            by_uuid[candidate] = gpu if unique else None
     for record in bundle.get('events', []):
+        if record['kind'] == 'sxid' and record.get('continuation'):
+            continue
         ev = record['evidence']
         gpu = None
         if record['kind'] == 'goe' and record.get('deviceUUID'):
-            matching = [g for g in gpus if g.get('uuid') == record['deviceUUID'] and g.get('uuid') != '冲突']
-            if len(matching) == 1:
-                gpu = matching[0]
+            gpu = by_uuid.get(record['deviceUUID'].lower())
         time = record.get('timestamp', ev.get('time', {}))
         row = {'id': 'structured-e' + str(len(report.setdefault('events', []))),
                'gpu': gpu['id'] if gpu else None, 'address': gpu['pci'] if gpu else record.get('address', ''),

@@ -19,22 +19,24 @@ def sources(root):
     return {p.relative_to(root).as_posix(): sha(p) for p in sorted(paths)}
 
 
-def write(root):
+def write(root, dist=None):
+    dist = dist or root / 'dist'
     import certifi
-    value = {'exe_sha256': sha(root / 'dist/XidLens.exe'), 'sources': sources(root),
+    value = {'exe_sha256': sha(dist / 'XidLens.exe'), 'sources': sources(root),
              'certifi_version': certifi.__version__, 'ca_sha256': sha(certifi.where())}
-    (root / 'dist/build-receipt.json').write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
+    (dist / 'build-receipt.json').write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
-def verify(root):
+def verify(root, dist=None):
+    dist = dist or root / 'dist'
     import certifi
     from PyInstaller.archive.readers import CArchiveReader
-    value = json.loads((root / 'dist/build-receipt.json').read_text(encoding='utf-8'))
-    if value['sources'] != sources(root) or value['exe_sha256'] != sha(root / 'dist/XidLens.exe'):
+    value = json.loads((dist / 'build-receipt.json').read_text(encoding='utf-8'))
+    if value['sources'] != sources(root) or value['exe_sha256'] != sha(dist / 'XidLens.exe'):
         raise ValueError('Executable or source changed; rebuild before packaging')
     if tuple(map(int, value['certifi_version'].split('.'))) < (2026, 10, 19):
         raise ValueError('Build uses an outdated CA dependency')
-    archive = CArchiveReader(str(root / 'dist/XidLens.exe'))
+    archive = CArchiveReader(str(dist / 'XidLens.exe'))
     entries = [name for name in archive.toc if name.replace('\\', '/') == 'certifi/cacert.pem']
     if len(entries) != 1:
         raise ValueError('Packaged CA set is missing or ambiguous')

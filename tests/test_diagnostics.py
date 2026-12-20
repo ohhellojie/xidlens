@@ -139,6 +139,27 @@ class DiagnosticTests(unittest.TestCase):
         self.assertEqual(r['gpus'][0]['model'], 'Example')
         self.assertEqual(r['gpus'][0]['uuid'], 'GPU-example')
 
+    def test_bare_gpu_block_has_health_evidence_without_inventing_attached_count(self):
+        r = parse('''GPU 0000:41:00.0
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 2
+GPU 0000:81:00.0
+    Remapped Rows
+        Pending : Yes
+*** another command
+    Remapped Rows
+        Pending : No
+''')
+        self.assertEqual(r['smiCounts'], [])
+        a, b = r['gpus']
+        self.assertEqual(a['ecc'], '0')
+        self.assertEqual(a['healthFields']['ECC Errors/Aggregate/DRAM Uncorrectable'][0]['evidence']['line'], 6)
+        self.assertEqual(b['ecc'], '')
+        self.assertEqual([v['value'] for v in b['healthFields']['Remapped Rows/Pending']], ['Yes'])
+
     def test_whole_machine_nodes_and_cpu_socket_evidence(self):
         r = parse(SAMPLE); d = r['diagnostics']
         self.assertEqual(len(r['nodes']), 4)

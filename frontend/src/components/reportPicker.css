@@ -1,0 +1,85 @@
+.report-picker {
+  position: relative;
+  min-width: 0;
+  width: calc(400 * var(--u));
+}
+.report-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  height: calc(45 * var(--u));
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  font-weight: 500;
+  text-align: left;
+}
+.report-trigger span { flex: 1; }
+.report-trigger .xl-icon { color: var(--muted); }
+.report-trigger:hover, .report-trigger[aria-expanded=true] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.report-trigger[aria-expanded=true] .xl-icon { color: var(--accent); }
+.report-trigger[aria-expanded=true] .xl-icon:last-child { transform: rotate(180deg); }
+.report-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.report-menu {
+  position: fixed;
+  z-index: 20;
+  width: min(465px, 55vw);
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 34px #1722521c, 0 2px 7px #1722520c;
+  padding: 6px;
+  font-size: var(--table-size);
+}
+.report-list {
+  max-height: min(42vh, 390px);
+  overflow-y: auto;
+  scroll-padding: 3px;
+  overscroll-behavior: contain;
+}
+.report-menu button {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.report-list button + button { margin-top: 2px; }
+.report-menu button:hover, .report-menu button:focus-visible { background: var(--hover); }
+.report-menu button:focus-visible { outline-offset: -2px; }
+.report-menu button[aria-checked=true] { background: var(--selected); color: var(--accent); }
+.report-details { display: grid; flex: 1; gap: 3px; min-width: 0; font-weight: 530; overflow-wrap: anywhere; }
+.report-details small { color: var(--muted); font-size: max(12px, .84em); font-weight: 400; font-variant-numeric: tabular-nums; }
+.report-switch .choice-label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.report-switch .choice-label small { flex: none; white-space: nowrap; }
+.report-switch .report-details > small { text-wrap: pretty; }
+.report-switch .report-list button[aria-checked=false] { padding-right: 41px; }
+.report-menu-foot { flex: none; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 5px; }
+.report-menu-foot button { padding-block: 9px; }
+.report-menu-foot svg:last-child { margin-left: auto; color: var(--muted); }
+.comparison-filter .report-picker { width: min(33%, 360px); }
+.comparison-filter .report-trigger { height: var(--h); font-size: .94em; padding-inline: 10px; gap: 7px; }
+.comparison-filter .report-menu { width: min(465px, 65vw); }
+.comparison-filter .report-list { max-height: min(32vh, 300px); }
+.report-picker.field-picker { width: fit-content; max-width: 100%; }
+.field-picker .report-trigger {
+  height: var(--h);
+  padding-inline: 11px;
+  gap: 12px;
+  font-size: calc(.94 * var(--base));
+  font-weight: 400;
+  border-radius: 7px;
+}
+.field-picker .report-menu { width: max-content; max-width: min(365px, 80vw); border-radius: 10px; padding: 4px; }
+.field-picker .report-list button { padding: 8px 10px; border-radius: 6px; }
+.field-picker .report-details { font-weight: 400; }
+.events-filter .report-list { min-width: 136px; max-height: min(62vh, 420px); }
