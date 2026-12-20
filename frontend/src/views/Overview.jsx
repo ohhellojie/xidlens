@@ -1,4 +1,5 @@
 import { recurringFaults } from '../lib/recurringFaults';
+import { initializationRetries } from '../lib/initializationRetries';
 import { inventoryDevice } from '../lib/deviceHistory';
 import { xidNames } from '../lib/incidents';
 import MemoryReadings, { ReadFailure } from '../components/MemoryReadings';
@@ -257,9 +258,40 @@ function FabricSummary({ groups, gpus, onLine }) {
   </details>;
 }
 
+function AttemptList({ attempts, onLine }) {
+  const [limit, setLimit] = useState(10);
+  return <>
+    {attempts.slice(0, limit).map(({ xids, init }) => <div className="fabric-batch" key={init.line}>
+      <code>{init.address}</code>
+      <div>
+        <button className="link-btn" onClick={() => onLine(xids[0].line)}>Xid 140 × {xids.length} · 第 {xids[0].line} 行起</button>
+        <button className="link-btn" onClick={() => onLine(init.line)}>初始化失败 · 第 {init.line} 行</button>
+      </div>
+    </div>)}
+    {limit < attempts.length && <button className="link-btn" onClick={() => setLimit(limit + 20)}>继续查看，剩余 {attempts.length - limit} 次</button>}
+  </>;
+}
+
+function InitializationHistory({ retries, onLine }) {
+  const { attempts, sections, xidCount } = retries;
+  if (!attempts.length) return null;
+  const unscoped = attempts.filter(a => !a.load);
+  return <details className="fabric-summary">
+    <summary>初始化失败记录{sections.length > 0 && ' · ' + formatNumber(sections.length) + ' 段驱动加载日志'}</summary>
+    <p>{formatNumber(xidCount)} 条 Xid 140 对应 {formatNumber(attempts.length)} 次初始化失败。重复尝试可能源于同一故障。</p>
+    {sections.map(({ load, attempts: batch }) => <details className="retry-section" key={load.line}>
+      <summary>第 {load.line} 行加载驱动 · 初始化失败 {formatNumber(batch.length)} 次</summary>
+      <button className="link-btn" onClick={() => onLine(load.line)}>查看驱动加载原文</button>
+      <AttemptList attempts={batch} onLine={onLine} />
+    </details>)}
+    {unscoped.length > 0 && <AttemptList attempts={unscoped} onLine={onLine} />}
+  </details>;
+}
+
 export default function Overview({ report, fabricGroups, incidents, gpuId, onSelect, onDevice, onGroup, onLine, onTopology, onNotify }) {
   const [byType, setByType] = useState(false);
   const summary = useMemo(() => summarize(report), [report]);
+  const retries = useMemo(() => initializationRetries(report), [report]);
   const { groups, counts, total, other } = summary;
   const { gpus = [], warnings = [] } = report;
   const hasModels = gpus.some(g => g.model);
@@ -268,19 +300,32 @@ export default function Overview({ report, fabricGroups, incidents, gpuId, onSel
   const xidCount = xidGroups.reduce((sum, group) => sum + group.count, 0);
   const focusXid = xidCount > 0 && other > 0 && groups.every(({ first }) =>
     first.kind === 'xid' ? counts.has(first.gpu) : first.kind === 'smi_error' && first.gpu == null);
-  const distribution = focusXid ? [...xidGroups, ...groups.filter(({ first }) => first.kind !== 'xid')] : groups;
+  const initCount = groups.reduce((n, g) => g.first.kind === 'init' ? n + g.count : n, 0);
+  const mixedInit = initCount > 0 && xidCount > 0 && total === initCount + xidCount;
+  // Keep primary Xids visible even when retries and channel cleanup fill the list.
+  const rank = ({ first }) => first.kind === 'init' ? 1 : ['45', '154'].includes(first.code) ? 2 : 0;
+  const distribution = mixedInit ? [...groups].sort((a, b) => rank(a) - rank(b)) : focusXid ? [...xidGroups, ...groups.filter(({ first }) => first.kind !== 'xid')] : groups;
   const merged = report.rawReport ? report.rawReport.events.length - report.events.length : 0;
+  const mergedInit = useMemo(() => report.events.reduce((n, e) =>
+    e.kind === 'init' ? n + (e.mirrors?.length || 0) : n, 0), [report]);
   const xidLabel = merged ? ' Xid 事件' : ' Xid 记录';
   const type = xidCount === total ? xidLabel : '事件记录';
   const showIncidents = incidents.length > 0 && !byType;
   const incidentGpus = new Set(incidents.flatMap(row => row.steps.map(e => e.gpu))).size;
   const nodeCount = incidents.filter(i => i.peers || i.kind === 'fabric' || i.kind === 'outage').length;
   const concurrentCount = incidents.filter(i => i.kind === 'concurrent').length;
+  const focusRetries = retries.xidCount && retries.xidCount === xidCount &&
+    initCount === retries.attempts.length &&
+    groups.every(g => ['xid', 'init', 'smi_error'].includes(g.first.kind));
   const title = showIncidents && incidents.some(i => i.kind)
     ? [nodeCount && (nodeCount + ' 段跨卡线索'), concurrentCount && (concurrentCount + ' 段同期报错'),
        incidents.length > nodeCount + concurrentCount && ((incidents.length - nodeCount - concurrentCount) + ' 段单卡异常')].filter(Boolean).join(' · ')
     : showIncidents
     ? `识别到 ${formatNumber(incidents.length)} 次疑似故障，涉及 ${incidentGpus} 张 GPU`
+    : focusRetries
+    ? `${formatNumber(retries.attempts.length)} 次初始化失败，关联 ${formatNumber(xidCount)} 条 Xid 140`
+    : mixedInit
+    ? `${formatNumber(xidCount)} 条 Xid，${formatNumber(initCount)} 次初始化失败`
     : fabricGroups?.length && xidCount
     ? `${formatNumber(xidCount)} 条${xidLabel}，来自 ${new Set(xidGroups.map(g => g.first.address).filter(Boolean)).size} 张 GPU`
     : focusXid
@@ -308,7 +353,10 @@ export default function Overview({ report, fabricGroups, incidents, gpuId, onSel
         <section>
           <div className="incident-heading">
             <h2>{showIncidents ? (incidents.some(i => i.kind) ? '异常过程' : '故障经过') : '事件分布'}
-              {!showIncidents && merged > 0 && <small className="mirror-summary">已合并 {merged} 条跨来源重复记录</small>}
+              {!showIncidents && merged > 0 && <small className="mirror-summary">{mergedInit
+                ? '已合并重复记录 · ' + [merged > mergedInit && 'Xid ' + formatNumber(merged - mergedInit) + ' 条',
+                  '初始化失败 ' + formatNumber(mergedInit) + ' 条'].filter(Boolean).join('、')
+                : '已合并 ' + formatNumber(merged) + ' 条跨来源重复记录'}</small>}
             </h2>
             {incidents.length > 0 && <div className="segmented" role="group" aria-label="概览视图">
               <button className={!byType ? 'is-active' : ''} aria-pressed={!byType} onClick={() => setByType(false)}>按过程</button>
@@ -333,6 +381,7 @@ export default function Overview({ report, fabricGroups, incidents, gpuId, onSel
           {groups.length > 8 && <button className="link-btn" onClick={() => onGroup('')}>查看全部 {groups.length} 组事件</button>}
           </>}
         </section>
+        <InitializationHistory retries={retries} onLine={onLine} />
         <FabricSummary groups={fabricGroups} gpus={gpus} onLine={onLine} />
         {gpus.length > 0 && <section className={hasModels ? "inventory" : "inventory no-models"}>
           <h2>设备清单</h2>

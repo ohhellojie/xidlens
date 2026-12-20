@@ -1,14 +1,17 @@
 """Verify mirrored kernel messages without changing the saved report or raw log."""
 from datetime import datetime
 from bisect import bisect_right
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
 import hashlib
 import re
 from typing import NamedTuple
 
-from gpu_summary_core import AnalysisCancelled, GPU_AT_RE, bdf
+from gpu_summary_core import AnalysisCancelled, GPU_AT_RE, XID_RE, bdf
 from log_reader import copy_original, MAX_LINE
+from boot_mirrors import BootEvidence
+from crash_mirrors import CrashEvidence
+from drop_mirrors import DropEvidence
 
 
 _HEADER = re.compile(rb'(?:\*\*\* )?(/var/log/(?:dmesg|kern\.log|messages|syslog)|dmesg|journalctl(?: -b -?0)?):?$')
@@ -382,7 +385,8 @@ class _Message(NamedTuple):
 
 class _Windows:
     """A streaming sink for copy_original. Retain only bounded context fingerprints."""
-    def __init__(self, pairs, links):
+    def __init__(self, pairs, links, collectors=()):
+        self.collectors = collectors
         self.expected = {n: (sec.encode(), digest) for a, sa, b, sb, _, ha, hb, *_ in links
                          for n, sec, digest in ((a, sa, ha), (b, sb, hb))}
         self.verified = 0
@@ -398,7 +402,7 @@ class _Windows:
         self.tail = b''
 
     def write(self, data):
-        if not self.ranges and not self.expected:
+        if not self.ranges and not self.expected and not self.collectors:
             return
         lines = (self.tail + data).split(b'\n')
         self.tail = lines.pop()
@@ -406,9 +410,13 @@ class _Windows:
             raise ValueError('line too long')
         for raw in lines:
             self.number += 1
+            for collector in self.collectors:
+                collector.feed(self.number, raw)
             while self.ranges and self.number > self.ranges[-1] + _RADIUS:
                 self.ranges.pop()
             if not self.ranges and not self.expected:
+                if self.collectors:
+                    continue
                 break
             text = raw.strip()
             if text.startswith((b'___', b'*** ', b'-- Boot ', b'-- Reboot', b'journalctl', b'/var/log/', b'dmesg')):
@@ -491,9 +499,8 @@ class _Windows:
         return (primary, self.sections[primary], mirror, self.sections[mirror], length)
 
 
-@lru_cache(maxsize=8)
-def _verify(path, stamp, name, digest, member, pairs, links, cancel):
-    windows = _Windows(pairs, links)
+def _verify(path, stamp, name, digest, member, pairs, links, cancel, collectors=()):
+    windows = _Windows(pairs, links, collectors)
     expected = len(windows.expected)
     source = {'input': {'name': name}, 'source': name, 'contentSha256': digest}
     if member:
@@ -524,7 +531,145 @@ def _verify(path, stamp, name, digest, member, pairs, links, cancel):
         if match:
             x, sx, y, sy, count = match
             result.append(dict(line=x, section=sx, otherLine=y, otherSection=sy, matchingLines=count))
-    return tuple(result)
+    direct = frozenset((a, b) for a, b, *_ in pairs
+                       if windows.sections.get(a) in ('journalctl -b -0', 'journalctl -b 0')
+                       and windows.sections.get(b) == 'dmesg')
+    # A recovery record can be the last line of the very same crash dump.
+    # Verify the entire gap; the reset wording alone is not an identifier.
+    anchored = {m['line']: m['otherLine'] for m in result if not m.get('sequence')}
+    claimed = {n for m in result for n in (m['line'], m['otherLine'])}
+    for a, b in sorted(direct):
+        if a in claimed or b in claimed:
+            continue
+        recovery = XID_RE.search(windows.targets[a])
+        if not recovery or recovery[2] != '154' or 'GPU recovery action changed' not in windows.targets[a]:
+            continue
+        for gap in range(1, _RADIUS + 1):
+            x, y = windows.rows.get(a - gap), windows.rows.get(b - gap)
+            if (not x or not y or x.stream != windows.rows[a].stream or y.stream != windows.rows[b].stream
+                    or x.digest != y.digest or x.time != windows.rows[a].time
+                    or not 0 <= windows.rows[b].time - y.time < 1):
+                break
+            if not x.xid:
+                continue
+            if anchored.get(a - gap) == b - gap and gap >= 15:
+                crash = XID_RE.search(windows.targets[a - gap])
+                if (crash and crash[2] == '120' and crash[1] == recovery[1]
+                        and 'GSP task exception' in windows.targets[a - gap]):
+                    result.append(dict(line=a, section=windows.sections[a], otherLine=b,
+                                       otherSection='dmesg', matchingLines=gap + 1, method='gsp', sequence=True))
+            break
+    return tuple(result), direct
+
+
+def _rpc_continuations(report, verified, direct):
+    """Extend a verified timeout along consecutive RPC IDs, never by time alone."""
+    if not direct or not verified:
+        return []
+    accepted = {(m['line'], m['otherLine']) for m in verified}
+    busy = {n for pair in accepted for n in pair}
+    result = []
+    # The first marker pair supplies a local clock reference. Driver loads,
+    # section changes, other Xids and gaps in sequence numbers end the run.
+    streams = _streams(report)
+    live = [rows for _, rows, older, _ in streams if not older and rows[0].section == 'dmesg']
+    wall = [rows for _, rows, older, _ in streams if not older and rows[0].section in
+            ('journalctl -b -0', 'journalctl -b 0')]
+    if len(live) != 1 or len(wall) != 1 or len(live[0]) != len(wall[0]):
+        return []
+    if any(x.identity != y.identity for x, y in zip(wall[0], live[0])):
+        return []
+    run = []
+    for x, y in zip(wall[0], live[0]):
+        pair = x.line, y.line
+        if (pair not in direct or x.tick is not None or y.tick is None
+                or (pair not in accepted and (x.line in busy or y.line in busy))):
+            run = []
+            continue
+        if run:
+            start, tick, _ = run[0]
+            if (x.identity[:2] != start.identity[:2] or x.date != start.date
+                    or abs((x.wall - start.wall) - (y.tick - tick.tick)) >= 1):
+                run = []
+        marker = re.search(r'\bsequence (\d{4,18})\b', x.identity[3])
+        if x.identity[2] == '119' and 'GSP' in x.identity[3] and marker:
+            number = int(marker[1])
+            if run and number != run[-1][2] + 1:
+                run = []
+            if run or pair in accepted:
+                run.append((x, y, number))
+            continue
+        if (len(run) >= 3 and x.identity[2] == '154' and 'GPU recovery action changed' in x.identity[3]
+                and x.line == run[-1][0].line + 1 and y.line == run[-1][1].line + 1
+                and x.wall == run[-1][0].wall and 0 <= y.tick - run[-1][1].tick < 1):
+            shifts = [a.wall - b.tick for a, b, _ in run] + [x.wall - y.tick]
+            if max(shifts) - min(shifts) < 1:
+                for a, b, _ in [*run, (x, y, None)]:
+                    if (a.line, b.line) not in accepted:
+                        result.append(dict(line=a.line, section=a.section, otherLine=b.line,
+                                           otherSection=b.section, matchingLines=len(run)+1,
+                                           method='rpc', sequence=True))
+        run = []
+    return result
+
+
+_cached_verify = lru_cache(maxsize=8)(_verify)
+
+
+def _collectors(report, linked):
+    # Most reports have only one copy. Avoid a second read of the original
+    # file unless the report contains events from independent sources.
+    system = {'/var/log/kern.log', '/var/log/messages', '/var/log/syslog'}
+    counts = defaultdict(Counter)
+    for e in report['events']:
+        if e['kind'] not in ('xid', 'init') or e.get('occurrenceCount', 1) != 1:
+            continue
+        section = e.get('section') or ''
+        counts[section][e['code'] if e['kind'] == 'xid' else 'init'] += 1
+    primary = system.intersection(counts)
+    others = [s for s in counts if s in ('dmesg', '/var/log/dmesg') or s.startswith('journalctl -b ')]
+    if not primary or not others:
+        return
+    loads = {e['section'] for e in report.get('lifecycleEvents', ()) if e['kind'] == 'driver_load'}
+    if (any(s in loads and counts[s]['init'] >= 2 for s in primary)
+            and any(s in loads and counts[s]['init'] >= 2 for s in others)):
+        yield BootEvidence(report)
+    if (any(counts[s]['120'] for s in primary)
+            and any(counts[s]['120'] for s in others if s.startswith('journalctl'))):
+        yield CrashEvidence(report)
+    if (any(counts[s]['79'] for s in primary) and any(counts[s]['79'] for s in others)
+            and any(e['kind'] == 'xid' and e['code'] == '79' and e['line'] not in linked
+                    for e in report['events'])):
+        yield DropEvidence(report)
+
+
+def _extend(verified, collectors, report):
+    # Keep the original canonical line. A new source cannot replace it, join
+    # two existing groups, or supply two copies of the same event.
+    result = [dict(m) for m in verified]
+    if not collectors:
+        return result
+    owners = {m['otherLine']: m['line'] for m in verified}
+    sections = defaultdict(set)
+    for m in verified:
+        sections[m['line']].update((m['section'], m['otherSection']))
+    events = {e['line']: e for e in report['events'] if e['kind'] in ('xid', 'init')}
+    for collector in collectors:
+        for m in collector.matches():
+            a, b = m['line'], m['otherLine']
+            if a == b or b in owners or b in sections or a in owners:
+                continue
+            src, dst = events.get(a), events.get(b)
+            if (not src or not dst or src['section'] != m['section'] or dst['section'] != m['otherSection']
+                    or m['section'] == m['otherSection'] or m['otherSection'] in sections[a]
+                    or any(src.get(k) != dst.get(k) for k in ('gpu', 'boot', 'kind', 'code', 'address'))
+                    or any(e.get('occurrenceCount', 1) != 1 or e.get('truncated') for e in (src, dst))
+                    or src['raw'].partition('NVRM:')[2] != dst['raw'].partition('NVRM:')[2]):
+                continue
+            owners[b] = a
+            sections[a].update((m['section'], m['otherSection']))
+            result.append(m)
+    return result
 
 
 def find_mirrors(report, path, cancel=None):
@@ -543,11 +688,17 @@ def find_mirrors(report, path, cancel=None):
     links = _sequences(report) if len(report['events']) <= 50000 else ()
     linked = {n for a, _, b, *_ in links for n in (a, b)}
     pairs = tuple(p for p in _candidates(report['events']) if p[0] not in linked and p[1] not in linked)
-    if not pairs and not links:
+    collectors = tuple(_collectors(report, linked))
+    if not pairs and not links and not collectors:
         return []
     try:
         stat = path.stat()
-        verified = _verify(path, (stat.st_size, stat.st_mtime_ns), name, digest, member, pairs, links, cancel)
+        args = (path, (stat.st_size, stat.st_mtime_ns), name, digest, member, pairs, links, cancel)
+        # Cache only immutable fingerprints. Never cache a report or a
+        # collector containing device identities and original messages.
+        verified, direct = _verify(*args, collectors) if collectors else _cached_verify(*args)
+        if len(direct) >= 4:
+            verified += tuple(_rpc_continuations(report, verified, direct))
+        return _extend(verified, collectors, report)
     except (ValueError, OSError, RuntimeError, AnalysisCancelled):
         return []
-    return [dict(m) for m in verified]

@@ -227,6 +227,9 @@ kbd { border: 1px solid var(--line-strong); color: var(--muted); font: 11px var(
 
 .fabric-summary { padding-block: 16px; border-block: 1px solid var(--line); }
 .fabric-summary summary { cursor: pointer; font-weight: 600; }
+.retry-section { margin-top: 8px; padding: 8px 12px; background: var(--subtle); border-radius: 8px; }
+.retry-section summary { font-weight: 500; font-variant-numeric: tabular-nums; }
+.retry-section[open] summary { margin-bottom: 8px; }
 .fabric-summary p, .fabric-batch time { color: var(--muted); font-size: var(--base); }
 .fabric-batch { display: flex; align-items: baseline; gap: 8px 18px; flex-wrap: wrap; padding-block: 9px; }
 .fabric-batch time { font-variant-numeric: tabular-nums; }

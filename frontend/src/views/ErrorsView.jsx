@@ -1,5 +1,6 @@
 import ModulePosition from '../components/ModulePosition';
 import { EventIdentity } from '../components/IdentityTimeline';
+import { initializationRetries } from '../lib/initializationRetries';
 import { localizeProcesses, trainingPeers } from '../lib/faultLocation.js';
 import LocationEvidence from '../components/LocationEvidence';
 import MemoryReadings, { ReadFailure } from '../components/MemoryReadings';
@@ -49,11 +50,24 @@ async function loadContext(id, matches, signal) {
   return lines;
 }
 
-function EventLines({ report, group, event, onOpen, context, onContext, item, onItem }) {
+function mirrorBasis(copy) {
+  switch (copy.method) {
+    case 'boot': return '驱动加载段与内核消息顺序一致';
+    case 'ticks': return '内核时间与消息正文一致';
+    case 'rpc': return '已核对 GSP 请求序号、超时间隔和恢复动作';
+    case 'gsp': return formatNumber(copy.matchingLines) + ' 行 GSP 异常转储一致';
+    case 'init': return '已核对 GSP 转储及 ' + formatNumber(copy.matchingLines) + ' 条初始化失败记录的顺序';
+    case 'context': return '已核对 UUID、时间和邻近原文';
+    default: return copy.sequence ? '已核对 Xid 正文、顺序和时间' : '连续 ' + copy.matchingLines + ' 行内核消息正文相同';
+  }
+}
+
+function EventLines({ report, retryIndex, group, event, onOpen, context, onContext, item, onItem }) {
   const [result, setResult] = useState(null);
   const start = Math.floor(item / 24) * 24;
   const slice = useMemo(() => group ? group.items.slice(start, start + 24) : [event], [group, event, start]);
   const [expanded, setExpanded] = useState(false);
+  const retries = [...new Set(slice.map(e => retryIndex.get(e)).filter(Boolean))];
   const mirrors = slice.flatMap(e => e.mirrors || []);
   const shown = useMemo(() => expanded ? slice.flatMap(e => [e, ...(e.mirrors || [])]) : slice, [slice, expanded]);
   const hits = useMemo(() => new Set(shown.map(e => e.line).sort((a, b) => a - b)), [shown]);
@@ -85,12 +99,19 @@ function EventLines({ report, group, event, onOpen, context, onContext, item, on
         <button className={context ? 'is-active' : ''} aria-pressed={context} onClick={() => onContext(true)}>查看前后文</button>
       </div>
     </div>
+    {retries.length > 0 && <details className="incident-basis">
+      <summary>本页关联 {retries.length} 次初始化失败</summary>
+      {retries.map(({ init, xids }) => <div key={init.line}>
+        <button className="link-btn" onClick={() => onOpen(xids[0].line)}>Xid 140 × {xids.length} · 第 {xids[0].line} 行起</button>
+        <button className="link-btn" onClick={() => onOpen(init.line)}>初始化失败 · 第 {init.line} 行</button>
+      </div>)}
+    </details>}
     {expanded && slice.filter(e => e.mirror).map(e => <div className="mirror-evidence" key={e.id}>
       <button className="link-btn" onClick={() => onOpen(e.line)}>{e.section} · 第 {e.line} 行</button>
-      {e.mirrors.map(m => <button className="link-btn" key={m.line} onClick={() => onOpen(m.line)}>
+      {e.mirrors.map(m => <button className="link-btn" title={mirrorBasis(m)} key={m.line} onClick={() => onOpen(m.line)}>
         {m.section} · 第 {m.line} 行
       </button>)}
-      <span>{e.mirror.sequence ? '已核对 Xid 正文、顺序和时间' : '连续 ' + e.matchingLines + ' 行内核消息正文相同'}</span>
+      <span>{[...new Set(e.mirrors.map(mirrorBasis))].join(' · ')}</span>
     </div>)}
     {context && !ready && <p role="status">正在读取前后文…</p>}
     {ready && result.error && <p role="alert" className="fault-text">{result.error}</p>}
@@ -216,6 +237,13 @@ export default function ErrorsView({
       (q && matchesEvent(e, gpuFilter, '') && description(e).toLowerCase().includes(q)));
   }, [events, gpuFilter, query]);
   const groups = useMemo(() => groupEvents(filtered), [filtered]);
+  const retryIndex = useMemo(() => {
+    const result = new Map();
+    for (const attempt of initializationRetries(report).attempts) {
+      for (const e of [...attempt.xids, attempt.init]) result.set(e, attempt);
+    }
+    return result;
+  }, [report]);
   const grouped = mode === 'grouped';
   const chrono = useMemo(() => grouped ? [] : incident ? filtered : sortEventsChronologically(filtered), [filtered, grouped, incident]);
   const rows = grouped ? groups : chrono;
@@ -447,7 +475,7 @@ export default function ErrorsView({
               {incidents[related].kind ? '查看' + incidents[related].basis : '查看第 ' + (related + 1) + ' 次故障经过'} <Icon name="chevron" size={14} />
             </button>}
             <EventLines key={report.id + ':' + mode + ':' + current + ':' + view.incident} report={report} group={activeGroup}
-              event={activeEvent} item={item} onItem={n => select(current, n)}
+              event={activeEvent} retryIndex={retryIndex} item={item} onItem={n => select(current, n)}
               onOpen={openEvidence} context={context} onContext={setContext} />
             {(showGuide || relatedTopic) && <section className="events-guide">
               <div className="events-links">

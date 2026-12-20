@@ -60,10 +60,13 @@
   },
   "owned_python_modules": [
     "assistant",
+    "boot_mirrors",
     "bridge_candidates",
     "catalog",
+    "crash_mirrors",
     "desktop",
     "diagnostics",
+    "drop_mirrors",
     "evidence",
     "fabric_topology",
     "file_export",

@@ -202,14 +202,17 @@ export function eventView(report) {
   const merged = new Map();
   const omitted = new Set();
   const reductions = new Map();
-  for (const { line, section, otherLine, otherSection, matchingLines, sequence } of report.xidMirrors) {
+  for (const { line, section, otherLine, otherSection, matchingLines, sequence, method } of report.xidMirrors) {
     const e = byLine.get(line);
     const other = byLine.get(otherLine);
-    if (line === otherLine || e?.kind !== 'xid' || other?.kind !== 'xid' ||
+    if (line === otherLine || !['xid', 'init'].includes(e?.kind) || other?.kind !== e.kind ||
+        (e.occurrenceCount ?? 1) !== 1 || (other.occurrenceCount ?? 1) !== 1 ||
+        (e.kind === 'init' && (!e.address || !section || !otherSection || section === otherSection ||
+          !['boot', 'ticks', 'init'].includes(method))) ||
         e.gpu !== other.gpu || e.address !== other.address || e.code !== other.code ||
         merged.has(other) || omitted.has(e) || omitted.has(other)) continue;
     const item = merged.get(e) || { ...e, section, mirrors: [], matchingLines };
-    const copy = { ...other, section: otherSection, matchingLines, sequence };
+    const copy = { ...other, section: otherSection, matchingLines, sequence, method };
     item.mirrors.push(copy);
     if (!item.mirror || copy.timeInfo?.kind === 'uptime_seconds') item.mirror = copy;
     merged.set(e, item);
