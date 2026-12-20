@@ -57,6 +57,13 @@ def fabric_port(line, number, section, boot, *, switch=False):
 
 # Only unambiguous message prefixes. In particular, [12] can be a PCI tree
 # root, and a timestamp followed by " - INFO - " can wrap a topology table.
+# Timestamped system messages cannot themselves be inventory rows.
+# They can still contain faults, identities, CSV headers and commands.
+SYSTEM_ROW = re.compile(
+    r'^(?:(?:[A-Z][a-z]{2}|\d{1,2}月) {1,2}\d{1,2} \d\d:\d\d:\d\d [\w.:-]+ |'
+    r'\[[A-Z][a-z]{2} {1,2}\d\d? \d{4} \d\d:\d\d:\d\d\] \[(?:INFO|ERROR|WARNING|DEBUG)\] |'
+    r'\[ *\d+\.\d+\] |'
+    r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[.,\d]*[+-]\d\d:\d\d )', re.ASCII)
 LOG_MESSAGE = re.compile(
     r'^(?:\[\s*\d+\.\d+\] |[A-Z][a-z]{2}\s+\d{1,2} \d\d:\d\d:\d\d |'
     r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\d+Z:-]* \w[\w.:-]* kernel: |kernel: )'
@@ -97,9 +104,12 @@ NETIR_ROW = re.compile(r'0x[0-9a-fA-F]{8}(?: +0x[0-9a-fA-F]{8}){1,3} *')
 _KERNEL_PREFIX = (
     r'(?:(?:(?:[A-Z][a-z]{2}|\d{1,2}月) +\d{1,2} \d\d:\d\d:\d\d|'
     r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\d+Z:-]{0,20}) [\w.-]{1,80} kernel: '
-    r'(?:\[ *\d+\.\d+\] )?|\[ *\d+\.\d+\] )NVRM: ')
+    r'(?:\[ *\d+\.\d+\] )?|\[ *\d+\.\d+\] |'
+    r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d,\d{1,9}[+-]\d\d:\d\d )NVRM: ')
 _TRACE_BODY = '|'.join((
     r"API mismatch: the client '[\w.-]+' \(pid \d+\)", _REGISTER, _LINK,
+    r'GPU\d{1,5} pmaAllocatePages: Localized contig allocation size is too large',
+    r'--- last print repeated \d{1,12} times ---',
     r'nvGpuOpsReportFatalError: uvm encountered global fatal error 0x[\da-fA-F]+, requiring os reboot to recover\.',
     r'_issueRpcAndWait: rpcSendMessage failed with status 0x[\da-fA-F]+ for fn \d+ sequence \d+!',
     r'_intrServiceStallCommonCheckBegin: Failed GPU reg read : 0x[\da-fA-F]+\. Check whether GPU is present on the bus',
@@ -127,14 +137,29 @@ _PLAIN_TEXT = re.compile(_PLAIN_ROW, re.ASCII)
 # These grammars cover only complete, fixed-format telemetry lines inside
 # text reports. No free-form message tails, identity or port response headers.
 _UID = rb'\( UID: 0x[\da-fA-F]{16} \)'
+_GPU_UUID = rb'GPU-[\da-fA-F]{8}(?:-[\da-fA-F]{4}){3}-[\da-fA-F]{12}'
+_FM_INFO = rb'\[[A-Z][a-z]{2} {1,2}\d\d? \d{4} \d\d:\d\d:\d\d\] \[INFO\] \[tid \d{1,12}\] '
+# These two records are NOT background. Both collectors need every
+# observation, including conflicting identities in a repeated probe cycle.
+_FM_OBSERVATION = re.compile((
+    _FM_INFO + rb'fid: \d{1,4}  Physical ID: \d{1,4}  Index: \d{1,10}  Handle: [\da-fA-F]{1,16}'
+    rb'  PCI Bus ID: [\da-fA-F]{4,8}:[\da-fA-F]{2}:[\da-fA-F]{2}\.[0-7]'
+    rb'  Discovered Link Mask: [\da-fA-F]{1,8}  Enabled Link Mask: [\da-fA-F]{1,8}  UUID: ' + _GPU_UUID +
+    rb'|Message payload details: Probe request: Pci Info:[\da-fA-F]{1,8} Module Id:\d{1,2} Uuid:' + _GPU_UUID +
+    rb' Discovered LinkMask:[\da-fA-F]{1,8} Enabled LinkMask:[\da-fA-F]{1,8} Cap Mask:[\da-fA-F]{1,16}'
+).decode('ascii'), re.ASCII)
 _FM = (
-    rb'\[[A-Z][a-z]{2} {1,2}\d\d? \d{4} \d\d:\d\d:\d\d\] \[INFO\] \[tid \d{1,12}\] (?:'
+    _FM_INFO + rb'(?:'
     rb'sent (?:Hello Message \(0-entry Remap\)|(?:class port|general(?: port)?) info request message)'
     rb' to ' + _UID + rb', port LID {1,2}0x[\da-fA-F]{1,4}\.'
     rb'|received class port info response message status: 0 from: ' + _UID +
     rb'|' + _UID + rb' received general info response message: ?'
     rb'|Unicast remap update completed for Partition \d{1,10} GPU ' + _UID +
-    rb'|Received an inband message:  Message header details: magic Id:[\da-fA-F]{1,8} '
+    rb'|deleted GPU with UUID ' + _GPU_UUID + rb'\.'
+    rb'|added GPU with UUID ' + _GPU_UUID + rb' based on NVLink Inband GPU probe request\.'
+    rb'|multicast group [\da-fA-F]{1,16} is (?:allocated|freed)\.'
+    rb'|successfully (?:setup multicast team for request id|released multicast team with handle) [\da-fA-F]{1,16}\.'
+    rb'|(?:Received an inband message|Sending inband response message):  Message header details: magic Id:[\da-fA-F]{1,8} '
     rb'request Id:[\da-fA-F]{1,16} status:0 type:[\da-fA-F]{1,8} length:[\da-fA-F]{1,8}'
     rb'|Processing Topology Update|Events from topology update  ID: \d{1,12}'
     rb'|Successfully modified unicast routing for partition \d{1,10}\. There were 0 unresponsive GPUs\.'
@@ -147,11 +172,17 @@ _FM = (
     rb'\[ERROR\] \[tid \d{1,12}\] (?:fabric manager request with subnet manager to clear contain and drain'
     rb' of links failed with error \d{1,6} \(\)|Could not lift CnD links on gpus sent to partition \d{1,10})'
     rb'|\[WARNING\] \[tid \d{1,12}\] Could not lift contain and drain for reset GPUs on partition \d{1,10})'
+    rb'|\[[A-Z][a-z]{2} {1,2}\d\d? \d{4} \d\d:\d\d:\d\d\] \[WARNING\] \[tid \d{1,12}\] '
+    rb'Could not get the parsed topology to evaluate miswired trunk links\.'
     rb'|Reset GPU - ' + _UID + rb' ?'
+    rb'|Message payload details: Probe response: Handle:[\da-fA-F]{1,16} GfId:\d{1,4} FM Caps:[\da-fA-F]{1,16}'
+    rb' Fabric Partition Id:[\da-fA-F]{1,8} GPA Address:[\da-fA-F]{1,16} GPA Address Range:[\da-fA-F]{1,16}'
+    rb' FLA Address:[\da-fA-F]{1,16} FLA Address Range:[\da-fA-F]{1,16}'
+    rb'|Message payload details:Team release request: Team Handle:[\da-fA-F]{1,16} Flags:[\da-fA-F]{1,8}'
     rb'|Message payload details:Team setup (?:response: Team Handle:[\da-fA-F]{1,16} Flags:[\da-fA-F]{1,8}'
     rb' Address Base:[\da-fA-F]{1,16} Address Size:[\da-fA-F]{1,16}'
-    rb'|request v\d{1,2}: Allocation Size:[\da-fA-F]{1,16} Flags:[\da-fA-F]{1,8} Number of GPUs:\d{1,3}'
-    rb' Number of Keys:\d{1,3} GPU Handles:(?:[\da-fA-F]{1,16} ){1,16})'
+    rb'|request(?: v\d{1,2})?: Allocation Size:[\da-fA-F]{1,16} Flags:[\da-fA-F]{1,8} Number of GPUs:\d{1,3}'
+    rb' (?:Number of Keys:\d{1,3} )?GPU Handles:(?:[\da-fA-F]{1,16} ){1,16})'
     rb'|baseVer \d{1,3}, classVersion \d{1,3}, capabilityMask 0x[\da-fA-F]{1,16}'
     rb'(?:, (?:capabMask2RespTime|(?:redirect|gfm)(?:GIDLo|GIDHi|TC_SL_FL|LID|Pkey|QP|QKey|QP_HL|Qkey))'
     rb' 0x[\da-fA-F]{1,16}){1,20}')
@@ -367,6 +398,11 @@ class Parser(BaseParser):
             return 0
         if self.slot_history.pending:
             return self.slot_history.entry_prefix(data, self.r['lines_read'] + 1, self._port_tables)
+        # Frequent probes are never batchable. Avoid handing the entire
+        # buffer to the block matcher just to reject its first row.
+        if data.startswith(b'Message payload details: Probe request:') or (
+                data.startswith(b'[') and data.find(b'] fid: ', 0, 80) >= 0):
+            return 0
         if _fast_prefix is not None:
             try:
                 match = _fast_prefix(data)
@@ -386,6 +422,39 @@ class Parser(BaseParser):
                 if len(self._port_tables) < 16:
                     self._port_tables[block[:48]] = block
             self.slot_history.accept_entries(block)
+
+    def _consume_csv(self, s, line, n):
+        # Explicit nvidia-smi CSV headers establish the BDF/identity mapping.
+        if ',' in s:
+            values=next(csv.reader([s]))
+            # Every accepted header needs a PCI bus column. Avoid stripping
+            # units from unrelated fields in comma-heavy log messages.
+            if not self.csv_columns and not any(v.lstrip().startswith(('p', 'P', 'b', 'B', '[')) for v in values):
+                return False
+            labels=[(re.sub(r'\s*\[.*?\]\s*','',v) if '[' in v else v).strip().lower() for v in values]
+            aliases={'pci.bus_id':'pci','pci bus id':'pci','bus id':'pci','uuid':'uuid','gpu uuid':'uuid','serial':'serial','serial number':'serial','name':'model','gpu name':'model','index':'index'}
+            columns={aliases[label]:i for i,label in enumerate(labels) if label in aliases}
+            if 'pci' in columns and any(k in columns for k in ('uuid','serial','model')):
+                self.csv_columns=columns
+                return True
+            if self.csv_columns and len(values)>max(self.csv_columns.values()):
+                address=values[self.csv_columns['pci']].strip()
+                if re.fullmatch(core.BDF,address):
+                    address=core.bdf(address)
+                    for key,i in self.csv_columns.items():
+                        value=values[i].strip()
+                        if key=='index' and re.fullmatch(r'\d+',value):self.put(self.r['gpu_indices'].setdefault(address,{}),'index',value,n,line,'nvidia-smi CSV')
+                        elif key in ('uuid','serial','model'):self.field(address,key,value,n,line,'nvidia-smi CSV')
+                    self.r['recognized']=True
+                    return True
+        elif s:
+            self.csv_columns=None
+        return False
+
+    def _observe_fabric(self, line, n):
+        scope = self.section, self.boot
+        self.fabric_topology.observe(line, n, scope)
+        self.identities.observe(line, n, scope)
 
     def _background_message(self, line, n):
         """A no-op only when no active section needs a row or a state reset."""
@@ -422,6 +491,10 @@ class Parser(BaseParser):
                 if match := INIT_LINE.fullmatch(message):
                     self.event('init', core.bdf(match[1]), match[2], n, line)
                     return
+            if (n > 200 and ('Physical ID:' in line or line.startswith('Message payload details: Probe request:'))
+                    and self._plain_rows() and _FM_OBSERVATION.fullmatch(line)):
+                self._observe_fabric(line, n)
+                return
             if not line and n > 200 and self._plain_rows():
                 return
             if line.startswith('0x') and NETIR_ROW.fullmatch(line):
@@ -477,8 +550,7 @@ class Parser(BaseParser):
                 self.warn('NVLink 端口记录超过上限，已跳过端口映射。')
         if ('topology file ' in line or 'Physical I' in line or 'Fabric Manager ' in line
                 or 'Module Id:' in line or 'Compute NodeId:' in line):
-            self.fabric_topology.observe(line, n, (self.section, self.boot))
-            self.identities.observe(line, n, (self.section, self.boot))
+            self._observe_fabric(line, n)
         if 'a fatal error occurred on NVSwitch port(s)' in line:
             self.fabric_topology.reset_list(line, n)
         if 'NVSwitch port connected to GPU' in line or 'detected NVSwitch fatal error' in line:
@@ -492,6 +564,21 @@ class Parser(BaseParser):
                     self.fabric_topology.member(port, line)
                 records.append(port)
                 self.r['recognized'] = True
+        # Keep unanchored event detectors above and in the core. Bypass only
+        # table/snapshot handling when a timestamp rules out a row, and
+        # defer to the full path for embedded commands and OS metadata.
+        if (n > 200 and self._plain_rows() and SYSTEM_ROW.match(line)
+                and not ('nvidia-smi' in line and 'topo' in line) and 'NVRM version:' not in line
+                and 'DMI: ' not in line and 'CPU' not in line and '\x1b' not in line):
+            if 'NVRM:' in line or 'GPU reset executed:' in line:
+                # Driver loads, adjacent serials and reset outcomes also
+                # update the lifecycle and identity timelines.
+                super().consume(line, n)
+            else:
+                self.consume_events(line, n)
+            if ',' in line and 'NVRM:' not in line and not line.startswith('['):
+                self._consume_csv(line.strip(), line, n)
+            return
         s=line.strip()
         boundary=core.section_boundary(line)
         if boundary:
@@ -502,8 +589,9 @@ class Parser(BaseParser):
             self.flush_slot()
             self.dmi_type=None;self.pci_node=None;self.os_block=False;self.smi_scope='';self.in_sysfs=None
             self.csv_columns=None
-        if boundary or core.SMI_GPU_RE.match(line) or re.match(r'Attached GPUs\s*:',s):self.smi_path=[]
-        if boundary or core.SMI_GPU_RE.match(line) or s.startswith('Attached GPUs'):
+        address_match = core.SMI_GPU_RE.match(line)
+        if boundary or address_match or re.match(r'Attached GPUs\s*:',s):self.smi_path=[]
+        if boundary or address_match or s.startswith('Attached GPUs'):
             self.filtered_smi.active = False
         if not self.current_gpu and not self.diagnostics.snapshot and (self.filtered_smi.active or s.startswith('---')):
             self.filtered_smi.consume(s, n, self)
@@ -515,7 +603,7 @@ class Parser(BaseParser):
         snapshot=self.diagnostics.snapshot
         metric_gpu=snapshot['address'] if snapshot else None
         # The adapter retains the full hierarchy, including MIG instance scope.
-        if metric_gpu and s and not core.SMI_GPU_RE.match(line):
+        if metric_gpu and s and not address_match:
             indent=len(line)-len(line.lstrip())
             while self.smi_path and self.smi_path[-1][0]>=indent:self.smi_path.pop()
             if ':' not in s:self.smi_path.append((indent,s))
@@ -536,33 +624,13 @@ class Parser(BaseParser):
         driver=core.nvidia_driver_version(line)
         if driver:
             self.put(self.r['server_fields'],'driver',driver,n,line,'NVIDIA driver')
-        address_match=core.SMI_GPU_RE.match(line)
         if address_match:self.field(core.bdf(address_match[1]),'pci',core.bdf(address_match[1]),n,line,'nvidia-smi GPU')
         if line.startswith('*** ') and self.proc_gpu:self.field(self.proc_gpu,'pci',self.proc_gpu,n,line,'proc GPU path')
         if 'DMI: ' in line:
             host_topology.kernel_dmi(self.r['host_firmware'], line, n)
         if 'NVRM:' in line or line.startswith('['):return
-        # Explicit nvidia-smi CSV headers establish the BDF/identity mapping.
-        if ',' in s:
-            values=next(csv.reader([s]))
-            labels=[(re.sub(r'\s*\[.*?\]\s*','',v) if '[' in v else v).strip().lower() for v in values]
-            aliases={'pci.bus_id':'pci','pci bus id':'pci','bus id':'pci','uuid':'uuid','gpu uuid':'uuid','serial':'serial','serial number':'serial','name':'model','gpu name':'model','index':'index'}
-            columns={aliases[label]:i for i,label in enumerate(labels) if label in aliases}
-            if 'pci' in columns and any(k in columns for k in ('uuid','serial','model')):
-                self.csv_columns=columns
-                return
-            if self.csv_columns and len(values)>max(self.csv_columns.values()):
-                address=values[self.csv_columns['pci']].strip()
-                if re.fullmatch(core.BDF,address):
-                    address=core.bdf(address)
-                    for key,i in self.csv_columns.items():
-                        value=values[i].strip()
-                        if key=='index' and re.fullmatch(r'\d+',value):self.put(self.r['gpu_indices'].setdefault(address,{}),'index',value,n,line,'nvidia-smi CSV')
-                        elif key in ('uuid','serial','model'):self.field(address,key,value,n,line,'nvidia-smi CSV')
-                    self.r['recognized']=True
-                    return
-        elif s:
-            self.csv_columns=None
+        if self._consume_csv(s, line, n):
+            return
         if n<=150:
             m=re.match(r'^uname:\s+Linux\s+(\S+)',line)
             if m:self.put(self.r['server_fields'],'host',m[1],n,line,'report uname')

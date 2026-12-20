@@ -178,6 +178,62 @@ class BulkParserTests(unittest.TestCase):
         with patch.object(sink, '_outside_evidence', side_effect=AssertionError):
             sink.write(b'noise\n'*1024)
 
+    def test_fabric_probe_cycles_keep_identity_and_conflicts(self):
+        stamp = '[Jan 01 2026 00:00:00] [INFO] [tid 1] '
+        uid = 'GPU-12345678-1234-1234-1234-123456789abc'
+        header = stamp + 'fabric topology file /test/dgxh100_hgxh100_topology is parsed.'
+        request = (f'Message payload details: Probe request: Pci Info:4100 Module Id:2 Uuid:{uid} '
+                   'Discovered LinkMask:3ffff Enabled LinkMask:3ffff Cap Mask:1')
+        device = (stamp + 'fid: 0  Physical ID: 2  Index: 0  Handle: a123  PCI Bus ID: 00000000:41:00.0  '
+                  'Discovered Link Mask: 3ffff  Enabled Link Mask: 3ffff  UUID: ' + uid)
+        response = ('Message payload details: Probe response: Handle:123 GfId:0 FM Caps:0 Fabric Partition Id:ffff'
+                    ' GPA Address:1 GPA Address Range:2 FLA Address:3 FLA Address Range:4')
+        self.assertTrue(parser._FM_OBSERVATION.fullmatch(request))
+        self.assertTrue(parser._FM_OBSERVATION.fullmatch(device))
+        for tail in (device, device.replace('12345678', '87654321'), device + ' ' + EVENT.decode(),
+                     request.replace('Id:2', 'Id:4'), response + ' ' + EVENT.decode()):
+            rows = [header] + [request, response, device, '', stamp+'deleted GPU with UUID '+uid+'.']*10
+            data = INTRO + '\n'.join(rows+[tail, EVENT.decode()]).encode()
+            reader = parser.Parser('sample.log')
+            with patch.object(parser, '_FM_OBSERVATION', re.compile(r'(?!)')):
+                ref = parser.Parser('sample.log')
+                expected = ref.parse(io.BytesIO(data))
+            with io.BufferedReader(io.BytesIO(data), 997) as stream:
+                self.assertEqual(reader.parse(stream), expected)
+            self.assertEqual(reader.identities.snapshots, ref.identities.snapshots)
+            self.assertEqual(reader.identities.invalid, ref.identities.invalid)
+            self.assertEqual(reader.fabric_topology.modules, ref.fabric_topology.modules)
+            self.assertIn(uid.lower(), reader.fabric_topology.modules)
+            self.assertEqual(bool(reader.identities.invalid), '87654321' in tail)
+
+    def test_system_rows_preserve_embedded_events_csv_and_table_transitions(self):
+        syslog = b'Jan 01 11:11:11 example kubelet: '
+        rows = [
+            syslog+b'"container, nvidia", cpu',
+            syslog+EVENT, syslog+b'pcieport 41:00.0: AER: Uncorrected error',
+            syslog+b'NVIDIA-SMI has failed', syslog+b'DMI: test/test, BIOS v2',
+            syslog+b'audit: EXECVE argc=1 a0="nvidia-smi" '+EVENT,
+            syslog+b'GPU reset executed: GPU-12345678-1234-1234-1234-123456789abc, success: true',
+            syslog+b'NVRM: loading NVIDIA UNIX Kernel Module  535.12',
+            syslog+b'NVRM: GPU at PCI:0000:41:00.0: GPU-12345678-1234-1234-1234-123456789abc',
+            syslog+b'NVRM: GPU Board Serial Number: 123456',
+            syslog+b'nvidia-smi topo -m', b'GPU0 GPU1', b'GPU0 X NV2',
+            syslog+b'index,pci.bus_id,uuid', b'0,0000:41:00.0,GPU-12345678-1234-1234-1234-123456789abc',
+            b'*** lscpu', b'CPU NODE SOCKET', b'0 0 0', syslog+b'end of table', b'1 1 1',
+            b'*** nvidia-smi topo -m', b'GPU0 GPU1', b'GPU0 X SYS', syslog+b'info', b'GPU1 SYS X',
+            b'2026-01-01 00:00:00 - INFO - GPU0 GPU1', b'GPU0 X SYS',
+            b'GPU 0000:41:00.0', syslog+b'end of snapshot', b'    Product Name : ignored',
+            b'2026-01-01T00:00:00,000001+00:00 NVRM: GPU0 pmaAllocatePages: Localized contig allocation size is too large',
+            syslog+b'NVRM: --- last print repeated 12 times --- '+EVENT,
+        ]
+        data = INTRO + b'\n'.join(rows)
+        with patch.object(parser, 'SYSTEM_ROW', re.compile(r'(?!)')):
+            reference = ordinary(data)
+        self.assertEqual(sum(r['kind']=='xid' for r in reference['event_records']), 3)
+        self.assertEqual([r['kind'] for r in reference['lifecycle_records']], ['reset', 'driver_load'])
+        for size in (113, 8192):
+            self.assertEqual(buffered(data, size=size), reference)
+
     def test_exact_limits_partial_lines_and_bad_gzip(self):
         data = INTRO + (PCI+b'\n')*256
         for cut in (0, 1, len(PCI), len(PCI)+1, 2047):

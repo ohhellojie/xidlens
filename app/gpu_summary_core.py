@@ -314,6 +314,10 @@ class Parser:
                         else:
                             self.r['complete'] = False
                             self.warn('非零健康计数达到保存上限。')
+        self.consume_events(line, n)
+
+    def consume_events(self, line, n):
+        """Inspect unanchored faults in both report rows and system messages."""
         # 只提取实际记录；不把 lspci 的能力、掩码或 "UESta: ...-" 当成 AER 故障。
         lower = line.lower()
         nvrm = 'NVRM:' in line

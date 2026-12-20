@@ -310,7 +310,9 @@ class Collector:
                     self.count += 1
                 else: self.hierarchy.append((indent, s.rstrip(':').strip()))
                 return
-        tokens = s.split()
+        # Inventory rows always start with a device label. Avoid
+        # tokenizing unrelated messages (often kilobytes of audit text).
+        tokens = s.split() if s.startswith(('GPU', 'NIC')) else []
         if self.mode != 'unsupported' and tokens and re.fullmatch(r'(GPU|NIC)\d+', tokens[0]) and len(tokens) > 1 and (re.fullmatch(r'(GPU|NIC)\d+', tokens[1]) or re.match(r'^GPU\d+\s+CPU Affinity', s)):
             self.matrix = None
             labels = []
@@ -402,7 +404,7 @@ class Collector:
                     self.paths.setdefault(chain[i], []).append({'path': chain[:i+1], 'evidence': self.evidence(n, line)})
                 self.count += 1
                 self.owner.r['recognized'] = True
-        cols = s.lstrip('#').strip().replace(',', ' ').split()
+        cols = s.lstrip('#').strip().replace(',', ' ').split() if 'CPU' in s else []
         if 'CPU' in cols and 'NODE' in cols and 'SOCKET' in cols:
             self.cpu_columns = cols
         elif self.cpu_columns and s and not s.startswith('#'):
