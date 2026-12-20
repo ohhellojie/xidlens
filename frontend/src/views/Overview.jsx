@@ -8,7 +8,7 @@ import React, { useMemo, useState } from 'react';
 import { collectionTime } from '../lib/collectionTime';
 import { sampleFile } from '../lib/samples';
 import { ModalFrame } from '../components/Modals';
-import { eventCodeLabel, eventDeviceLabel, formatNumber, gpuHealthSummary } from '../lib/analysis';
+import { eventCodeLabel, eventDeviceLabel, formatNumber, gpuHealthSummary, mirrorCounts } from '../lib/analysis';
 import { summarize } from '../lib/overview';
 import { Icon } from '../lib/icons';
 import '../styles/overview.css';
@@ -305,9 +305,7 @@ export default function Overview({ report, fabricGroups, incidents, gpuId, onSel
   // Keep primary Xids visible even when retries and channel cleanup fill the list.
   const rank = ({ first }) => first.kind === 'init' ? 1 : ['45', '154'].includes(first.code) ? 2 : 0;
   const distribution = mixedInit ? [...groups].sort((a, b) => rank(a) - rank(b)) : focusXid ? [...xidGroups, ...groups.filter(({ first }) => first.kind !== 'xid')] : groups;
-  const merged = report.rawReport ? report.rawReport.events.length - report.events.length : 0;
-  const mergedInit = useMemo(() => report.events.reduce((n, e) =>
-    e.kind === 'init' ? n + (e.mirrors?.length || 0) : n, 0), [report]);
+  const { total: merged, init: mergedInit } = useMemo(() => mirrorCounts(report.events), [report]);
   const xidLabel = merged ? ' Xid 事件' : ' Xid 记录';
   const type = xidCount === total ? xidLabel : '事件记录';
   const showIncidents = incidents.length > 0 && !byType;

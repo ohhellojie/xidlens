@@ -202,13 +202,15 @@ export function eventView(report) {
   const merged = new Map();
   const omitted = new Set();
   const reductions = new Map();
-  for (const { line, section, otherLine, otherSection, matchingLines, sequence, method } of report.xidMirrors) {
+  for (const { line, section, otherLine, otherSection, matchingLines, sequence, method, occurrences = 1 } of report.xidMirrors) {
     const e = byLine.get(line);
     const other = byLine.get(otherLine);
     if (line === otherLine || !['xid', 'init'].includes(e?.kind) || other?.kind !== e.kind ||
-        (e.occurrenceCount ?? 1) !== 1 || (other.occurrenceCount ?? 1) !== 1 ||
+        (e.occurrenceCount ?? 1) !== occurrences || (other.occurrenceCount ?? 1) !== occurrences ||
+        (occurrences !== 1 && (e.kind !== 'init' || method !== 'clock' || !Number.isSafeInteger(occurrences) ||
+          occurrences < 2 || !(e.lastLine > line && other.lastLine > otherLine))) ||
         (e.kind === 'init' && (!e.address || !section || !otherSection || section === otherSection ||
-          !['boot', 'ticks', 'init'].includes(method))) ||
+          !['boot', 'ticks', 'init', 'clock', 'startup', 'archive'].includes(method))) ||
         e.gpu !== other.gpu || e.address !== other.address || e.code !== other.code ||
         merged.has(other) || omitted.has(e) || omitted.has(other)) continue;
     const item = merged.get(e) || { ...e, section, mirrors: [], matchingLines };
@@ -217,7 +219,7 @@ export function eventView(report) {
     if (!item.mirror || copy.timeInfo?.kind === 'uptime_seconds') item.mirror = copy;
     merged.set(e, item);
     omitted.add(other);
-    reductions.set(e.gpu, (reductions.get(e.gpu) || 0) + 1);
+    reductions.set(e.gpu, (reductions.get(e.gpu) || 0) + occurrences);
   }
   if (!omitted.size) return report;
   return {
@@ -227,6 +229,20 @@ export function eventView(report) {
     gpus: report.gpus.map(g => reductions.has(g.id)
       ? { ...g, errors: Math.max(0, g.errors - reductions.get(g.id)) } : g),
   };
+}
+
+// A single stored row may stand for several physical initialization failures.
+export function mirrorCounts(events) {
+  let total = 0, init = 0;
+  for (const e of events) {
+    if (!e.mirrors) continue;
+    for (const copy of e.mirrors) {
+      const count = copy.occurrenceCount ?? 1;
+      total += count;
+      if (e.kind === 'init') init += count;
+    }
+  }
+  return { total, init };
 }
 
 export function groupEvents(events = []) {

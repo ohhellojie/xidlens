@@ -6,6 +6,7 @@ import re
 from typing import NamedTuple
 
 from gpu_summary_core import GPU_AT_RE, bdf
+from startup_alignment import startup_matches
 
 
 _HEADER = re.compile(rb'(?:\*\*\* )?(/var/log/(?:kern\.log|syslog|messages|dmesg)|'
@@ -35,6 +36,16 @@ class _Run:
     identities: dict = field(default_factory=dict)
     loaded: bool = False
     valid: bool = True
+    rename: int | None = None
+    jumps: list = field(default_factory=list)
+    serial: set = field(default_factory=set)
+    dumps: set = field(default_factory=set)
+    packed: bool = False
+    pending: tuple | None = None
+
+    @property
+    def complete(self):
+        return self.valid and self.loaded and self.pending is None
 
     def add(self, n, message, wall, tick, event):
         if self.rows:
@@ -50,6 +61,10 @@ class _Run:
             m = GPU_AT_RE.search(message.decode('ascii', 'replace'))
             if not m or self.identities.setdefault(bdf(m[1]), m[2].lower()) != m[2].lower():
                 self.valid = False
+        if message.startswith(b'NVRM: GPU Board Serial Number: ') and message.split()[-1].isdigit():
+            self.serial.add(len(self.rows))
+        if message.startswith(b'NVRM: kfspDumpDebugState_'):
+            self.dumps.add(len(self.rows))
         self.rows.append(_Row(n, hashlib.sha256(message).digest(), wall, tick, event,
                               b'rm_init_adapter failed, device minor number' in message))
 
@@ -108,7 +123,8 @@ def _init_clock(rows, copy):
 
 
 def _aligned(primary, other, live=False):
-    if not (primary.valid and other.valid and primary.loaded and other.loaded):
+    if not (primary.complete and other.complete) or any(
+            r.packed or r.rename is not None for r in (primary, other)):
         return False
     a, b = primary.rows, other.rows
     if len(a) != len(b):
@@ -135,12 +151,22 @@ class BootEvidence:
         self.run = None
         self.runs = defaultdict(list)
         self.starts = self.rows = 0
+        self.host = ((report.get('server') or {}).get('host') or '').encode()
+        self.short = self.host.split(b'.')[0]
+        self.hosts = set()
         self.disabled = not report.get('complete') or len(self.events) > 50000
 
     def feed(self, n, raw):
         if self.disabled:
             return
         text = raw.strip()
+        if self.section == 'dmesg':
+            if b'systemd[1]: Hostname set to <' in text and len(text) <= 4096 and len(self.hosts) < 2:
+                self.hosts.add(text.split(b'Hostname set to <', 1)[1].partition(b'>')[0])
+            if self.run and self.run.valid and b'systemd-journald[' in text and b'Time jumped backwards' in text:
+                self.run.jumps.append(len(self.run.rows))
+                if len(self.run.jumps) > 1:
+                    self.run.valid = False
         if self.run and (text.startswith((b'-- Boot ', b'-- Reboot')) or b'GPU reset executed:' in text):
             # An explicit reset cannot masquerade as a short saved dump.
             self.run.valid = False
@@ -180,7 +206,9 @@ class BootEvidence:
             return
         if message.startswith(_START):
             self.starts += 1
-            if self.starts > 64:
+            # Long-lived syslogs can contain hundreds of empty driver starts.
+            # Retain their order but still bound the number of messages.
+            if self.starts > 512:
                 self.disabled = True
                 return
             self.run = _Run(self.section, origin)
@@ -188,7 +216,12 @@ class BootEvidence:
         run = self.run
         if not run or not run.valid:
             return
-        if origin != run.origin or b'Unloading' in message:
+        if (origin != run.origin and run.rename is None and self.section in ('journalctl -b -0', 'journalctl -b 0')
+                and self.short and self.short != self.host and origin == (run.origin[0], self.host)
+                and run.origin[1] == self.short and run.loaded):
+            run.rename = len(run.rows)
+        expected = (run.origin[0], self.host) if run.rename is not None else run.origin
+        if origin != expected or b'Unloading' in message:
             run.valid = False
             return
         self.rows += 1
@@ -198,21 +231,39 @@ class BootEvidence:
         event = None
         e = self.events.get(n)
         if e:
-            if (e.get('truncated') or e.get('structured') or e.get('occurrenceCount', 1) != 1
+            if (e.get('truncated') or e.get('structured') or run.pending
                     or e.get('section', '').rstrip(':') != self.section or not e.get('address')
                     or (e['kind'] == 'xid' and type(e.get('gpu')) is not int)
                     or e['raw'].encode() != text):
                 run.valid = False
                 return
-            event = (e['kind'], e['code'], e['address'], e.get('gpu'), e.get('boot'))
+            count = e.get('occurrenceCount', 1)
+            event = (e['kind'], e['code'], e['address'], e.get('gpu'), e.get('boot'), count)
+            if count != 1:
+                end = e.get('lastLine')
+                if (e['kind'] != 'init' or type(count) is not int or not 2 <= count <= 4096
+                        or type(end) is not int or not n < end <= n + 4*(count-1)):
+                    run.valid = False
+                    return
+                run.packed = True
+                run.pending = (end, count-1, n, message)
+        elif run.pending and b'RmInitAdapter failed!' in message:
+            end, remaining, last, first = run.pending
+            if (message != first or n-last > 4 or n > end or (n == end) != (remaining == 1)):
+                run.valid = False
+                return
+            run.pending = None if n == end else (end, remaining-1, n, first)
         elif message.startswith(b'NVRM: Xid ') or b'RmInitAdapter failed!' in message:
             run.valid = False
             return
         run.add(n, message, wall, tick, event)
 
-    def matches(self):
+    def matches(self, verified=()):
         if self.disabled:
             return []
+        extra = startup_matches(self.runs, self.short, self.hosts, verified)
+        if self.starts > 64:
+            return extra
         logs = [r for key, group in self.runs.items() if key.startswith('/var/log/')
                 and key not in _DUMPS for r in group]
         live = self.runs.get('dmesg', [])
@@ -245,4 +296,4 @@ class BootEvidence:
                     result.append(dict(line=a.line, section=primary.section, otherLine=b.line,
                                        otherSection=other.section, matchingLines=min(len(primary.rows), len(other.rows)),
                                        sequence=True, method='boot' if kind == 'boot' else 'ticks'))
-        return result
+        return result + extra

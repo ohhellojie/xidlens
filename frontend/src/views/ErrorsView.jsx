@@ -13,6 +13,7 @@ import {
   groupEvents,
   gpuHealthSummary,
   matchesEvent,
+  mirrorCounts,
   sortEventsChronologically,
 } from '../lib/analysis';
 
@@ -53,6 +54,9 @@ async function loadContext(id, matches, signal) {
 function mirrorBasis(copy) {
   switch (copy.method) {
     case 'boot': return '驱动加载段与内核消息顺序一致';
+    case 'clock': return '已核对主机名、设备身份和时钟回拨后的消息间隔';
+    case 'startup': return '已核对启动时的 FSP 转储与后续重试顺序';
+    case 'archive': return '启动存档与当前内核的时间和消息逐行一致';
     case 'ticks': return '内核时间与消息正文一致';
     case 'rpc': return '已核对 GSP 请求序号、超时间隔和恢复动作';
     case 'gsp': return formatNumber(copy.matchingLines) + ' 行 GSP 异常转储一致';
@@ -125,7 +129,7 @@ function EventLines({ report, retryIndex, group, event, onOpen, context, onConte
         </button>
       ))}
     </div>
-    {slice.filter(e => e.lastLine > e.line && e.occurrenceCount > 1 && e.kind === 'init').map(e =>
+    {shown.filter(e => e.lastLine > e.line && e.occurrenceCount > 1 && e.kind === 'init').map(e =>
       <div key={e.id} className="events-line">
         <span>第 {e.line} 行起，相同初始化错误共 {formatNumber(e.occurrenceCount)} 条</span>
         <button className="link-btn" onClick={() => onOpen(e.lastLine)}>末条 · 第 {e.lastLine} 行</button>
@@ -350,7 +354,7 @@ export default function ErrorsView({
     ? (activeEvent.raw?.match(/severity=([^,]+)|(Corrected|Uncorrected)/i)?.[1] || activeEvent.raw?.match(/(Corrected|Uncorrected)/i)?.[1] || '')
     : '';
 
-  const mergedCount = filtered.reduce((n, e) => n + (e.mirrors?.length || 0), 0);
+  const mergedCount = mirrorCounts(filtered).total;
   const totalCount = filtered.reduce((sum, e) => sum + (Number(e.occurrenceCount) > 0 ? Number(e.occurrenceCount) : 1), 0);
 
   const gpu = activeEvent && gpus.find(g => g.id === activeEvent.gpu);

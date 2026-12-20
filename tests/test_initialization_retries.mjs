@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { eventView } from '../frontend/src/lib/analysis.js';
+import { eventView, mirrorCounts } from '../frontend/src/lib/analysis.js';
 import { initializationRetries } from '../frontend/src/lib/initializationRetries.js';
 
 const section = '/var/log/kern.log';
@@ -76,4 +76,23 @@ test('只折叠已核验的单条初始化失败，保留原始来源与说明',
   }
   second[4].occurrenceCount = 2;
   assert.equal(eventView(raw).events.length, 6);
+});
+
+test('压缩记录按完整次数去重，冲突或缺少末行时全部保留', () => {
+  const init = { ...attempt().at(-1), line: 10, lastLine: 14, occurrenceCount: 3 };
+  const copy = { ...init, line: 30, lastLine: 34, section: otherSection };
+  const link = { line: 10, otherLine: 30, section, otherSection, method: 'clock', occurrences: 3 };
+  const report = { events: [init, copy], gpus: [{ id: 0, errors: 6 }], xidMirrors: [link] };
+  const view = eventView(report);
+  assert.equal(view.events.length, 1);
+  assert.equal(view.events[0].mirrors[0].lastLine, 34);
+  assert.deepEqual(mirrorCounts(view.events), { total: 3, init: 3 });
+  assert.equal(view.gpus[0].errors, 3);
+  assert.equal(report.gpus[0].errors, 6);
+  for (const patch of [{ occurrenceCount: 2 }, { lastLine: undefined }]) {
+    assert.equal(eventView({ ...report, events: [init, { ...copy, ...patch }] }).events.length, 2);
+  }
+  for (const patch of [{ method: 'ticks' }, { occurrences: 2 }, { occurrences: undefined }]) {
+    assert.equal(eventView({ ...report, xidMirrors: [{ ...link, ...patch }] }).events.length, 2);
+  }
 });

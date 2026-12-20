@@ -86,6 +86,7 @@
     "server",
     "sessions",
     "slot_calibration",
+    "startup_alignment",
     "structured_events",
     "subnet_history",
     "update_install",

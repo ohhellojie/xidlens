@@ -655,7 +655,8 @@ def _extend(verified, collectors, report):
         sections[m['line']].update((m['section'], m['otherSection']))
     events = {e['line']: e for e in report['events'] if e['kind'] in ('xid', 'init')}
     for collector in collectors:
-        for m in collector.matches():
+        matches = collector.matches(verified) if isinstance(collector, BootEvidence) else collector.matches()
+        for m in matches:
             a, b = m['line'], m['otherLine']
             if a == b or b in owners or b in sections or a in owners:
                 continue
@@ -663,7 +664,8 @@ def _extend(verified, collectors, report):
             if (not src or not dst or src['section'] != m['section'] or dst['section'] != m['otherSection']
                     or m['section'] == m['otherSection'] or m['otherSection'] in sections[a]
                     or any(src.get(k) != dst.get(k) for k in ('gpu', 'boot', 'kind', 'code', 'address'))
-                    or any(e.get('occurrenceCount', 1) != 1 or e.get('truncated') for e in (src, dst))
+                    or any(e.get('occurrenceCount', 1) != m.get('occurrences', 1)
+                           or e.get('truncated') for e in (src, dst))
                     or src['raw'].partition('NVRM:')[2] != dst['raw'].partition('NVRM:')[2]):
                 continue
             owners[b] = a
