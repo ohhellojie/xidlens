@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { eventView } from '../frontend/src/lib/analysis.js';
-import { faultSequences } from '../frontend/src/lib/incidents.js';
+import { analyzeSequences, faultSequences } from '../frontend/src/lib/incidents.js';
 
 const gpus = [{ id: 0, pci: '0000:41:00.0', errors: 4 }, { id: 1, pci: '0000:42:00.0' }];
 const a = {
@@ -112,3 +112,50 @@ const rolling = burst(48, 171, 94, 63).map((e, i) => ({ ...e, time: (i * 125) + 
 assert.equal(pair(rolling)[0].elapsed, '+375 秒');
 assert.equal(pair(rolling)[0].priority, 7);
 assert.deepEqual(pair(burst(119, 154, 120, 154)).map(r => r.priority), [53, 54]);
+
+// A PMU failure can tear down several processes' channels before the driver
+// requests a GPU reset. The cleanup messages remain independently accessible.
+const failure = { ...c, code: '62', raw: 'PMU error' };
+const cleanup = Array.from({ length: 16 }, (_, i) => ({
+  ...c, code: '45', line: 101 + i, raw: 'pid=' + (i < 8 ? 22 : 33) + ', channel 0x' + i.toString(16),
+}));
+const earlier = { ...c, line: 90, time: 'Feb  1 01:01:50', code: '43' };
+const pmu = analyzeSequences({ gpus, events: [earlier, failure, ...cleanup, d] });
+assert.deepEqual(pmu.processes.map(p => p.steps), [[failure, d]]);
+assert.equal(pmu.processes[0].priority, 51);
+assert.equal(pmu.processes[0].channelCount, 16);
+assert.deepEqual(pmu.channels.get(failure), cleanup);
+for (const e of cleanup) {
+  assert.equal(pmu.owner.get(e), failure);
+  assert.equal(pmu.byEvent.get(e), pmu.byEvent.get(failure));
+}
+const scoped = { ...failure, raw: 'pid=22, PMU error' };
+assert.deepEqual(pair([scoped, ...cleanup.slice(0, 8), d]).map(p => p.steps), [[scoped, d]]);
+assert.deepEqual(pair([scoped, ...cleanup, d]), []);
+const rpc = { ...failure, code: '119' };
+assert.equal(pair([rpc, ...cleanup, d])[0].priority, 53);
+assert.deepEqual(pair([failure, ...cleanup]), []);
+assert.deepEqual(pair([failure, ...cleanup, { ...d, recoveryAction: { current: { label: 'None' } } }]), []);
+assert.deepEqual(pair([failure, ...cleanup, { ...d, time: 'Feb  1 01:02:04' }]), []);
+assert.deepEqual(pair([failure, ...cleanup, d], [{ kind: 'reset', gpu: 0, line: 118 }]), []);
+assert.deepEqual(pair([failure, ...cleanup, d, { ...failure, line: 180 }]).map(p => p.steps), [[failure, d]]);
+for (const change of [
+  { section: 'other' }, { boot: 'boot 2' }, { truncated: true }, { time: '—' },
+  { raw: 'pid=22, channel 0x00' }, { raw: 'no channel' }, { code: '999' },
+]) {
+  const rows = [...cleanup];
+  rows[3] = { ...rows[3], ...change };
+  assert.deepEqual(pair([failure, ...rows, d]), []);
+}
+assert.deepEqual(pair([{ ...earlier, time: c.time }, failure, ...cleanup, d]), []);
+assert.deepEqual(pair([{ ...failure, mirror: a }, ...cleanup,
+  { ...d, mirror: { ...b, time: '124.100' } }]), []);
+// Concurrent alerts on another card remain time-only context. Cleanup must
+// appear exactly once, even if the single-card sequence joins a node view.
+const parallel = { ...failure, gpu: 1, address: gpus[1].pci, line: 135 };
+const combined = analyzeSequences({ gpus, events: [failure, ...cleanup, parallel, d] });
+assert.equal(combined.processes.length, 1);
+assert.equal(combined.processes[0].kind, 'concurrent');
+assert.deepEqual(combined.processes[0].steps, [failure, parallel, d]);
+assert.equal(combined.processes[0].channelCount, 16);
+assert.deepEqual(pair([failure, ...cleanup, { ...d, gpu: 1, address: gpus[1].pci }]), []);

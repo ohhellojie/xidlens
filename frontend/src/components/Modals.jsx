@@ -45,6 +45,7 @@ export function ImportModal({ initialFiles, onClose, onImported, onInterrupted, 
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(Boolean(initialFiles?.length));
+  const [opening, setOpening] = useState(false);
   const [fileLabel, setFileLabel] = useState('');
   const [statusText, setStatusText] = useState('');
   const [percent, setPercent] = useState(null);
@@ -106,7 +107,10 @@ export function ImportModal({ initialFiles, onClose, onImported, onInterrupted, 
         }
       }
       signal.throwIfAborted();
-      onImported(lastId);
+      setOpening(true);
+      setPercent(null);
+      setStatusText('正在打开报告');
+      await onImported(lastId);
       onClose();
     } catch (err) {
       if (jobId) {
@@ -120,12 +124,16 @@ export function ImportModal({ initialFiles, onClose, onImported, onInterrupted, 
       if (lastId || signal.aborted) onInterrupted(lastId);
       if (!signal.aborted) setError((lastId ? '已完成的报告已保留。' : '') + (err.message || '导入失败，请重新选择文件。'));
     } finally {
-      if (!signal.aborted) setBusy(false);
+      if (!signal.aborted) {
+        setOpening(false);
+        setBusy(false);
+      }
       activeJob.current = null;
     }
   }
 
   function close() {
+    if (opening) return;
     activeJob.current?.abort();
     onClose();
   }
@@ -150,7 +158,7 @@ export function ImportModal({ initialFiles, onClose, onImported, onInterrupted, 
             {percent !== null && <span>{percent}%</span>}
           </div>
           <progress className="import-progress" aria-label="导入进度" value={percent ?? undefined} max={100} />
-          <button className="btn" onClick={close}>取消导入</button>
+          {!opening && <button className="btn" onClick={close}>取消导入</button>}
         </div>
       ) : (
         <>

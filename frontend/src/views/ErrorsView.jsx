@@ -104,6 +104,11 @@ function EventLines({ report, group, event, onOpen, context, onContext, item, on
         </button>
       ))}
     </div>
+    {slice.filter(e => e.lastLine > e.line && e.occurrenceCount > 1 && e.kind === 'init').map(e =>
+      <div key={e.id} className="events-line">
+        <span>第 {e.line} 行起，相同初始化错误共 {formatNumber(e.occurrenceCount)} 条</span>
+        <button className="link-btn" onClick={() => onOpen(e.lastLine)}>末条 · 第 {e.lastLine} 行</button>
+      </div>)}
     {paged && <div className="events-buttons" role="group" aria-label="原文分页">
       <button className="link-btn" disabled={!start} onClick={() => onItem(start - 24)}>上一页</button>
       {start / 24 + 1} / {Math.ceil(group.items.length / 24)}
@@ -126,8 +131,14 @@ function EventDevice({ gpu, event, peers, checks, onOpenDevice, onOpenLine, onOp
             {entry.evidence?.line && <button className="link-btn" onClick={() => onOpenLine(entry.evidence.line)}>第 {entry.evidence.line} 行</button>}
           </div>)}
       </> : gpu.model && <p className="events-model">{gpu.model}</p>}
+      {event.historicalIdentity && <div className="gpu-past">
+        <div className="events-line"><span>事发地址</span><code>{event.address}</code></div>
+        <button className="link-btn" onClick={() => onOpenLine(event.historicalIdentity.line)}>
+          按 UUID 关联 · 第 {event.historicalIdentity.line} 行
+        </button>
+      </div>}
       {gpu.pci && <div className="events-line events-address">
-        <span>PCI 地址</span>
+        <span>{event.historicalIdentity ? '采集时地址' : 'PCI 地址'}</span>
         {pciLine ? <button title={'查看地址来源 · 第 ' + pciLine + ' 行'} onClick={() => onOpenLine(pciLine)}>
           <code>{gpu.pci}</code><Icon name="file" size={16} />
         </button> : <code>{gpu.pci}</code>}
@@ -140,7 +151,7 @@ function EventDevice({ gpu, event, peers, checks, onOpenDevice, onOpenLine, onOp
         </div>)}
         <small>日志记录了目标地址，远端端口未确认。</small>
       </div>}
-      <ModulePosition gpu={gpu} onOpenLine={onOpenLine} />
+      {!event.historicalIdentity && <ModulePosition gpu={gpu} onOpenLine={onOpenLine} />}
       {gpu.identityHistory ? <EventIdentity gpu={gpu} event={event} onOpenLine={onOpenLine} onNotify={onNotify}/>
         : <DeviceIdentity gpu={gpu} onNotify={onNotify} />}
       <ReadFailure checks={health.gpuChecks} onOpenLine={onOpenLine} />
@@ -148,7 +159,7 @@ function EventDevice({ gpu, event, peers, checks, onOpenDevice, onOpenLine, onOp
     <MemoryReadings health={health} onOpenLine={onOpenLine} />
     <div className="events-device-links">
       <button className="link-btn" onClick={() => onOpenDevice(gpu.id)}><Icon name="devices" />设备详情</button>
-      {gpu.pci && <button className="link-btn" onClick={() => onOpenTopology(gpu.pci)}><Icon name="topology" />连接拓扑</button>}
+      {gpu.pci && <button className="link-btn" onClick={() => onOpenTopology(gpu.pci)}><Icon name="topology" />{event.historicalIdentity ? '采集时拓扑' : '连接拓扑'}</button>}
     </div>
   </aside>;
 }
@@ -417,9 +428,11 @@ export default function ErrorsView({
               <div>同一 PCI 地址，日志显示的月日和时间一致，精确到秒。{activeEvent.code === '79' ? '掉卡与端口告警的因果关系待核实。' : '无法据此判定故障源。'}</div>
             </div>}
             {notifications && <details className="incident-basis channel-evidence" key={anchor.id}>
-              <summary>Xid {anchor.code} · {notifications.length} 条通道通知</summary>
+              <summary>{notifications[0].code === '45' ? 'Xid 45 · ' + notifications.length + ' 条通道清理' :
+                'Xid ' + anchor.code + ' · ' + notifications.length + ' 条通道通知'}</summary>
               {[anchor, ...notifications].map(e => <button className="link-btn" key={e.line} onClick={() => onOpenLine(e.line)}>
-                {e === anchor ? '影响范围' : e.raw.match(/\bCh\s+[\da-f]+/i)?.[0]} · 第 {e.line} 行
+                {e === anchor ? (notifications[0].code === '45' ? 'Xid ' + anchor.code : '影响范围')
+                  : e.raw.match(/\b(?:Ch|channel|chid)\s*[:=]?\s*(?:0x)?[\da-f]+\b/i)?.[0]} · 第 {e.line} 行
               </button>)}
             </details>}
             {fabric && !port && <details className="incident-basis fabric-hint" key={activeEvent.id}>

@@ -296,7 +296,8 @@ def case_list():
                 if cached and cached[0]==stamp:summary=cached[1]
                 else:
                     d=normalize_report(json.loads(p.read_text(encoding='utf-8')));server=d['server']
-                    summary={'id':p.stem,'source':d['source'],'gpus':len(d['gpus']),'events':len(d['events']),
+                    summary={'id':p.stem,'source':d['source'],'gpus':len(d['gpus']),
+                             'events':sum(e.get('occurrenceCount', 1) for e in d['events']),
                              'complete':d.get('complete',True),'collected':server.get('time',''),
                              'server':{k:(server.get(k) or '') for k in ('sn','model','time')},
                              'identities':[{k:(g.get(k) or '') for k in ('label','sn','uuid')} for g in d['gpus']],
@@ -653,9 +654,11 @@ class Handler(BaseHTTPRequestHandler):
         if url.path!='/api/import':return self.respond({'error':'不存在的资源'},404)
         try:length=int(self.headers.get('Content-Length','0'))
         except ValueError:return self.respond({'error':'无效文件长度'},400)
-        if not 0<length<=512*1024*1024:return self.respond({'error':'请选择 512 MB 以内的文件'},413)
         query=parse_qs(url.query)
         name=Path(query.get('name',['log.txt'])[0].replace('\\','/')).name
+        limit = core.SINGLE_REPORT_LIMIT if core.single_report(name) else core.ARCHIVE_MEMBER_LIMIT
+        if not 0 < length <= limit:
+            return self.respond({'error':f'请选择非空文件，当前格式上限为 {limit // 1024**2} MiB'},413)
         if not name or name in ('.','..') or '\x00' in name:return self.respond({'error':'无效文件名'},400)
         if not (core.log_member(name.lower()) or name.lower().endswith(('.zip','.tar','.tgz','.tar.gz'))):return self.respond({'error':'不支持此文件类型，请选择日志文本或 GZ、ZIP、TAR 压缩包'},415)
         key=query.get('job',[''])[0]

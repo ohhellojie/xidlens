@@ -177,8 +177,10 @@ export default function App() {
       ].filter(Boolean).join(' '));
       if (token !== requestId.current) return false;
       const current = currentRef.current;
-      const target = preferId && list.some(c => c.id === preferId) ? preferId
-        : list.some(c => c.id === current) ? current : list.at(-1)?.id || '';
+      if (preferId && !list.some(c => c.id === preferId)) {
+        throw new Error('找不到刚才的报告，请刷新列表后重试。');
+      }
+      const target = preferId || (list.some(c => c.id === current) ? current : list.at(-1)?.id || '');
       if (!target || target !== current || preferId) return loadCase(target);
       setLoading(false);
       setLoadError('');
@@ -266,7 +268,8 @@ export default function App() {
 
   async function handleDeleteCases(ids) {
     const res = await postJson('/api/cases/delete', { ids });
-    await refreshCases(report?.calibrationInput ? currentRef.current : '');
+    const recalibrate = report?.calibrationInput && !res.deleted?.includes(currentRef.current);
+    await refreshCases(recalibrate ? currentRef.current : '');
     notify(`已删除 ${res.deleted?.length || 0} 份报告`);
     if (res.failed?.length) throw new Error(`${res.failed.length} 份报告删除失败，请检查文件是否被占用。`);
   }
@@ -507,7 +510,7 @@ export default function App() {
             <div className="overview-alert" role="status">报告读取不完整。请在排障概览查看解析提示。</div>}
           {caseWarning && <div className="overview-alert" role="status">{caseWarning}</div>}
           {loadError && <div role="alert" className="overview-alert">{loadError} <button className="link-btn" onClick={() => refreshCases(retryId)}>重试</button></div>}
-          {needsReport && !report && loading && <div role="status" className="empty-state">正在读取报告…</div>}
+          {needsReport && loading ? <div role="status" className="empty-state">正在读取报告…</div> : <>
           {showWelcome && <Welcome onImport={startImport} onCatalog={() => setPage('xid')} />}
           {page === 'overview' && report && (
             <Overview fabricGroups={fabric.groups} incidents={incidents} onNotify={notify} key={report.id} report={report} onDevice={openDevice} onGroup={openErrors}
@@ -590,10 +593,11 @@ export default function App() {
               focusSignal={xidFocusSignal}
             />
           )}
+          </>}
         </main>
         {cases.length > 0 && <footer className="workspace-foot">
           <span><Icon name="layers" size={18} /> 本地报告 · {cases.length} 份</span>
-          {report && needsReport && <button className="check-link" onClick={() => setModal('checks')}>
+          {report && needsReport && !loading && <button className="check-link" onClick={() => setModal('checks')}>
             检查结果 <Icon name="chevron" />
           </button>}
         </footer>}

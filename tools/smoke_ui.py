@@ -274,7 +274,17 @@ def exercise(page, url):
     sample = sample.replace('    Serial Number : DEMO-GPU-08002',
                             '    Serial Number : DEMO-GPU-08002\n    Serial Number : DEMO-GPU-09002')
     button('导入日志').click()
+    pending = []
+    page.route('**/api/case/*', lambda route: pending.append(route))
     upload.set_input_files({'name': 'identity.log', 'mimeType': 'text/plain', 'buffer': sample.encode()})
+    expect(page.get_by_text('正在打开报告', exact=True)).to_be_visible()
+    expect(page.locator('.overview')).to_have_count(0)
+    page.keyboard.press('Escape')
+    expect(page.locator('.modal-box')).to_be_visible()
+    assert pending
+    pending.pop().continue_()
+    page.unroute('**/api/case/*')
+    expect(button('切换报告')).to_contain_text('identity.log')
     expect(page.locator('.overview')).to_be_visible()
     navigate('设备清单')
     check_copy('服务器 UUID', system_id)

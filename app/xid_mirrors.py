@@ -208,13 +208,120 @@ def _host_alias(report, left, right):
             and len({r.identity[2] for r in journal}) >= 2 and len({r.wall for r in journal}) >= 2)
 
 
+def _corroboration(left, right, bounded):
+    """Extra proofs for complete, one-to-one streams rejected by the general rule.
+
+    The second pass must verify the physical identity on BOTH sources. Never
+    relax the clock checks just because two messages report the same fault.
+    """
+    a, b = left[0], right[0]
+    if a.section in (_UTC, _ISO) or b.section in (_UTC, _ISO):
+        return None
+    if len(left) != len(right) or any(x.identity != y.identity for x, y in zip(left, right)):
+        return None
+    if any(x.tick is not None and y.tick is not None and x.tick != y.tick
+           for x, y in zip(left, right)):
+        return None
+    if a.host and b.host:
+        if a.host != b.host:
+            return None
+        for x, y in zip(left, right):
+            if x.date[:2] != y.date[:2] or (x.date[2] and y.date[2] and x.date != y.date):
+                return None
+            if x.precise and y.precise and x.wall != y.wall:
+                return None
+        offsets = {int(x.wall) - int(y.wall) for x, y in zip(left, right)}
+        if offsets == {0} and len({(x.date, int(x.wall)) for x in left}) >= 2:
+            return 'uuid'
+        # Early kernel output can be forwarded together when syslog starts.
+        # Require matching load epochs, an actual uptime stamp, an explicit
+        # boot journal, and an independent multi-line fingerprint below.
+        if (bounded and len(offsets) == 1 and abs(next(iter(offsets))) < 60
+                and any(r.section.startswith('journalctl -b ') for r in (a, b))
+                and any(r.tick is not None and r.tick < 60 for r in (a, b))
+                and len({x.identity for x in left}) >= 3):
+            return 'context'
+        return None
+    if not (a.host or b.host):
+        return None
+    wall, uptime = (left, right) if a.host else (right, left)
+    if all(x.tick is not None for x in wall) and len({x.tick for x in wall}) >= 2:
+        return 'uuid'
+    # A second-resolution syslog can quantize both the event and the
+    # forwarding delay. Keep the same 100 ms jitter budget as _aligned,
+    # but only with a whole current-boot stream and independent UUIDs.
+    if (uptime[0].section == 'dmesg' and len(wall) >= 8
+            and len({x.identity for x in wall}) >= 4
+            and len({x.identity[2] for x in wall}) >= 2
+            and len({x.wall for x in wall}) >= 3 and len({x.date for x in wall}) == 1
+            and all(not x.precise and x.tick is None for x in wall)):
+        shifts = [x.wall - y.tick for x, y in zip(wall, uptime)]
+        if max(shifts) - min(shifts) < 1.1:
+            return 'uuid'
+    if (wall[0].section in ('journalctl -b -0', 'journalctl -b 0')
+            and uptime[0].section == 'dmesg' and bounded and len(left) == 2
+            and left[0].identity[1] == left[1].identity[1]
+            and left[0].identity[2] != '154' and left[1].identity[2] == '154'
+            and wall[0].date == wall[1].date and wall[0].wall == wall[1].wall
+            and 0 <= uptime[1].tick - uptime[0].tick < 1):
+        return 'context'
+    return None
+
+
+def _common_epoch(left, right):
+    """Match only the aligned portion after a syslog startup delay.
+
+    Logs must start at the same driver load, with exactly the same ordered
+    messages. Leave the first (conflicting) time and any trailing rows alone.
+    No best-fit alignment of repeated codes or search across reboots.
+    """
+    a, b = left[0], right[0]
+    if (len(right) < 5 or not a.host or a.host != b.host
+            or not any(r.section.startswith('journalctl -b ') for r in (a, b))
+            or not any(r.section.startswith('/var/log/') for r in (a, b))
+            or not any(r.tick is not None and r.tick < 60 for r in (a, b))
+            or a.date[:2] != b.date[:2] or not 0 < abs(a.wall - b.wall) < 60
+            or a.identity != b.identity):
+        return False
+    # Reject runs with ambiguous times, extra occurrences within the
+    # matched interval, or a clock correction beyond the first record.
+    if (len({(x.date, x.wall) for x in left}) != len(left)
+            or len({(x.date, x.wall) for x in right}) != len(right)):
+        return False
+    return _corroboration(left[1:len(right)], right[1:], False) == 'uuid'
+
+
+def _rotated_tail(streams, journal, log):
+    """A rotated log may start mid-boot. Driver reload counts are not boot IDs."""
+    if (not _SEQUENCE_HEADER.fullmatch(journal[0].section.encode())
+            or log[0].section not in ('/var/log/kern.log', '/var/log/messages', '/var/log/syslog')
+            or not 8 <= len(log) < len(journal) or not log[0].host
+            or log[0].host != journal[0].host or any(row.tick is None for row in log)
+            or len({row.identity for row in log}) < 4):
+        return False
+    tail = journal[-len(log):]
+    if not _aligned(tail, log):
+        return False
+    # Demand a unique calendar interval in both sources. Never slide over a
+    # repeated sequence, another boot or an extra record at the cut.
+    def stamp(row):
+        return row.date[:2], int(row.wall)
+    stamps = {stamp(row) for row in log}
+    if len(stamps) != len(log) or any(stamp(row) in stamps for row in journal[:-len(log)]):
+        return False
+    return not any(stamp(row) in stamps for _, rows, _, _ in streams
+                   if rows is not journal and rows is not log and rows[0].host == log[0].host
+                   and (rows[0].section == log[0].section or rows[0].section.startswith('journalctl -b '))
+                   for row in rows)
+
+
 def _sequences(report):
     streams = _streams(report)
-    if len(streams) > 12:
+    if len(streams) > 64:
         return ()
     used = set()
     links = []
-    for i, (boot, left, older, _) in enumerate(streams):
+    for i, (boot, left, older, left_boundary) in enumerate(streams):
         if i in used:
             continue
         for j in range(i + 1, len(streams)):
@@ -223,16 +330,31 @@ def _sequences(report):
                 continue
             # An older journal is never a candidate for the current dmesg.
             # Wall streams from older boots need corresponding load boundaries.
-            if older != other_older or (older and (not left[0].host or not right[0].host)):
+            if older != other_older:
+                if (older and other_older and left_boundary and not after_boundary
+                        and _rotated_tail(streams, left, right)):
+                    links.extend((a.line, a.section, b.line, b.section, len(right), a.raw_hash,
+                                  b.raw_hash, a.identity[1], 'uuid')
+                                 for a, b in zip(left[-len(right):], right))
+                    used.add(j)
+                continue
+            if older and (not left[0].host or not right[0].host):
                 continue
             if left[0].section.startswith('journalctl') and right[0].section.startswith('journalctl'):
                 continue
             starts = [n for n in range(len(left)-len(right)+1)
                       if left[n].identity == right[0].identity and left[n+len(right)-1].identity == right[-1].identity]
-            if len(starts) != 1 or (after_boundary and starts[0] != 0):
-                continue
-            part = left[starts[0]:starts[0]+len(right)]
-            if _aligned(part, right):
+            part = None
+            if len(starts) == 1 and (not after_boundary or starts[0] == 0):
+                part = left[starts[0]:starts[0]+len(right)]
+            standard = part and _aligned(part, right)
+            extra = None
+            if not standard and part and len(left) == len(right):
+                extra = _corroboration(part, right, left_boundary and after_boundary)
+            if not standard and not extra and left_boundary and after_boundary and _common_epoch(left, right):
+                part, right = left[1:len(right)], right[1:]
+                extra = 'uuid'
+            if standard or extra:
                 used.add(j)
                 # Calendar-only pairs with no embedded ticks require physical
                 # identity. Do not let a matching recovery message suffice.
@@ -241,11 +363,12 @@ def _sequences(report):
                                      all(a.tick is not None or b.tick is not None for a, b in zip(part, right))))
                 conflict = (part[0].host and right[0].host and part[0].host != right[0].host and
                             _ISO not in (part[0].section, right[0].section))
-                check = bool(require_uuid or conflict)
+                check = extra or bool(require_uuid or conflict)
                 if conflict and not older and _host_alias(report, part, right):
                     check = 'alias'
                 links.extend((a.line, a.section, b.line, b.section, len(right), a.raw_hash, b.raw_hash,
-                              a.identity[1], check) for a, b in zip(part, right))
+                              a.identity[1], 'uuid' if check == 'context' and n else check)
+                             for n, (a, b) in enumerate(zip(part, right)))
     return tuple(links)
 
 
@@ -266,7 +389,8 @@ class _Windows:
         self.identities = defaultdict(set)
         self.require_uuid = {(a, b) for _, a, _, b, _, _, _, _, needs_id in links if needs_id}
         self.targets = {line: raw for a, b, ra, rb in pairs for line, raw in ((a, ra), (b, rb))}
-        self.ranges = sorted(self.targets, reverse=True)
+        anchors = {line for a, _, b, *rest in links if rest[-1] == 'context' for line in (a, b)}
+        self.ranges = sorted(set(self.targets) | anchors, reverse=True)
         self.section = b''
         self.sections = {}
         self.rows = {}
@@ -302,6 +426,11 @@ class _Windows:
                 continue
             uptime = _UPTIME.match(text)
             wall = None if uptime else _WALL.match(text)
+            # Embedded kernel ticks have already been compared by the sequence
+            # verifier. Never discard them for the older line-marker fallback.
+            direct = bool(uptime or wall)
+            if not (uptime or wall) and b' kernel:' in text:
+                wall = _WALL.match(re.sub(rb' kernel:\s*\[\s*\d+\.\d+\]\s+', b' kernel: ', text))
             if not (uptime or wall):
                 continue
             body = uptime[2] if uptime else wall[3]
@@ -309,8 +438,23 @@ class _Windows:
                 hashlib.sha256(body).digest(), bool(_MARKER.search(body)),
                 (self.section, b'' if uptime else wall[2]),
                 float(uptime[1]) if uptime else wall[1], body.startswith(b'NVRM: Xid '))
-            if self.number in self.targets and text.decode('utf-8', 'replace') == self.targets[self.number]:
+            if direct and self.number in self.targets and text.decode('utf-8', 'replace') == self.targets[self.number]:
                 self.sections[self.number] = self.section.decode('ascii')
+
+    def corroborated(self, a, b):
+        """Match neighboring driver detail, not just generic Xid boilerplate."""
+        if a not in self.rows or b not in self.rows:
+            return False
+        context = set()
+        for direction in (-1, 1):
+            for n in range(1, _RADIUS + 1):
+                x, y = self.rows.get(a + n * direction), self.rows.get(b + n * direction)
+                if (not x or not y or x.digest != y.digest or x.stream != self.rows[a].stream
+                        or y.stream != self.rows[b].stream):
+                    break
+                if not x.xid:
+                    context.add(x.digest)
+        return len(context) >= 6
 
     def match(self, a, b):
         if a not in self.sections or b not in self.sections or self.sections[a] == self.sections[b]:
@@ -359,7 +503,7 @@ def _verify(path, stamp, name, digest, member, pairs, links, cancel):
     # Hostname conflicts and short calendar-only pairs require an identical
     # GPU UUID for every participating PCI address in both original sections.
     denied = set()
-    for _, sa, _, sb, _, _, _, address, needs_id in links:
+    for a, sa, b, sb, _, _, _, address, needs_id in links:
         if needs_id:
             ids = windows.identities[sa, address]
             other = windows.identities[sb, address]
@@ -370,7 +514,8 @@ def _verify(path, stamp, name, digest, member, pairs, links, cancel):
                 if len(journal) == 1 and len(ids | other) == 1 and next(iter(journal))[4:].strip('0-'):
                     continue
                 denied.add((sa, sb))
-            elif len(ids) != 1 or ids != other:
+            elif (len(ids) != 1 or ids != other or not next(iter(ids))[4:].strip('0-')
+                  or (needs_id == 'context' and not windows.corroborated(a, b))):
                 denied.add((sa, sb))
     result = [dict(line=a, section=sa, otherLine=b, otherSection=sb, matchingLines=n,
                    sequence=True) for a, sa, b, sb, n, *_ in links if (sa, sb) not in denied] if windows.verified == expected else []

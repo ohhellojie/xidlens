@@ -14,10 +14,11 @@ import sys
 import tarfile
 import time
 import uuid
-
-GZIP_REPORT_LIMIT = 3 * 1024**3
 import zipfile
 import zlib
+
+SINGLE_REPORT_LIMIT = 3 * 1024**3
+ARCHIVE_MEMBER_LIMIT = 512 * 1024**2
 
 VERSION = '0.1.0'
 REFERENCE = 'https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html'
@@ -45,6 +46,10 @@ LABELS = {'xid': 'Xid', 'init': '初始化失败', 'aer': 'PCIe/AER 记录',
           'ecc': 'ECC 错误记录', 'mods': 'MODS 错误/结果', 'thermal': '温度阈值/传感器错误'}
 TEXT_EXT = {'.log', '.txt', '.out', '.xml', '.csv', '.json'}
 COMMAND_RE = re.compile(r'^(?:(?:\$\s*|[^\s]+[#$]\s+))?(?:sudo\s+)?((?:lspci|lscpu|dmidecode|nvidia-smi(?:\s+topo)?)(?:\s+-.*)?)\s*$')
+
+
+def single_report(name):
+    return not str(name).lower().endswith(('.zip', '.tar', '.tgz', '.tar.gz'))
 
 
 def section_boundary(line):

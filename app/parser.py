@@ -67,6 +67,21 @@ MESSAGE_HINTS = ('nvrm', 'nvidia', 'gpu', 'aer:', 'pcie bus error:', 'soft locku
                  'nvswitch', 'nv-fabricmanager', 'device handle', 'no devices', 'cpu', '\x1b', ',', '$', '#')
 UNAVAILABLE = {'', '—', 'n/a', 'na', 'none', 'unknown', 'not specified', 'not available', 'not supported', 'to be filled by o.e.m.', 'default string', '0'}
 
+# Frequent driver trace lines can account for gigabytes of a report. Match
+# complete payloads rather than suppressing all messages from a given GPU.
+DRIVER_TRACE = re.compile(
+    r'(?:gpuHandleSanityCheckRegReadError_\w+: Possible bad register read: addr: 0x[\da-fA-F]+,'
+    r'\s+regvalue: 0x[\da-fA-F]+,\s+error code: \w+|'
+    r'knvlinkUpdatePostRxDetectLinkMask_\w+: Failed to update Rx Detect Link mask!|'
+    r"knvlinkDiscoverPostRxDetLinks_\w+: Getting peer\d+'s postRxDetLinkMask failed!|"
+    r'_issueRpcLarge: rpcSendMessage failed with status 0x[\da-fA-F]+ for fn \d+!|'
+    r'nvAssertFailedNoLog: Assertion failed: 0 @ rpc\.c:\d+|'
+    r"API mismatch: the client '[\w. -]+' \(pid \d+\)|"
+    r'has the version [\d.]+, but this kernel module has|'
+    r'the version [\d.]+ +Please make sure that this|kernel module and all NVIDIA driver components|'
+    r'have the same version\.|GPU [\da-fA-F:.]+: rm_init_adapter failed, device minor number \d+)')
+INIT_LINE = re.compile(r'GPU (' + core.BDF + r'): RmInitAdapter failed! (\([0-9a-fA-Fx:]+\))')
+
 def digest(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
@@ -94,6 +109,9 @@ class Parser(BaseParser):
         self.remote_links = diagnostics.RemoteLinks()
         self.link_status = diagnostics.LinkStatus()
         self.identities = IdentityHistory()
+        self.last_identity = {}
+        self.init_run = None
+        self.init_count = 0
         self.subnet = Subnet()
         self.slot_history = SlotHistory()
         self.module_evidence = module_slots.ModuleEvidence()
@@ -112,7 +130,11 @@ class Parser(BaseParser):
             if indent > self.smi_path[0][0]:
                 return
         if key in ('uuid', 'serial'):
-            self.identities.field(address, key, str(value).strip(), origin, self.evidence(n, line))
+            evidence = self.evidence(n, line)
+            self.identities.field(address, key, str(value).strip(), origin, evidence)
+            if key == 'uuid' and origin == 'kernel_history':
+                anchor = self.identities.kernel.get(n)
+                self.last_identity[address] = (anchor, *structured_events.evidence_clock(evidence))
         super().field(address,key,str(value).strip(),n,line,origin)
 
     def recover_line_error(self):
@@ -140,10 +162,42 @@ class Parser(BaseParser):
 
     def event(self,kind,address,code,n,line):
         if kind in {'mods','thermal'}:return
-        super().event(kind,address,code,n,line)
-        if len(self.r['event_records'])<200000:
-            self.r['event_records'].append({'kind':kind,'address':address,'code':str(code),'evidence':self.evidence(n,line)})
+        records = self.r['event_records']
+        if kind == 'init':
+            # Pack only long bursts of the same initialization failure. Count
+            # every occurrence, keep both endpoints and never pack Xids.
+            key = (address, code, self.section, self.boot, len(self.r['lifecycle_records']),
+                   line.partition('NVRM:')[2])
+            if self.init_run == key and records and 0 < n - self.init_last <= 4:
+                self.init_count += 1
+                if self.init_count > 16 and records[-1]['kind'] == 'init' and (kind, address, str(code)) in self.groups:
+                    prev = records[-1]
+                    prev['occurrenceCount'] = prev.get('occurrenceCount', 1) + 1
+                    prev['lastLine'] = self.init_last = n
+                    group = self.groups[kind, address, str(code)]
+                    group['matched_lines'] += 1
+                    group['last_sample'] = self.evidence(n, line)
+                    return
+            else:
+                self.init_count = 1
+            self.init_run, self.init_last = key, n
         else:
+            self.init_run = None
+        super().event(kind,address,code,n,line)
+        if len(records)<200000:
+            event = dict(kind=kind, address=address, code=str(code), evidence=self.evidence(n,line))
+            if kind == 'xid' and address in self.last_identity:
+                anchor, origin, start = self.last_identity[address]
+                scope, now = structured_events.evidence_clock(event['evidence'])
+                lifecycle = self.r['lifecycle_records']
+                # A local identity hint, never a time window for grouping faults.
+                if (anchor and 0 < n - anchor['line'] <= 16 and scope == origin
+                        and start is not None and now is not None and 0 <= now - start <= 5
+                        and (not lifecycle or lifecycle[-1]['evidence']['line'] < anchor['line'])):
+                    event['identity'] = anchor
+            records.append(event)
+        else:
+            self.init_run = None
             self.r['complete']=False;self.warn('错误记录达到 200000 条，后续记录未保存。')
 
     def consume_structured(self,line,n):
@@ -163,6 +217,8 @@ class Parser(BaseParser):
                 collector.json_bytes=self.structured_prefix_bytes
             if json_candidate:collector.json_mode=True
         elif not collector.json_mode and not collector.goe_enabled and not STRUCTURED_TEXT.search(line):
+            if collector.sxid_pending and (core.section_boundary(line) or 'NVRM: loading' in line):
+                collector.sxid_pending.clear()
             return False
         return collector.consume(line,n,self.section,self.boot)
 
@@ -190,6 +246,13 @@ class Parser(BaseParser):
         # line numbers and the content digest, but skip diagnostic regexes.
         if (self.structured.json_mode is False and not self.structured.goe_enabled
                 and not self.subnet.block and not self.remote_links.active and not self.link_status.active):
+            if 'NVRM: ' in line and len(line) < 512 and LOG_MESSAGE.match(line):
+                message = line.partition('NVRM: ')[2].strip()
+                if DRIVER_TRACE.fullmatch(message):
+                    return
+                if match := INIT_LINE.fullmatch(message):
+                    self.event('init', core.bdf(match[1]), match[2], n, line)
+                    return
             if line.startswith('0x') and re.fullmatch(r'0x[0-9a-fA-F]{8}(?: +0x[0-9a-fA-F]{8}){1,3} *', line):
                 return
             if (line.startswith(('entries[', 'fmMajorVer ', 'baseVer ')) or
@@ -256,6 +319,8 @@ class Parser(BaseParser):
         s=line.strip()
         boundary=core.section_boundary(line)
         if boundary:
+            self.last_identity.clear()
+            self.init_run = None
             self.fabric_topology.save(self.r)
             self.fabric_topology = FabricTopology()
             self.flush_slot()
@@ -543,19 +608,33 @@ def convert(r,container_warnings=(),cancel_event=None,catalog=None):
             'healthCounters':[c for c in r['health_counters'] if c['address']==address], 'errors':0,
         })
     ids={g['pci']:g['id'] for g in gpus};events=[]
+    uuid_ids = {}
+    for g in gpus:
+        uid = g['uuid'].lower()
+        if valid_id(uid) and not uid.startswith('gpu-00000000-'):
+            uuid_ids[uid] = None if uid in uuid_ids else g['id']
     for i,e in enumerate(r['event_records']):
         core.check_cancel(cancel_event)
         ev=e['evidence'];item=catalog['codes'].get(e['code']) if e['kind']=='xid' else None
         title=item['title'] if item else (f"未收录 Xid {e['code']}" if e['kind']=='xid' else core.LABELS.get(e['kind'],e['kind']))
         row={'id':f'e{i}','gpu':ids.get(e['address']),'address':e['address'] or '', 'kind':e['kind'],'code':e['code'],'time':ev['time']['raw'] or '—','title':title,'description':item['description'] if item else '', 'actions':item['actions'] if item else [],'line':ev['line'],'raw':ev['text'],'truncated':ev.get('truncated',False),'section':ev['section'],'boot':ev['boot_marker'],'manual':item,'source':r['source']}
         row['timeInfo']={**ev['time'],'boot':ev['boot_marker']}
+        if 'occurrenceCount' in e:
+            row.update(occurrenceCount=e['occurrenceCount'], lastLine=e['lastLine'])
+        if row['gpu'] is None and (anchor := e.get('identity')):
+            uid = anchor['uuid']
+            fields = inventory.get(e['address'], {}).get('fields', {})
+            target = uuid_ids.get(uid)
+            if (target is not None and one(fields, 'uuid').lower() == uid
+                    and not nodes.get(e['address'], {}).get('physicalFunction')):
+                row.update(gpu=target, historicalIdentity=dict(line=anchor['line'], uuid=uid))
         if e['kind']=='xid' and e['code']=='154':
             action=core.RECOVERY_ACTION_RE.search(ev['text'])
             if action:
                 row['recoveryAction']={'previous':{'code':action[1],'label':action[2].strip()},
                                        'current':{'code':action[3],'label':action[4].strip()}}
         events.append(row)
-        if row['gpu'] is not None:gpus[row['gpu']]['errors']+=1
+        if row['gpu'] is not None:gpus[row['gpu']]['errors']+=row.get('occurrenceCount', 1)
     sf=r['server_fields'];server={k:one(sf,k) for k in ('model','sn','host','os','manufacturer','uuid')}
     if not server['os']:server['os']=one(sf,'os_header')
     server.update(driver=' / '.join(r['driver_versions']),time=' / '.join(x['raw'] for x in r['collection_time']),fields=sf)
@@ -620,8 +699,8 @@ def convert(r,container_warnings=(),cancel_event=None,catalog=None):
 def analyze(path,cancel_event=None,progress=None,catalog=None):
     catalog = CATALOG if catalog is None else catalog
     limits = {}
-    if str(path).lower().endswith('.gz') and not str(path).lower().endswith('.tar.gz'):
-        limits = dict(max_bytes=core.GZIP_REPORT_LIMIT, max_total_bytes=core.GZIP_REPORT_LIMIT)
+    if core.single_report(path):
+        limits = dict(max_bytes=core.SINGLE_REPORT_LIMIT, max_total_bytes=core.SINGLE_REPORT_LIMIT)
     result=core.analyze_path(path,cancel_event=cancel_event,progress=progress,**limits)
     if progress:progress({'phase':'organizing'})
     cases=[convert(r,result['warnings'],cancel_event,catalog) for r in result['reports']]

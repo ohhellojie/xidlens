@@ -18,7 +18,7 @@ import zlib
 
 import gpu_summary_core as core
 
-MAX_BYTES = 512 * 1024 * 1024
+MAX_BYTES = core.SINGLE_REPORT_LIMIT
 MAX_LINE = 1024 * 1024
 MAX_CONTAINER = 2 * 1024 * 1024 * 1024
 MAX_OUTLINE = 5000
@@ -83,9 +83,9 @@ def open_source(path, report, cancel):
 
 
 def source_limit(path, report):
-    if not report.get('sourceMember') and str(path).lower().endswith('.gz') and not str(path).lower().endswith('.tar.gz'):
-        return core.GZIP_REPORT_LIMIT
-    return MAX_BYTES
+    if not report.get('sourceMember') and core.single_report(path):
+        return MAX_BYTES
+    return min(MAX_BYTES, core.ARCHIVE_MEMBER_LIMIT)
 
 
 def copy_original(path, report, target, cancel=None):

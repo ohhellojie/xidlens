@@ -173,6 +173,13 @@ function DeviceDetail({ gpu, health, count, events, onOpenLine, onJumpGpuErrors,
       <div className="hw-line">PCI 地址
         <CopyValue value={gpu.pci} label="PCI 地址" onNotify={onNotify} />
       </div>
+      {health.past.size > 0 && <details className="gpu-past">
+        <summary>历史 PCI 地址 · {health.past.size}</summary>
+        {[...health.past].map(([address, source]) => <div key={address} className="hw-line">
+          <code>{address}</code>
+          <button className="link-btn" onClick={() => onOpenLine(source)}>UUID 依据 · 第 {source} 行</button>
+        </div>)}
+      </details>}
       {!gpu.hostPosition && (gpu.slot || String(gpu.numa ?? '')) && <div className="hw-line">PCI 槽位 / NUMA
         <span>{[gpu.slot, String(gpu.numa ?? '') && 'NUMA ' + gpu.numa].filter(Boolean).join(' · ')}</span>
       </div>}
@@ -226,11 +233,12 @@ export default function DevicesView({
       byAddress.get(c.address).push(c);
     }
     for (const g of gpus) map.set(g.id, {
-      ...gpuHealthSummary(g, byAddress.get(g.pci)), events: [], count: 0,
+      ...gpuHealthSummary(g, byAddress.get(g.pci)), events: [], count: 0, past: new Map(),
     });
     for (const e of events) {
       const h = map.get(e.gpu);
       if (!h || e.deviceNamespace === 'nvswitch') continue;
+      if (e.historicalIdentity && !h.past.has(e.address)) h.past.set(e.address, e.historicalIdentity.line);
       h.count += Number(e.occurrenceCount) > 0 ? Number(e.occurrenceCount) : 1;
       if (h.events.length < 6) h.events.push(e);
     }
@@ -250,7 +258,7 @@ export default function DevicesView({
     const h = summaries.get(g.id);
     if ((filter === 'hit' && !h.count) || (filter === 'abnormal' && !h.abnormal)) return false;
     if (!q) return true;
-    return [g.label, g.model, g.pci, g.sn, g.uuid, g.slot, positionText(g), g.modulePosition?.nodeGuid,
+    return [g.label, g.model, g.pci, ...h.past.keys(), g.sn, g.uuid, g.slot, positionText(g), g.modulePosition?.nodeGuid,
       ...Object.values(g.hostPosition || {}).filter(value => typeof value === 'string'),
       ...(g.identityHistory?.inventory || []).map(r => r.uuid),
       ...(g.identityHistory?.alarms || []).flatMap(r => [r.uuid, r.sn]), ...h.conflicts.flatMap(c => c.rows.map(r => r.value))]

@@ -142,7 +142,47 @@ function splitChannels(rows, channels, owner) {
   return primary;
 }
 
-function correlate(rows, gpu, boundaries, driver, result, byEvent) {
+// A device reset can clean up channels belonging to several processes. Treat
+// those messages as evidence, never as extra steps in NVIDIA's policy match.
+function cleanupRecovery(rows, i, boundaries, driver) {
+  const first = rows[i];
+  if (rows[i + 1]?.code !== '45' || rows[i + 2]?.code !== '45' ||
+      !['48', '62', '74', '79', '109', '119', '120'].includes(first.code)) return null;
+  const sameBurst = (a, b) => adjacent(a, b) && clock(b).us - clock(a).us < 1000000n;
+  // Two competing faults in the same burst cannot claim a single reset.
+  if (i && rows[i - 1].code !== '154' && sameBurst(rows[i - 1], first)) return null;
+  const seen = new Set();
+  const primary = context(first);
+  let j = i + 1;
+  while (rows[j]?.code === '45') {
+    const { pid, channel } = context(rows[j]);
+    if (!pid || !channel || (primary.pid && pid !== primary.pid)) return null;
+    const id = Number(channel);
+    if (!Number.isSafeInteger(id) || seen.has(id)) return null;
+    seen.add(id);
+    j++;
+  }
+  const last = rows[j];
+  if (last?.code !== '154' || !sameBurst(first, last) ||
+      !/^GPU Reset Required$/i.test(last.recoveryAction?.current?.label || '')) return null;
+  const steps = [first, last];
+  const rule = classifyXids(steps, driver, { strict: true });
+  if (!rule || rule.notice || !compatible(steps, rule, false)) return null;
+  const mirrors = new Map();
+  for (let n = i; n <= j; n++) {
+    const row = rows[n];
+    if (n !== i && !adjacent(rows[n - 1], row)) return null;
+    for (const m of row.mirrors || (row.mirror ? [row.mirror] : [])) {
+      const prior = mirrors.get(m.section);
+      if (prior && (!adjacent(prior.last, m) || !sameBurst(prior.first, m) ||
+          boundaries.some(line => prior.last.line < line && line < m.line))) return null;
+      mirrors.set(m.section, { first: prior?.first || m, last: m });
+    }
+  }
+  return { ...rule, steps, cleanup: rows.slice(i + 1, j) };
+}
+
+function correlate(rows, gpu, boundaries, driver, result, byEvent, channels, owner) {
   let ambiguous = false;
   for (let i = 0; i < rows.length;) {
     const first = rows[i];
@@ -170,6 +210,9 @@ function correlate(rows, gpu, boundaries, driver, result, byEvent) {
       const rule = classifyXids(steps, driver, { strict: true });
       if (rule && compatible(steps, rule, ambiguous)) match = { ...rule, steps: steps.slice() };
     }
+    if (!match && gpu.uuid !== '冲突' && gpu.index !== '冲突') {
+      match = cleanupRecovery(rows, i, boundaries, driver);
+    }
     if (!match) {
       const single = classifyXids([first], driver);
       if (single) byEvent.set(first, { ...single, steps: [first] });
@@ -177,10 +220,14 @@ function correlate(rows, gpu, boundaries, driver, result, byEvent) {
       i++;
       continue;
     }
+    if (match.cleanup) {
+      channels.set(first, match.cleanup);
+      for (const row of match.cleanup) owner.set(row, first);
+    }
     const sequence = { ...match, gpu, ...timeline(match.steps) };
     for (const step of match.steps) byEvent.set(step, sequence);
     if (!match.notice) result.push(sequence);
-    i += match.steps.length;
+    i += match.steps.length + (match.cleanup?.length || 0);
     ambiguous = false;
   }
 }
@@ -218,7 +265,7 @@ export function analyzeSequences(report, fabric = fabricEvidence(report)) {
   const boundaries = (report?.lifecycleEvents || []).map(e => e.line);
   const driver = report?.server?.driver || '';
   const flush = id => {
-    if (pending.has(id)) correlate(splitChannels(pending.get(id), channels, owner), devices.get(id), boundaries, driver, incidents, byEvent);
+    if (pending.has(id)) correlate(splitChannels(pending.get(id), channels, owner), devices.get(id), boundaries, driver, incidents, byEvent, channels, owner);
     pending.delete(id);
   };
   const rows = [...(report?.events || []).filter(e => e.kind === 'xid' || e.kind === 'sxid'), ...(report?.lifecycleEvents || [])]

@@ -150,6 +150,7 @@ export function eventCodeLabel(e) {
 }
 
 export function eventDeviceLabel(e, gpus = []) {
+  if (e.historicalIdentity && e.address) return '历史 · ' + e.address.replace(/^0000:/, '');
   if (e.deviceNamespace === 'nvswitch') return e.address ? `NVSwitch · ${e.address}` : 'NVSwitch';
   if (e.gpu !== null && e.gpu !== undefined) {
     const found = gpus.find((g) => g.id === e.gpu);

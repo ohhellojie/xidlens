@@ -73,7 +73,9 @@ function gpuPaths(report) {
   for (const event of report.events || []) {
     const item = byId.get(event.gpu);
     if (!item || event.deviceNamespace === 'nvswitch') continue;
-    const label = eventCodeLabel(event);
+    const label = event.historicalIdentity
+      ? eventCodeLabel(event) + ' · 历史 ' + event.address.replace(/^0000:/, '')
+      : eventCodeLabel(event);
     const group = item.events.get(label) || { label, count: 0, line: event.line };
     const n = Number(event.occurrenceCount) > 0 ? Number(event.occurrenceCount) : 1;
     group.count += n;

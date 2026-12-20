@@ -429,8 +429,30 @@ def parse_sxid_line(line, n=1, source='', section='输入正文', boot=None):
     return {'kind': 'sxid', 'address': core.bdf(match['address']), 'code': match['code'],
             'switch': int(match['switch']), 'severity': severity, 'continuation': continuation,
             'link': int(link[1]) if link else None, 'message': message[:MAX_EVIDENCE],
-            'evidence': evidence, 'representations': [evidence], 'occurrences': 1,
+            'evidence': evidence, 'representations': [evidence], 'occurrences': 0 if continuation else 1,
             'lastLine': n}
+
+
+def evidence_clock(ev):
+    """Keep local clocks separate. Never infer a missing date or timezone."""
+    ts = ev['time']
+    raw = ts['raw']
+    host = re.search(r'\s(\S+)\s+kernel(?:\[\d+\])?:', ev['text'])
+    scope = (ev['section'], ev['boot_marker'], ts['kind'], ts.get('timezone'),
+             ts.get('host') or (host[1] if host else None))
+    try:
+        if ts['kind'] == 'calendar':
+            moment = datetime.fromisoformat(raw)
+            return scope, (moment - moment.replace(year=1, month=1, day=1,
+                                                   hour=0, minute=0, second=0, microsecond=0)).total_seconds()
+        if ts['kind'] == 'calendar_without_year_or_zone':
+            h, m, s = map(int, raw[-8:].split(':'))
+            return (*scope, raw[:-8]), h * 3600 + m * 60 + s
+        if ts['kind'] == 'uptime_seconds':
+            return scope, float(raw)
+    except (ValueError, OverflowError):
+        pass
+    return scope, None
 
 
 class Collector:
@@ -445,7 +467,8 @@ class Collector:
         self.goe_lines, self.goe_fields, self.goe_start = [], {}, None
         self.goe_device = ''
         self.goe_driver = ''
-        self.sxid_previous = None
+        self.sxid_pending = {}
+        self.sxid_scope = None
         self.finished = False
 
     def _append(self, event):
@@ -457,6 +480,53 @@ class Collector:
             return
         self.result['recognized'] = True
         self.result['events'].append(event)
+
+    def _sxid(self, event):
+        # Multiple switches can interleave their header, Severity and Data
+        # messages. Retain only a small local burst; time alone never joins rows.
+        ev = event['evidence']
+        n = ev['line']
+        scope, now = evidence_clock(event['evidence'])
+        if scope != self.sxid_scope:
+            self.sxid_pending.clear()
+            self.sxid_scope = scope
+        key = (event['switch'], event['address'])
+        prior = self.sxid_pending.pop(key, None)
+        if prior:
+            parent, start, stage = prior
+            gap = n - parent['lastLine']
+            adjacent = (gap == 1 if now is None and start is None else
+                        now is not None and start is not None and 0 <= now - start <= 1)
+            if (not adjacent or gap <= 0 or n - parent['evidence']['line'] > 256
+                    or event['code'] != parent['code']):
+                prior = None
+        if event['continuation']:
+            severity = re.match(r'Severity\s+(\d+)(?:\s+Engine instance\s+(\d+))?', event['message'], re.I)
+            if prior and stage != 'ambiguous':
+                # Some errors have multiple Severity/Data pairs. A mismatched
+                # engine or severity invalidates the pending pair, including Data.
+                if severity:
+                    expected = {'fatal': '1', 'non-fatal': '0'}.get(parent['severity'])
+                    match = (stage != 'severity' and (not expected or expected == severity[1])
+                             and (parent['link'] is None or not severity[2]
+                                  or str(parent['link']) == (severity[2].lstrip('0') or '0')))
+                else:
+                    match = stage != 'data'
+                if match:
+                    parent['representations'].append(ev)
+                    parent['lastLine'] = n
+                    self.sxid_pending[key] = (parent, start, 'severity' if severity else 'data')
+                    return
+            # Retain detached evidence in the structured bundle without
+            # inventing an additional switch alarm or attaching to a later one.
+            self._append(event)
+            return
+        self._append(event)
+        if len(self.sxid_pending) >= 256:
+            self.sxid_pending.clear()
+        # An unfinished earlier header of the same code makes attribution
+        # uncertain. Keep both alerts, but do not guess where details belong.
+        self.sxid_pending[key] = (event, now, 'ambiguous' if prior and stage != 'data' else 'header')
 
     def _flush_goe(self):
         if not self.goe_fields:
@@ -517,16 +587,10 @@ class Collector:
             return False
         sxid = parse_sxid_line(line, n, self.source, section, boot)
         if sxid:
-            previous = self.sxid_previous
-            if (sxid['continuation'] and previous and previous['lastLine'] == n - 1
-                    and previous['address'] == sxid['address'] and previous['code'] == sxid['code']
-                    and previous['switch'] == sxid['switch'] and previous['evidence']['boot_marker'] == boot):
-                previous['representations'].append(sxid['evidence'])
-                previous['lastLine'] = n
-            else:
-                self._append(sxid)
-                self.sxid_previous = sxid
+            self._sxid(sxid)
             return True
+        if self.sxid_pending and (core.section_boundary(line) or 'NVRM: loading' in line):
+            self.sxid_pending.clear()
         if re.search(r'\bnvidia-smi\s+event-log\b', line) or re.match(r'^\s*(?:=+\s*)?GPU Operational Events?\b', line, re.I):
             self._flush_goe()
             self.goe_enabled = True
@@ -620,6 +684,8 @@ def merge_into_report(report, bundle):
             unique = len(candidates) == 1 and candidate == identity and candidate not in by_uuid
             by_uuid[candidate] = gpu if unique else None
     for record in bundle.get('events', []):
+        if record['kind'] == 'sxid' and record.get('continuation'):
+            continue
         ev = record['evidence']
         gpu = None
         if record['kind'] == 'goe' and record.get('deviceUUID'):

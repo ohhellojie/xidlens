@@ -75,6 +75,7 @@ class MirrorTests(unittest.TestCase):
                     fixture(first=no_id, second=no_id), fixture(second=MESSAGES * 2),
                     fixture(second=[m.replace('41:00', '42:00') for m in MESSAGES]),
                     fixture(second=[m.replace('123456', '654321') for m in MESSAGES]),
+                    fixture().replace(b'demo kernel: NVRM:', b'demo kernel: [980.00001] NVRM:'),
                     fixture().replace(b'May 15 11:00:00 demo kernel: NVRM: Xid', b'May 15 11:09:13 demo kernel: NVRM: Xid')):
             with self.subTest(raw=raw):
                 self.assertEqual(find_mirrors(self.report(raw), self.path), [])
@@ -198,3 +199,92 @@ class MirrorTests(unittest.TestCase):
             lines += ['journalctl -b -0:'] + ['Jan 06 12:52:25 demo kernel: ' + m for m in rows]
             report = self.report('\n'.join(lines).encode())
             self.assertEqual(len(find_mirrors(report, self.path)), expected)
+
+    def test_repeated_rpc_cross_clock_preserves_genuine_recurrences(self):
+        uid = 'GPU at PCI:0000:41:00: GPU-11111111-2222-3333-4444-555555555555'
+        messages = [uid] + ['Xid (PCI:0000:41:00): 119, timeout'] * 4
+        times = [0, 1, 3, 5, 8]
+        def mirrors(ticks, second=messages, boot='-0'):
+            rows = ['/var/log/kern.log:']
+            rows += [f'May 15 11:00:0{i} demo kernel: [22{i}.000111] NVRM: {m}'
+                     for i, m in zip(times, messages)]
+            rows += ['journalctl -b ' + boot + ':']
+            rows += [f'May 15 11:00:0{i} demo kernel: NVRM: {m}' for i, m in zip(times, second)]
+            rows += ['dmesg:'] + [f'[22{i}.000111] NVRM: {m}' for i, m in zip(ticks, messages)]
+            return find_mirrors(self.report('\n'.join(rows).encode()), self.path)
+        matches = mirrors(times)
+        self.assertEqual(len(matches), 8)
+        self.assertEqual(len({m['line'] for m in matches}), 4)
+        self.assertEqual(len({m['otherLine'] for m in matches}), 8)
+        self.assertEqual(len(mirrors(times[:-1] + [9])), 4)
+        self.assertEqual(len(mirrors(times, [uid[:-1] + '6', *messages[1:]])), 4)
+        self.assertEqual(len(mirrors(times, boot='-1')), 4)
+
+    def test_short_drop_requires_boot_context_and_uuid(self):
+        uid = 'GPU at PCI:0000:41:00: GPU-11111111-2222-3333-4444-555555555555'
+        messages = [uid, 'Xid (PCI:0000:41:00): 79, dropped',
+                    *[f'kernel detail {i}' for i in range(6)], MESSAGES[-1]]
+        def mirrors(first, second, boot='-0', boundary=True):
+            start = ['NVRM: loading NVIDIA Kernel Module 555.01'] if boundary else []
+            rows = ['journalctl -b ' + boot + ':', *start]
+            rows += [f'May 15 11:00:00 demo kernel: NVRM: {m}' for m in first]
+            rows += ['dmesg:', *start]
+            rows += [f'[124.000{i}] NVRM: {m}' for i, m in enumerate(second)]
+            return find_mirrors(self.report('\n'.join(rows).encode()), self.path)
+        self.assertEqual(len(mirrors(messages, messages)), 2)
+        self.assertFalse(mirrors(messages, messages, boot='-1'))
+        self.assertFalse(mirrors(messages, messages, boundary=False))
+        self.assertFalse(mirrors(messages[1:], messages[1:]))
+        self.assertFalse(mirrors(messages, [uid, messages[1], 'other', *messages[3:]]))
+        self.assertFalse(mirrors(messages * 2, messages))
+
+    def test_forwarded_startup_does_not_erase_a_later_recurrence(self):
+        uid = 'NVRM: GPU at PCI:0000:41:00: GPU-11111111-2222-3333-4444-555555555555'
+        load = 'NVRM: loading NVIDIA Kernel Module 555.01'
+        text = 'NVRM: Xid (PCI:0000:41:00): 143, sample'
+        def matches(seconds, boot='-0', device=uid):
+            rows = ['/var/log/kern.log:', load, uid]
+            rows += [f'May 15 11:00:{t:02d} demo kernel: [{t - 1}.001] {text}'
+                     for t in [2, 10, 20, 30, 40, 50]]
+            rows += ['journalctl -b ' + boot + ':', load, device]
+            rows += [f'May 15 11:00:{t:02d} demo kernel: {text}' for t in seconds]
+            return find_mirrors(self.report('\n'.join(rows).encode()), self.path)
+        times = [1, 10, 20, 30, 40]
+        self.assertEqual([m['line'] for m in matches(times)], [5, 6, 7, 8])
+        self.assertFalse(matches(times, '-1'))
+        self.assertFalse(matches(times, device=uid[:-1] + '6'))
+        self.assertFalse(matches([1, 10, 20, 29, 40]))
+        self.assertFalse(matches([1, 10, 10, 20, 30, 40]))
+
+    def test_archived_log_tail_needs_unique_clock_interval_and_uuid(self):
+        uid = 'NVRM: GPU at PCI:0000:41:00: GPU-11111111-2222-3333-4444-555555555555'
+        load = 'NVRM: loading NVIDIA Kernel Module 555.01'
+        def mirrors(identity=uid, times=range(2, 10), extra=(), host='demo'):
+            rows = ['/var/log/kern.log:', uid]
+            for n in range(2, 10):
+                rows.append(f'May 15 11:00:0{n} demo kernel: [10{n}.123] NVRM: Xid (PCI:0000:41:00): 119, fn={n}')
+            rows.extend([load, load, 'journalctl -b -1:', load, identity])
+            burst = [f'May 15 11:00:0{t} {host} kernel: NVRM: Xid (PCI:0000:41:00): 119, fn={n}'
+                     for n, t in enumerate([1, *times], 1)]
+            rows.extend(burst)
+            if extra:
+                rows.extend([*extra, load, identity, *burst])
+            return find_mirrors(self.report('\n'.join(rows).encode()), self.path)
+        self.assertEqual(len(mirrors()), 8)
+        self.assertFalse(mirrors(identity=uid[:-1] + '6'))
+        self.assertFalse(mirrors(times=[2, 3, 4, 4, 6, 7, 8, 9]))
+        self.assertFalse(mirrors(host='other'))
+        self.assertFalse(mirrors(extra=['journalctl -b -3:']))
+
+    def test_coarse_clock_jitter_requires_independent_identity(self):
+        uid = 'NVRM: GPU at PCI:0000:41:00: GPU-11111111-2222-3333-4444-555555555555'
+        def matches(start, identity):
+            bodies = [f'NVRM: Xid (PCI:0000:41:00): {79 if i == 0 else 45}, pid={i}' for i in range(8)]
+            rows = ['journalctl -b -0:', uid]
+            rows += [f'May 15 11:00:0{i} demo kernel: {body}' for i, body in enumerate(bodies)]
+            rows += ['dmesg:', identity]
+            rows += [f'[{t:.4f}] {body}' for t, body in zip([start, 100.95, 102, 103, 104, 105, 106, 107], bodies)]
+            return find_mirrors(self.report('\n'.join(rows).encode()), self.path)
+        self.assertEqual(len(matches(98.95, uid)), 8)
+        self.assertFalse(matches(98.8, uid))
+        self.assertFalse(matches(98.95, uid[:-1] + '6'))
