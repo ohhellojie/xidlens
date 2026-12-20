@@ -35,7 +35,7 @@ RECOVERY={'recovered':0,'interrupted':0,'pending':0}
 INVALID_REPORTS=[]
 CATALOG_STORE=CatalogStore(RUNTIME,CATALOG,CATALOG_WARNING)
 ONLINE=OnlineUpdates(RUNTIME,CATALOG_STORE)
-KNOWLEDGE=KnowledgeStore(RUNTIME)
+KNOWLEDGE=KnowledgeStore(RUNTIME, bundled_only=True)
 
 UI_DEFAULTS = {'theme': 'light', 'dense': False, 'wrap': True}
 

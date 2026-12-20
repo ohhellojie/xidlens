@@ -535,7 +535,8 @@ export default function ErrorsView({
                       <div className="section-block">
                         {actions.map((a, i) => (
                           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                            <div style={{ fontWeight: 500 }}>{a.label || a.stage}</div>
+                            <span className="muted">{a.stage}</span>
+                            {a.label && <div style={{ fontWeight: 500 }}>{a.label}</div>}
                             {a.text && <p className="prose muted">{a.text}</p>}
                           </div>
                         ))}

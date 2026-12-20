@@ -69,27 +69,21 @@ npm run build
 cd ..
 ```
 
-可选的界面回归需在 Windows 上安装 Edge 和 Python 的 `playwright` 包。运行 `python tools/smoke_ui.py` 检查当前构建的页面，或在构建预览版后加上 `--preview` 检查 EXE 内的页面。测试使用独立临时目录和合成数据，覆盖导入、原文搜索、CSV、JSON 和 TXT 导出、翻页、报告切换、对比和删除。桌面原生文件对话框需另外验证。
+可选的界面回归需在 Windows 上安装 Edge 和 Python 的 `playwright` 包。运行 `python tools/smoke_ui.py` 检查当前构建的页面，或在构建本机双语版后加上 `--local-bilingual` 检查 EXE 内的页面。测试使用独立临时目录和合成数据，覆盖导入、原文搜索、CSV、JSON 和 TXT 导出、翻页、报告切换、对比和删除。桌面原生文件对话框需另外验证。
 
 ## 构建 Windows x64 便携包
 
 打包时需要前端依赖中的许可文本。首次构建前请先在 `frontend` 目录执行 `npm ci`，再返回根目录。
 
-本机试用时，安装构建依赖后可运行 `python tools/build_windows.py --preview`。程序和构建记录放在 `dist/preview/`，不会替换 `dist/XidLens.exe` 或发布用的构建记录。
-
-在 Windows 上完成上述前端构建后执行以下命令。
+本机双语版使用资料目录 1.0.0 和手册 1.2.0。完成前端构建后执行以下命令。
 
 ```sh
 python -m pip install -r requirements-build.txt
-python tools/build_windows.py
-python tools/package_release.py
+python tools/build_windows.py --local-bilingual
+python tools/smoke_ui.py --local-bilingual
 ```
 
-构建生成 `dist/XidLens.exe` 和 `dist/build-receipt.json`。打包后，`dist/release/` 中应有本次的独立 EXE、便携 ZIP 和 `SHA256SUMS.txt`。按[发布核验](releasing.md)检查版本、构建记录和包内外的 EXE，再用解压出的程序验证报告切换。
-
-检查 PyInstaller 产物时请使用与构建时相同的 Python 小版本，以便读取压缩代码对象中的源码路径。发布脚本遇到无法读取或不支持的容器会停止打包。
-
-外部解析规则和双语资料可独立更新，分别见[离线与在线规则](catalog.md)和[资料包构建](reference-packages.md)。HTTPS 下载使用随软件打包的 certifi 证书库，企业代理的证书链也需要通过该证书库校验。
+程序和构建记录保存在 `dist/bilingual/`。构建时核对两份内置资料的 SHA-256，并检查解析目录与中文条目是否一致。此分支仅供本机使用，保留公开构建与资料包的原有许可检查。不要将本机版推送或打包为公开发行版。
 
 ## 提交前检查
 

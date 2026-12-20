@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @contextmanager
-def service(preview):
+def service(preview, bilingual=False):
     command = [ROOT / 'dist/preview/XidLens.exe'] if preview else [sys.executable, ROOT / 'app/main.py']
+    if bilingual:
+        command = [ROOT / 'dist/bilingual/XidLens.exe']
     with tempfile.TemporaryDirectory() as directory:
         runtime = Path(directory)
         (runtime / 'updates').mkdir()
@@ -128,7 +130,10 @@ def exercise(page, url):
     expect(guide.locator('.section-block').first).not_to_be_visible()
     guide.locator('summary').click()
     expect(guide.locator('.section-block').first).to_be_visible()
-    expect(guide).to_contain_text('GPU 检测到无法纠正的存储器错误')
+    index = json.loads((ROOT/'app/knowledge/xid.json').read_bytes())['content']
+    for label, lang in [('中文', 'cn'), ('English', 'en'), ('中文', 'cn')]:
+        guide.get_by_role('button', name=label, exact=True).click()
+        expect(guide).to_contain_text(index[lang]['codes']['48']['description'][:42])
     guide.locator('summary').click()
     button('查看前后文').click()
     expect(page.locator('.events-log button:not(.matched)').first).to_be_visible()
@@ -157,17 +162,15 @@ def exercise(page, url):
     expect(page.locator('.doc-article h1')).to_contain_text('154')
     navigate('排查手册')
     expect(page.locator('.doc-article')).to_be_visible()
-    page.locator('.doc-row').filter(has_text='故障分类与排查').click()
-    expect(page.locator('.manual-route')).to_have_count(9)
-    page.get_by_label('放大查看流程图：相关 Xid').click()
-    page.locator('.diagram-modal .manual-route').filter(has_text='GSP').click()
-    expect(page.locator('.doc-article h1')).to_contain_text('GSP 超时与执行异常')
+    page.locator('.doc-row').filter(has_text='GPU 节点分流流程').click()
+    expect(page.locator('.manual-figure')).to_have_count(3)
+    page.get_by_label(re.compile('^放大查看流程图：图 1')).click()
+    expect(page.locator('.diagram-modal svg').first).to_be_visible()
+    page.keyboard.press('Escape')
     button('English').click()
-    expect(page.locator('.doc-article h1')).to_contain_text('GSP timeouts')
+    expect(page.locator('.doc-article h1')).to_contain_text('GPU Node Triage Flowcharts')
     button('中文').click()
-    page.locator('.doc-row').filter(has_text='Xid 事件关联').click()
-    button('Xid 120 + 154').click()
-    expect(page.locator('.branch-content')).to_contain_text('GSP 异常与恢复操作')
+    expect(page.locator('.doc-article h1')).to_contain_text('GPU 节点分流流程')
     navigate('设备清单')
     expect(page.locator('.device-server')).to_contain_text('DEMO-SERVER-008')
     expect(page.locator('.device-server')).to_contain_text('2026-09-24 15:13:51 CST')
@@ -600,8 +603,9 @@ def exercise(page, url):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--preview', action='store_true', help='Exercise the local preview executable')
+    parser.add_argument('--local-bilingual', action='store_true', help='Exercise the local bilingual executable')
     args = parser.parse_args()
-    with service(args.preview) as url, sync_playwright() as playwright:
+    with service(args.preview, args.local_bilingual) as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='msedge')
         try:
             exercise(browser.new_page(viewport={'width': 1280, 'height': 800}), url)

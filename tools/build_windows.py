@@ -1,5 +1,6 @@
 """Build a portable Windows GUI executable without machine-specific paths."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -27,14 +28,33 @@ def main():
     ap.add_argument('--catalog', type=Path, default=root/'app/xid_catalog.json')
     ap.add_argument('--preview', action='store_true',
                     help='Build in dist/preview, leaving the release executable and receipt intact.')
+    ap.add_argument('--local-bilingual', action='store_true',
+                    help='Build the pinned historical bilingual edition for local use only.')
     args = ap.parse_args()
+    if args.local_bilingual and args.preview:
+        ap.error('Choose one build target.')
     dist = root / ('dist/preview' if args.preview else 'dist')
+    if args.local_bilingual:
+        dist = root/'dist/bilingual'
     if not args.catalog.is_file():
         ap.error('Catalog file not found')
     if not args.preview and args.catalog.resolve() != (root/'app/xid_catalog.json').resolve():
         ap.error('Use --preview for local rule files. Release builds use the bundled catalog.')
-    bundled = release_package(root/'app/knowledge/xid.json', 'xid')
-    release_package(root/'app/knowledge/manual.json', 'manual')
+    if args.local_bilingual:
+        from knowledge import checked
+        for kind, digest in (
+            ('xid', 'f0dc8007f40a047c8c43dd0d4013f7651b6934b219f080921d635885e72fed57'),
+            ('manual', 'd011b5c478304def0d569bb8ffddb0fcc80fdb8b90040399304e669f43907de8'),
+        ):
+            raw = (root/'app/knowledge'/(kind+'.json')).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != digest:
+                ap.error(f'Unexpected historical {kind} reference')
+            checked(raw, kind)
+            if kind == 'xid':
+                bundled = json.loads(raw)
+    else:
+        bundled = release_package(root/'app/knowledge/xid.json', 'xid')
+        release_package(root/'app/knowledge/manual.json', 'manual')
     if not args.preview and json.loads(args.catalog.read_bytes()) != bundled['content']['cn']:
         ap.error('The release parser catalog must match the bundled XidLens index.')
     env = os.environ.copy()

@@ -156,13 +156,18 @@ def candidate(rows,kind,current):
 
 
 class KnowledgeStore:
-    def __init__(self,runtime,bundled=None):
+    def __init__(self,runtime,bundled=None,*,bundled_only=False):
+        self.bundled_only = bundled_only
         self.root=Path(runtime)/'knowledge';self.bundled=Path(bundled or Path(__file__).parent/'knowledge')
         self.lock=threading.RLock();self.data={};self.origin={};self.warning={};self.state={};self.candidates={}
         self.cancel={k:threading.Event() for k in KINDS};self.threads={}
         for kind in KINDS:
             data=checked((self.bundled/(kind+'.json')).read_bytes(),kind)
             self.origin[kind]='内置';self.warning[kind]=''
+            if self.bundled_only:
+                self.data[kind]=data
+                self.state[kind]={'state':'current','message':'内置 · 随软件更新'}
+                continue
             for filename in ('active.json','previous.json'):
                 path=self.root/kind/filename
                 if not path.exists():continue
@@ -187,6 +192,7 @@ class KnowledgeStore:
         with self.lock:return {'packages':copy.deepcopy(self.data),'status':copy.deepcopy(self.status())}
 
     def save(self,kind,pack):
+        if self.bundled_only:raise ValueError('内置资料随软件更新')
         with self.lock:
             if self.cancel[kind].is_set():raise ValueError('已取消更新')
             if version_key(pack['version'])<=version_key(self.data[kind]['version']):raise ValueError('资料版本没有更新')
@@ -200,6 +206,7 @@ class KnowledgeStore:
             self.data[kind]=copy.deepcopy(pack);self.origin[kind]='已更新';self.warning[kind]=''
 
     def start(self,kind,action):
+        if self.bundled_only:raise ValueError('内置资料随软件更新')
         if kind not in KINDS or action not in ('check','apply','cancel'):raise ValueError('无效资料操作')
         with self.lock:
             if action=='cancel':self.cancel[kind].set();return
@@ -209,6 +216,7 @@ class KnowledgeStore:
             thread=threading.Thread(target=self.run,args=(kind,action),daemon=True);self.threads[kind]=thread;thread.start()
 
     def run(self,kind,action):
+        if self.bundled_only:raise ValueError('内置资料随软件更新')
         try:
             if action=='check':
                 rows=read_json(download(RELEASES,4*1024*1024,cancelled=self.cancel[kind]))

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -21,14 +22,21 @@ class BuiltinKnowledgeTests(unittest.TestCase):
         data=pack['content']
         self.assertEqual(data['cn'],catalog.DEFAULT)
         self.assertEqual(len(set(data['unused'])),63)
+        # Secondary action keys can contain translated qualifiers.
+        def keys(entry):
+            return [re.findall(r'[A-Z][A-Z_]+[0-9]*', a['key']) for a in entry['actions']]
+
         for code,item in data['cn']['codes'].items():
             other=data['en']['codes'][code]
             self.assertEqual(item['symbol'],other['symbol'])
-            self.assertEqual([a['key'] for a in item['actions']],[a['key'] for a in other['actions']])
+            self.assertEqual(keys(item),keys(other),code)
             self.assertEqual(bool(item['association154']),bool(other['association154']))
-            for entry in (item,other):
-                self.assertTrue(entry['title'] and entry['description'])
-                self.assertEqual(bool(entry['actions']),code not in data['unused'])
+            self.assertTrue(item['title'] and other['title'])
+            self.assertEqual(bool(item['description']),bool(other['description']))
+        for lang in ('cn','en'):
+            bare={code for code,entry in data[lang]['codes'].items()
+                  if not entry['actions'] and not entry['description']}
+            self.assertEqual(bare,{'162','167','169','171','172'})
         # Only identifiers, status values and bit patterns. Prose and row order can change.
         rows=data['extra']['Xid 144-150 Decode'][1:]
         self.assertEqual(len(rows),95)
@@ -42,7 +50,23 @@ class BuiltinKnowledgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'test.json'
             for kind in knowledge.KINDS:
-                pack=release_package(root/'app/knowledge'/(kind+'.json'),kind)
+                original=root/'app/knowledge'/(kind+'.json')
+                with self.assertRaises(ValueError):release_package(original,kind)
+                pack=dict(schema=1,kind=kind,version='1.0.0',updatedAt='2026-01-01',
+                          sources=[dict(title='Test',url='https://docs.nvidia.com/')],
+                          license='AGPL-3.0-only',notice='Test fixture')
+                if kind=='xid':
+                    example=rule()
+                    example['file']='XidLens fixture'
+                    example['codes']['79'].update(sheet='',row=None)
+                    pack['content']=dict(cn=example,en=example,unused=[],
+                        extra={name:[['example']] for name in ('Xid 144-150 Decode','Customer User Guide')})
+                else:
+                    topic=dict(id='test',group='test',title='Test',sub='',scope='',refs=['test'],
+                               related=[],next=[],steps=[['Step','Check']])
+                    pack['content']=dict(topics=[topic],en=[topic],sources={'test':['Test','https://docs.nvidia.com/']})
+                path.write_text(json.dumps(pack),encoding='utf8')
+                pack=release_package(path,kind)
                 self.assertEqual(pack['license'],'AGPL-3.0-only')
                 path.write_text(json.dumps(dict(pack,notice='')),encoding='utf8')
                 with self.assertRaises(ValueError):release_package(path,kind)
@@ -61,8 +85,8 @@ class BuiltinKnowledgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             original=knowledge.KnowledgeStore(folder)
             for kind,pack in original.data.items():
-                old=dict(pack,version='1.0.0')
-                for key in ('license','notice'):old.pop(key)
+                old=dict(pack,version='0.9.0')
+                for key in ('license','notice'):old.pop(key,None)
                 body=json.dumps(old,ensure_ascii=False,sort_keys=True).encode()
                 saved=dict(package=old,sha256=hashlib.sha256(body).hexdigest())
                 path=original.root/kind/'active.json'
@@ -71,6 +95,17 @@ class BuiltinKnowledgeTests(unittest.TestCase):
             loaded=knowledge.KnowledgeStore(folder)
             self.assertEqual(loaded.data,original.data)
             self.assertFalse(any(loaded.warning.values()))
+
+    def test_bundled_edition_ignores_newer_cache_without_rewriting_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store=knowledge.KnowledgeStore(folder)
+            for kind in knowledge.KINDS:
+                store.save(kind,dict(store.data[kind],version='2.0.1'))
+            local=knowledge.KnowledgeStore(folder,bundled_only=True)
+            for kind,version in [('xid','1.0.0'),('manual','1.2.0')]:
+                self.assertEqual(local.data[kind]['version'],version)
+                with self.assertRaises(ValueError):local.start(kind,'check')
+                self.assertEqual(knowledge.KnowledgeStore(folder).data[kind]['version'],'2.0.1')
 
     def test_builtin_manual_validates_and_cross_references_xid_catalog(self):
         root=Path(__file__).resolve().parents[1]

@@ -45,7 +45,7 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 
 [![GPU 5 的事件分组、4 条 Xid 48 原文和 ECC 读数](docs/images/errors.png)](docs/images/errors.png)
 
-按 `Ctrl+K` 搜索 Xid 目录，查看中英文说明、Xid 144–150 解码表和关联的 Xid 154。需要进一步排查时，可在[排查手册](docs/images/manual.jpg)按现象进入对应章节。
+按 `Ctrl+K` 搜索 Xid 目录，查看中英文说明、Xid 144–150 解码表和关联的 Xid 154。需要进一步排查时，可在[排查手册](docs/reference-packages.md)查看 GPU 分流流程图。
 
 ## 两张卡经过同一座 PCIe 桥吗？
 
@@ -69,7 +69,7 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 - **导入**　支持 `nvidia-bug-report`、`dmesg`、`journalctl`、`nvidia-smi`、`lspci` 和 DCGM 诊断 JSON 等文件，可直接读取 `.gz`、`.zip`、`.tar`、`.tar.gz` 和 `.tgz`。
 - **导出**　设备清单可复制到 Excel 或导出 CSV。完整报告保存为 JSON，原始日志保存为 TXT。分享前请核对设备标识及日志内容。
 - **本地保存**　日志在本机解析。便携版默认把日志副本、报告、规则和设置放在程序旁的 `runtime/`，手动升级时请保留该目录。
-- **联网更新**　「偏好设置 → 软件与资料版本」可检查应用、双语目录和排查手册。NVIDIA 外部解析规则需单独检查。软件自动检查默认开启，可在此关闭。
+- **联网更新**　「偏好设置 → 软件与资料版本」可检查应用更新。本机版内置 NVIDIA 英文资料和项目中文译文。NVIDIA 外部解析规则需单独检查。软件自动检查默认开启，可在此关闭。
 
 ## 文档与反馈
 

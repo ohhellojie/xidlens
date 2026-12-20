@@ -1,536 +1,500 @@
 {
   "schema": 1,
   "kind": "manual",
-  "version": "2.0.1",
-  "updatedAt": "2026-12-20",
+  "version": "1.2.0",
+  "updatedAt": "2026-11-24",
   "publisher": "XidLens",
-  "license": "AGPL-3.0-only",
-  "notice": "XidLens © 2026 ohhellojie. See NOTICE.md for third-party terms.",
   "sources": [
     {
-      "title": "Xid investigation",
-      "url": "https://docs.nvidia.com/deploy/xid-errors/working-with-xid-errors.html"
+      "title": "NVIDIA GPU Debug Guidelines",
+      "url": "https://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html"
     },
     {
-      "title": "Node triage",
-      "url": "https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html"
+      "title": "NVIDIA XID Errors",
+      "url": "https://docs.nvidia.com/deploy/xid-errors/index.html"
     },
     {
-      "title": "nvidia-smi",
-      "url": "https://docs.nvidia.com/deploy/nvidia-smi/index.html"
-    },
-    {
-      "title": "DCGM diagnostics",
-      "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html"
+      "title": "NVIDIA GPU Memory Error Management",
+      "url": "https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/index.html"
     }
   ],
-  "scope": "GPU 故障排查、恢复操作与验证方法。",
   "content": {
     "topics": [
       {
         "id": "overview",
-        "group": "日志分析",
-        "title": "报告概览",
-        "sub": "采集范围与故障时间",
-        "scope": "一份诊断报告可能包含多次启动的日志。分析前应确认故障发生时的主机、设备和作业。",
-        "steps": [
-          [
-            "采集范围",
-            "在概览中核对主机名、采集时间和 GPU 数量。若报告不完整，确认故障时段是否包含在内。"
-          ],
-          [
-            "事件记录",
-            "在「事件分析」中选择故障过程，查看首次报错及其前后文。一次故障可能同时产生错误、通道清理和恢复通知。"
-          ],
-          [
-            "作业状态",
-            "对照调度系统中的作业起止时间、退出码和重试结果，确认受影响的作业。"
-          ]
-        ],
+        "group": "GPU 调试指南",
+        "title": "概述",
+        "sub": "文档目的与适用范围",
+        "scope": "本文档提供 GPU 错误调试与诊断指引，旨在协助系统管理员、开发人员及现场应用工程师（FAE）尽快使服务器恢复正常运行。",
         "refs": [
-          "gdg_overview",
-          "xid_intro"
+          "gdg_overview"
         ],
         "related": [],
         "next": [
           "start",
           "triage",
           "collect"
+        ],
+        "steps": [
+          [
+            "涵盖范围",
+            "本文档提供在 GPU 服务器上开始排查一般问题的流程及相关说明，旨在覆盖数据中心 GPU 运行中最常见的问题，但并非详尽无遗。文中内容汇总自多份有关排查 GPU 系统问题的文档与最佳实践。"
+          ],
+          [
+            "与系统供应商流程的关系",
+            "本排查流程为通用指引，可能与您所在系统供应商的具体分流规范不完全一致。请尽早与系统供应商联系，以确保系统尽快恢复完全健康状态。借助本流程，基础设施团队仍可先行完成排查的初始步骤，收集尽可能完整的数据，或直接解决问题而无需提交支持请求。"
+          ]
         ]
       },
       {
         "id": "start",
-        "group": "日志分析",
-        "title": "GPU 身份确认",
-        "sub": "UUID、序列号与 PCI 地址",
-        "scope": "GPU 序号和 PCI 地址可能在重启或更换板卡后发生变化。比较不同时间的报告时，优先核对物理 GPU 的 UUID。",
-        "steps": [
-          [
-            "故障时的 PCI 地址",
-            "在「事件分析」中点击行号，查看原始记录中的 PCI 地址和时间。若日志包含 PCI 域号，保留完整地址。"
-          ],
-          [
-            "设备标识",
-            "在「设备清单」中核对 GPU UUID 和序列号（SN）。使用 MIG 时，分别记录物理 GPU 和实例的 UUID。"
-          ],
-          [
-            "地址变更",
-            "若同一 PCI 地址对应多个 UUID，按启动时间和换卡记录分段核对。无法确认故障时的 UUID 时，仅记录 PCI 地址。"
-          ]
-        ],
+        "group": "GPU 调试指南",
+        "title": "初始事件报告",
+        "sub": "事件开始时需记录的问题",
+        "scope": "处理 GPU 系统事件与其他系统事件一样，建立完善的流程有助于更快诊断问题并使系统恢复投产。",
         "refs": [
-          "initial",
-          "smi"
+          "initial"
         ],
-        "related": [
-          "45",
-          "79"
-        ],
+        "related": [],
         "next": [
           "triage",
-          "xid-working",
-          "pci"
+          "collect"
         ],
-        "commands": [
-          {
-            "title": "查询 GPU 标识",
-            "code": "nvidia-smi --query-gpu=index,pci.bus_id,uuid,serial --format=csv",
-            "note": "列出当前可见的设备。故障时的对应关系需从历史日志确认。"
-          }
+        "steps": [
+          [
+            "记录观察到的现象",
+            "在任何事件开始时（无论由系统检测到还是由用户报告），应尽量记录以下问题：\n1. 观察到了什么事件现象？\n2. 何时观察到该事件？\n3. 如何观察到该事件？\n4. 该行为是否在多个系统或多个组件上同时观察到？如果是，涉及多少数量，发生频率如何？\n5. 近期系统、驱动或应用程序行为是否发生过任何变更？"
+          ],
+          [
+            "关联系统整体状态",
+            "在启动排查流程时收集上述问题的信息十分关键，它有助于全面理解问题本身；将这些信息记录下来，还可以与其他事件相互印证，从而更准确地把握系统整体行为与健康状况。"
+          ]
         ]
       },
       {
         "id": "triage",
-        "group": "日志分析",
-        "title": "故障分类与排查",
-        "sub": "作业、设备与通信异常",
-        "scope": "根据作业状态和日志中的错误类型选择排查方法。",
-        "steps": [
-          [
-            "故障现象",
-            "对照作业退出时间和设备日志，确定最先出现的异常。"
-          ],
-          [
-            "错误类型",
-            "检查同一 GPU 上的相关 Xid。涉及多张 GPU 时，核对链路两端的记录。"
-          ],
-          [
-            "恢复与验证",
-            "按设备当前的恢复要求安排维护，完成后复测受影响的作业。"
-          ]
-        ],
+        "group": "GPU 调试指南",
+        "title": "GPU 节点分流流程",
+        "sub": "图 1–图 3 · 按通知来源启动节点分流",
+        "scope": "系统支持团队通常会通过错误报告、系统事件监控和诊断指标获知 GPU 系统上的潜在问题。并非所有事件都需要系统供应商介入解决；以下对应官方图 1 至图 3 的节点分流起始流程。",
         "refs": [
-          "triage",
-          "smi"
+          "triage"
         ],
         "related": [
           "13",
           "31",
           "48",
+          "63",
+          "64",
           "74",
           "79",
-          "119",
-          "120",
-          "154"
+          "92",
+          "94",
+          "95"
         ],
         "next": [
           "triage-xid",
-          "reset",
-          "diag"
+          "diag",
+          "13",
+          "network",
+          "collect"
+        ],
+        "steps": [
+          [
+            "图 1：GPU 分流流程图（Xid 消息、监控问题与系统问题）",
+            "按事件通知来源（Xid 消息、系统监控告警或系统级故障）分三条路径启动初始分流。"
+          ],
+          [
+            "图 2：GPU 分流流程图（用户报告错误）",
+            "当用户直接反馈作业异常、报错或性能下降时，先排除 Xid 与 DCGM 诊断问题，再进入应用侧排查。"
+          ],
+          [
+            "图 3：GPU 分流流程图（调试应用程序）",
+            "确认硬件与基础诊断无异常后，按可复现性、标准 NGC 软件栈验证与节点范围定位应用或性能问题。"
+          ]
         ],
         "figures": [
           {
             "id": "triage-fig1",
             "step": 0,
-            "caption": "故障分类"
+            "caption": "图 1：GPU 分流流程图（Xid 消息、系统监控与系统问题）"
           },
           {
             "id": "triage-fig2",
             "step": 1,
-            "caption": "相关 Xid"
+            "caption": "图 2：GPU 分流流程图（用户报告错误）"
           },
           {
             "id": "triage-fig3",
             "step": 2,
-            "caption": "维护阶段"
+            "caption": "图 3：GPU 分流流程图（调试应用程序）"
           }
         ]
       },
       {
-        "id": "xid-intro",
-        "group": "日志分析",
-        "title": "Xid 日志格式",
-        "sub": "错误编号与设备标识",
-        "scope": "Xid 是 NVIDIA 驱动报告的事件编号。同一编号可能对应多种原因。",
-        "steps": [
-          [
-            "事件来源",
-            "GPU 驱动报告 Xid，NVSwitch 报告 SXid。两类事件的编号分别定义。"
-          ],
-          [
-            "日志字段",
-            "PCI 地址标识设备，冒号后的数字为 Xid 编号。进程 ID、通道号、链路号和状态字随错误类型而异。"
-          ],
-          [
-            "后续记录",
-            "异常地址、固件任务号或恢复操作可能另起一行。按设备地址和时间核对这些字段。"
-          ]
-        ],
+        "id": "collect",
+        "group": "GPU 调试指南",
+        "title": "报告 GPU 问题",
+        "sub": "向系统供应商收集与提交诊断数据",
+        "scope": "在系统发生问题后使用通用工具收集数据，对本地系统支持团队和系统供应商开展节点分流均有帮助。",
         "refs": [
-          "xid_intro",
-          "fm"
-        ],
-        "related": [
-          "45",
-          "74",
-          "154"
-        ],
-        "next": [
-          "xid-working",
-          "fabric"
-        ]
-      },
-      {
-        "id": "xid-working",
-        "group": "日志分析",
-        "title": "重复记录与故障复发",
-        "sub": "日志来源与时间戳",
-        "scope": "同一条内核消息可能同时出现在 dmesg 和系统日志中。统计故障次数时需区分重复采集和再次报错。",
-        "steps": [
-          [
-            "时间基准",
-            "内核时间戳通常表示启动后的秒数。用两份日志中相同的事件校对时间。不同启动周期的时间戳不能直接比较。"
-          ],
-          [
-            "重复记录",
-            "核对设备、进程、任务号、故障地址和相邻消息的顺序。仅编号相同或发生在同一秒，不足以判定重复。"
-          ],
-          [
-            "故障复发",
-            "若两次报错之间设备已复位、主机已重启或作业已恢复运行，应分别核查两次事件，保留各自的原文行号。"
-          ]
-        ],
-        "refs": [
-          "xid_working",
-          "initial"
-        ],
-        "related": [
-          "45",
-          "119",
-          "120",
-          "154"
-        ],
-        "next": [
-          "triage-xid",
-          "gsp",
-          "collect"
-        ],
-        "tables": [
-          {
-            "title": "GSP 日志示例",
-            "head": [
-              "记录",
-              "判断依据"
-            ],
-            "rows": [
-              [
-                "两份日志均有 Xid 120",
-                "若设备、时间、任务号及相邻记录一致，按一次事件统计，保留两处来源。"
-              ],
-              [
-                "同一 GPU 先报告 120，随后报告 154",
-                "若时间连续，分别记录执行异常和恢复操作。"
-              ],
-              [
-                "作业恢复后再次出现 Xid 120",
-                "按新的事件检查，比较两次异常的任务号和地址。"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "id": "xid-catalog",
-        "group": "日志分析",
-        "title": "NVLink 寄存器解码",
-        "sub": "Xid 144–150",
-        "scope": "按 Ctrl+K 打开 Xid 目录，输入错误编号，选择「查看解码表」。使用故障发生时的驱动版本。",
-        "steps": [
-          [
-            "选择掩码",
-            "R575 之前使用 V1，子码取 IntrInfo[9:5]。从 R575 开始使用 V2，子码取 IntrInfo[6:0]。"
-          ],
-          [
-            "核对状态位",
-            "将 IntrInfo 与掩码逐位比较，忽略标为短横线的位。再检查 ErrorStatus 中已置位的项目。"
-          ],
-          [
-            "多个匹配项",
-            "若同时匹配多项，保留原始寄存器值及各项结果。缺少驱动版本或状态值时，不指定唯一子码。"
-          ]
-        ],
-        "refs": [
-          "catalog",
+          "triage",
           "xid_working"
         ],
-        "related": [
-          "144",
-          "145",
-          "146",
-          "147",
-          "148",
-          "149",
-          "150",
-          "154"
-        ],
+        "related": [],
         "next": [
-          "fabric",
-          "triage-xid"
+          "triage-xid",
+          "diag"
+        ],
+        "steps": [
+          [
+            "收集基础配置与问题描述",
+            "向系统供应商收集数据时应包含：\n• 基本系统配置，例如操作系统和驱动信息。\n• 清晰的问题描述，包括描述该问题的关键日志消息。\n• 已执行的调试步骤列表。\n• 上述关键消息所在日志文件的完整内容。"
+          ],
+          [
+            "收集工具日志与诊断输出",
+            "• nvidia-bug-report.sh 的输出文件。\n• HGX 系统的 Fabric Manager 日志文件。\n• DCGM 诊断日志。"
+          ],
+          [
+            "补充用户应用程序信息并提交工单",
+            "• 若问题与用户应用程序相关，尽可能提供应用程序性质的详细信息（ISV 代码、框架、版本号等）及源代码链接（如条件允许）。\n• 向系统供应商提交支持工单。"
+          ]
+        ],
+        "commands": [
+          {
+            "title": "以 root 权限运行 nvidia-bug-report.sh",
+            "code": "sudo nvidia-bug-report.sh",
+            "note": "输出为单个压缩文本文件 nvidia-bug-report.log.gz。脚本通常很快完成，极少数情况下可能较慢，最多可等待一小时。"
+          },
+          {
+            "title": "采集命令挂起时的替代参数",
+            "code": "nvidia-bug-report.sh --safe-mode --extra-system-data",
+            "note": "当常规运行持续挂起时使用该参数组合收集替代日志，以避开调试收集过程中常见的挂起原因。"
+          }
         ]
       },
       {
         "id": "triage-xid",
-        "group": "故障排查",
-        "title": "Xid 事件关联",
-        "sub": "错误、通道清理与恢复通知",
-        "scope": "同一故障可能产生多条 Xid。需结合设备、时间和作业状态判断各条记录之间的关系。",
-        "steps": [
-          [
-            "核对设备与时间",
-            "确认事件属于同一启动周期。核对 GPU UUID、PCI 地址、进程和通道，排除重复采集的记录。"
-          ],
-          [
-            "确定事件顺序",
-            "从 Xid 45 或 154 向前查找相关错误。没有 Xid 154 时，可结合内存修复记录、作业退出码和设备状态判断。"
-          ],
-          [
-            "记录判断依据",
-            "保留相关行号、时间和设备标识。若缺少端口映射或时间戳，注明哪些事件之间的关系尚未确认。"
-          ]
-        ],
+        "group": "GPU 调试指南",
+        "title": "理解 Xid 消息（表 1）",
+        "sub": "数据中心部署最常见的 Xid 消息与建议步骤",
+        "scope": "《XID Errors》文档列出了各类 Xid 错误及潜在原因。数据中心部署中最常见的 Xid 消息及建议操作列于下方官方表 1。",
         "refs": [
-          "catalog",
-          "triage"
+          "triage",
+          "xid_intro",
+          "dpr",
+          "mem_containment",
+          "fm"
         ],
         "related": [
           "13",
           "31",
           "45",
           "48",
+          "61",
+          "62",
           "63",
           "64",
+          "74",
           "79",
+          "92",
           "94",
           "95",
+          "123"
+        ],
+        "next": [
+          "reset",
+          "48",
+          "diag",
+          "collect"
+        ],
+        "steps": [
+          [
+            "对照表 1 处理数据中心常见 Xid",
+            "下方表 1 给出 GPU Node Triage 中的常见 Xid 说明与建议操作。完整条目及租户指引见《XID Errors》与「使用 Xid 目录分析错误」。"
+          ],
+          [
+            "显存错误与架构特性说明",
+            "Xid 48、63、64、92、94 和 95 与 GPU 显存错误有关。A100 之前的 NVIDIA GPU 支持动态页面退役（Dynamic Page Retirement）；NVIDIA A100 及后续 GPU 引入了新的显存错误恢复特性，可提升容错能力并避免影响未受波及的应用程序。"
+          ],
+          [
+            "NVSwitch SXid 消息说明",
+            "针对 NVSwitch 的问题还会记录 SXid 消息。视严重程度（致命 fatal 与非致命 non-fatal）及受影响端口而定，错误可能会中止正在运行的 CUDA 作业并阻止启动新的 CUDA 作业，详情参阅《Fabric Manager User Guide》。"
+          ]
+        ],
+        "extracts": [
+          "13",
+          "31",
+          "45",
+          "48",
+          "62",
+          "63",
+          "64",
+          "74",
+          "79",
+          "92",
+          "94",
+          "95"
+        ],
+        "table": {
+          "title": "表 1：数据中心部署常见 Xid 消息与建议操作（GPU Node Triage）",
+          "head": [
+            "Xid",
+            "说明",
+            "建议操作"
+          ],
+          "rows": [
+            [
+              "13",
+              "图形引擎异常（Graphics Engine Exception）",
+              "运行 DCGM 诊断和现场诊断，确认问题是否与硬件有关。若无关，参照《XID Errors》指引调试用户应用程序；若仍未解决，参阅「报告 GPU 问题」。"
+            ],
+            [
+              "31",
+              "疑似硬件问题（Suspected Hardware Problems）",
+              "联系硬件供应商，由其执行硬件诊断流程。"
+            ],
+            [
+              "45",
+              "通道抢占式清理（Robust Channel Preemptive Removal）",
+              "无需操作，仅作信息提示，表示受其他故障波及而清理的通道。在 A100 上，当 Fabric Manager（FM）与 GPU 运行于同一操作系统环境且 FM 意外退出时，此错误可能单独出现；其余情况下可作为提示信息安全忽略。"
+            ],
+            [
+              "48",
+              "双比特 ECC 错误（Double Bit ECC Error）",
+              "若 Xid 48 后伴随 Xid 63 或 64：排空／隔离（drain/cordon）节点，等待所有工作完成后复位上报该 Xid 的 GPU（参阅复位能力与限制）。若未伴随 Xid 63 或 64：参阅「运行现场诊断」收集更多调试信息，并按显存 RMA 策略评估。"
+            ],
+            [
+              "61",
+              "PMU 断点（PMU Breakpoint）",
+              "按「报告 GPU 问题」提交信息，并复位上报该 Xid 的 GPU（参阅复位能力与限制）。"
+            ],
+            [
+              "62",
+              "PMU 停止运行错误（PMU Halt Error）",
+              "按「报告 GPU 问题」提交信息，并复位上报该 Xid 的 GPU（参阅复位能力与限制）。"
+            ],
+            [
+              "63",
+              "旧架构 GPU：ECC 页面退役记录事件\nA100：行重映射记录事件",
+              "旧架构 GPU：若关联 Xid 48，排空／隔离节点，等待所有工作完成后复位上报该 Xid 的 GPU；若未关联 Xid 48，则源于单比特错误，系统可照常运行直至合适时间重启。\nA100：若关联 Xid 94，需重启遇到错误的应用程序，其余应用程序可照常运行，直至合适时间复位 GPU 或重启以激活行重映射。"
+            ],
+            [
+              "64",
+              "旧架构 GPU：ECC 页面退役记录失败\nA100：行重映射记录失败",
+              "旧架构 GPU：密切监控节点；若无关联 Xid 48 则源于单比特错误，由于记录失败须立即复位上报错误的 GPU，若错误持续则排空、分流并报告 GPU 问题。\nA100：由于发生记录失败，应立即重启节点；若错误持续，排空、分流并参阅「报告 GPU 问题」及行重映射失败 RMA 策略。"
+            ],
+            [
+              "74",
+              "NVLink 错误（NVLink Error）",
+              "提取 Xid 错误消息中的 7 个十六进制字段，查看第 1 个 DWORD（从最低有效位 LSB 起算）：\n• bit 4 或 5：很可能是涉及 ECC／奇偶校验的硬件问题，同一链路出现超过 2 次时提交缺陷报告。\n• bit 21 或 22：通道信号完整性（SI）临界问题；若有伴随错误先按伴随错误处理，否则检查链路机械连接。\n• bit 8、9、12、16、17、24、28：可能是硬件问题；检查链路机械连接并在需要现场处理时重新插拔，问题持续时运行诊断。"
+            ],
+            [
+              "79",
+              "GPU 已从总线掉线（GPU has fallen off the bus）",
+              "排空节点，并参阅「报告 GPU 问题」。"
+            ],
+            [
+              "92",
+              "单比特 ECC 错误发生率过高（High single-bit ECC error rate）",
+              "参阅「运行现场诊断」收集更多调试信息，并参照显存错误超限 RMA 指引评估。"
+            ],
+            [
+              "94",
+              "发生受控 ECC 错误（Contained ECC error，A100 及后续架构）",
+              "需重启遇到该错误的应用程序；系统上的所有其他应用程序可继续照常运行，直至合适时间复位 GPU 或重启使行重映射生效。"
+            ],
+            [
+              "95",
+              "发生未受控 ECC 错误（Uncontained ECC error，A100 及后续架构）",
+              "若已启用 MIG：排空其他 GPU 实例上的工作，等待全部工作完成后复位上报该 Xid 的 GPU。若未启用 MIG：由于发生不可纠正的未受控 ECC 错误，应立即重启节点；若错误持续，排空、分流并参阅「报告 GPU 问题」。"
+            ],
+            [
+              "123",
+              "SPI PMU RPC 写入失败（SPI PMU RPC write fail）",
+              "报告 GPU 问题，并复位上报该 Xid 的 GPU（参阅《Fabric Manager User Guide》中的 GPU 复位能力与限制说明）。"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "reset",
+        "group": "GPU 调试指南",
+        "title": "GPU、虚拟机与系统复位能力及限制",
+        "sub": "nvidia-smi 复位前提与各平台支持矩阵",
+        "scope": "触发一块或多块 GPU 的复位可用于清除 GPU 硬件与软件状态，避免原本需要整机重启的情况（通常在发生双比特 ECC 错误后很有用）。",
+        "refs": [
+          "triage",
+          "smi",
+          "fm"
+        ],
+        "related": [
+          "48",
+          "61",
+          "62",
+          "63",
+          "64",
+          "94",
+          "95",
+          "109",
+          "110",
           "119",
           "120",
+          "123",
+          "136",
+          "140",
           "154"
         ],
         "next": [
+          "triage-xid",
           "48",
-          "pci",
-          "gsp",
-          "reset"
+          "collect"
         ],
-        "branches": [
+        "steps": [
+          [
+            "nvidia-smi 手册页复位要求",
+            "可选的 -i 参数用于指定一块或多块目标设备；若不加此选项，将复位系统中的所有 GPU。该操作需要 root 权限。目标设备上不能有任何正在使用设备的应用程序（例如 CUDA 应用程序、X Server 等图形应用程序，或其他 nvidia-smi 实例等监控程序）。"
+          ],
+          [
+            "按架构、Fabric Manager 状态与虚拟化模式核对限制",
+            "执行复位前，对照下方官方能力与限制矩阵核对裸金属、同一虚拟机包含全部设备，以及共享 NVSwitch 虚拟化（GPU 与交换芯片位于不同虚拟机）的处置方式。"
+          ]
+        ],
+        "table": {
+          "title": "GPU / VM / 系统复位能力与限制矩阵",
+          "head": [
+            "平台与架构",
+            "FM 状态",
+            "裸金属",
+            "虚拟化（所有设备在同一 VM）",
+            "共享 NVSwitch 虚拟化（GPU 与交换芯片在不同 VM）"
+          ],
+          "rows": [
+            [
+              "NVIDIA Ampere 及更新架构（直连 NVLink）",
+              "不适用",
+              "支持单块 GPU 独立复位；也可不指定 -i 复位全部 GPU。",
+              "虚拟机内不支持 GPU 复位；请重启虚拟机。",
+              "不适用"
+            ],
+            [
+              "NVIDIA Ampere 架构 + NVSwitch",
+              "运行中（Running）",
+              "支持单块 GPU 独立复位；复位过程中，Fabric Manager（FM）会自动同步复位对应的 NVSwitch 侧链路。",
+              "虚拟机内不支持 GPU 复位；请重启虚拟机。",
+              "重启仅含 GPU 的虚拟机；服务虚拟机（Service VM）流程应通过与 FM 通信确保正确复位 NVSwitch 链路。"
+            ],
+            [
+              "NVIDIA Ampere 架构 + NVSwitch",
+              "未运行（NOT Running）",
+              "不支持单块 GPU 独立复位；须一并复位通过 NVLink 互连的全部 GPU 与 NVSwitch。",
+              "虚拟机内不支持 GPU 复位；请重启虚拟机。",
+              "—"
+            ],
+            [
+              "Hopper 及更新架构 + NVSwitch",
+              "不适用",
+              "无论 FM 状态如何，均支持单块或多块 GPU 独立复位；也可不指定 -i 复位全部 GPU 与 NVSwitch。",
+              "虚拟机内能否复位取决于管理程序（Hypervisor）授予该 VM 的权限；若未授权，请重启虚拟机。",
+              "虚拟机内能否复位取决于管理程序（Hypervisor）授予该 VM 的权限；若未授权，请重启虚拟机。"
+            ]
+          ]
+        },
+        "commands": [
           {
-            "label": "13 + 31",
-            "title": "图形引擎异常与内存访问错误",
-            "code": "31",
-            "text": "检查 Xid 13 和 31 是否来自同一进程和通道。若故障地址与调用栈一致，检查对应的内存访问。",
-            "extra": ""
-          },
-          {
-            "label": "48 + 63",
-            "title": "ECC 错误与修复记录",
-            "code": "63",
-            "text": "核对 Xid 48 与 63 的设备和时间。若两者关联，分别记录错误及修复状态，避免重复统计。",
-            "extra": ""
-          },
-          {
-            "label": "79 + 45",
-            "title": "设备失联与通道清理",
-            "code": "79",
-            "text": "若 Xid 45 出现在同一 GPU 的 Xid 79 之后，检查作业是否因设备失联而退出。",
-            "extra": ""
-          },
-          {
-            "label": "120 + 154",
-            "title": "GSP 异常与恢复操作",
-            "code": "154",
-            "text": "Xid 120 记录 GSP 执行异常。若同一 GPU 随后报告 Xid 154，按记录中的恢复操作检查设备状态。",
-            "extra": ""
+            "title": "复位指定 GPU（root）",
+            "code": "sudo nvidia-smi --gpu-reset -i 0",
+            "note": "将 0 替换为目标 GPU 的序号、UUID 或 PCI 总线地址；省略 -i 会复位全部 GPU。"
           }
         ]
       },
       {
-        "id": "pci",
-        "group": "故障排查",
-        "title": "PCIe 设备失联",
-        "sub": "GPU 掉卡、Xid 79 与 AER",
-        "scope": "GPU 失联后，nvidia-smi 可能无法列出该设备。可从故障前的内核日志和设备清单确认其位置。",
-        "steps": [
-          [
-            "确认失联设备",
-            "根据 Xid 79 中的 PCI 地址，查找此前记录的 GPU UUID。三卡示例中可搜索 c1:00.0 查看对应记录。"
-          ],
-          [
-            "检查上游端口",
-            "在「连接拓扑」中确认 GPU 所连接的端口，检查 PCIe AER、DPC 和链路重新训练记录。若同一交换芯片下的多个设备同时失联，检查公共上游链路。"
-          ],
-          [
-            "检查供电与维护记录",
-            "核对故障时的电源、温度告警和维护操作。仅凭 Xid 79 无法确定故障部件是 GPU、插槽还是上游设备。"
-          ]
-        ],
+        "id": "diag",
+        "group": "GPU 调试指南",
+        "title": "运行 DCGM 诊断与现场诊断",
+        "sub": "生产环境节点健康评估与 RMA 前置工具",
+        "scope": "DCGM 是面向生产环境的系统级工具，提供诊断测试以评估节点健康状况与集群就绪度；现场诊断（Field Diagnostics）则是判定 GPU 健康的权威工具。",
         "refs": [
-          "smi",
-          "triage"
+          "triage",
+          "dcgm"
         ],
         "related": [
-          "32",
-          "54",
-          "79",
-          "80",
-          "167"
+          "13",
+          "31",
+          "48",
+          "92"
         ],
         "next": [
-          "start",
           "collect",
-          "reset"
+          "health"
         ],
-        "extracts": [
-          "79"
+        "steps": [
+          [
+            "选择 DCGM 诊断测试套件（-r）",
+            "DCGM 诊断通过 --run（-r）参数提供适用于大多数系统的默认测试套件：1（短测试 short）、2（中等测试 medium）和 3（长测试 long）。若需对系统进行充分压力测试，使用长测试（-r 3），耗时约 30 分钟；其他级别可用作作业启动前的上线检查或系统 prolog 校验。"
+          ],
+          [
+            "处理 DCGM 发现的问题",
+            "当 DCGM 诊断发现问题时应尝试予以解决：配置类问题可通过运维命令修正，DCGM 通常会给出排查起点提示；若测试发现 GPU 或 NVSwitch 互连网络（若存在）运行异常，请检查节点及节点配置是否存在反常之处。"
+          ],
+          [
+            "运行现场诊断（Running Field Diagnostics）",
+            "现场诊断（Field diagnostic）是 NVIDIA 用于判定 GPU 健康状况的权威、全面工具，通常在启动硬件返修（RMA）流程前必须运行。请联系系统供应商了解何时、是否以及如何运行该工具。"
+          ]
         ],
         "commands": [
           {
-            "title": "查看 PCIe 拓扑",
-            "code": "lspci -D -t",
-            "note": "适用于安装了 pciutils 的 Linux 系统。已失联的设备可能不在列表中。"
+            "title": "运行完整压力级别的 DCGM 诊断",
+            "code": "dcgmi diag -r 3",
+            "note": "长测试耗时约 30 分钟；如需结构化结果可附加 -j 输出 JSON。"
           }
         ]
       },
       {
-        "id": "fabric",
-        "group": "故障排查",
-        "title": "NVLink 与 NVSwitch 故障",
-        "sub": "端口映射与跨卡关联",
-        "scope": "多张 GPU 同时报错时，需要确认设备之间的实际连接和错误发生的先后顺序。",
+        "id": "network",
+        "group": "GPU 调试指南",
+        "title": "网络测试",
+        "sub": "NVIDIA / nccl-tests · 节点对测试与多轨隔离",
+        "scope": "可使用 NCCL 性能测试套件（NVIDIA/nccl-tests）测试网络吞吐性能与延迟。",
+        "refs": [
+          "triage",
+          "nccl"
+        ],
+        "related": [],
+        "next": [
+          "health",
+          "13",
+          "collect"
+        ],
         "steps": [
           [
-            "确认端口映射",
-            "核对 GPU UUID、本端链路号、交换机 GUID 和端口号。推算的连接需另行验证。端口编号相同不能证明两端相连。"
+            "使用 all_reduce_perf 进行节点成对测试",
+            "all_reduce_perf 非常适合评估节点组之间的网络性能。相同拓扑下的节点成对（Pairwise）测试应当测得一致的性能表现。发现某对节点偏慢时，将该节点对分别与其他节点重新组合复测，以隔离问题节点。在多轨（Multi-rail）网络拓扑中，还可将测试隔离到特定网络轨道，以确定存在问题的具体网络接口。"
           ],
           [
-            "检查链路两端",
-            "直连时比较两张 GPU 的 Xid 和错误计数。经过 NVSwitch 时，同时检查 SXid、交换端口状态及 Fabric Manager 注册日志。"
-          ],
-          [
-            "检查公共故障源",
-            "核对供电、PCIe 上游链路和主机维护记录。若只有时间相近这一项依据，无法确认故障传播方向。"
+            "建立投产前性能基线",
+            "建议在系统正式投入生产前运行网络测试并记录实测性能，作为日后对比的基线。不同节点组的性能可能因系统网络拓扑而异，可与网络供应商或架构师确认预期应达到的性能指标。"
           ]
-        ],
-        "refs": [
-          "fm",
-          "catalog",
-          "smi"
-        ],
-        "related": [
-          "74",
-          "121",
-          "136",
-          "137",
-          "144",
-          "145",
-          "146",
-          "147",
-          "148",
-          "149",
-          "150",
-          "155"
-        ],
-        "next": [
-          "xid-catalog",
-          "network",
-          "collect"
         ],
         "commands": [
           {
-            "title": "查看 GPU 连接矩阵",
-            "code": "nvidia-smi topo -m",
-            "note": "矩阵显示设备间的连接类型，不能据此确定物理端口号。"
-          },
-          {
-            "title": "查询 NVLink 状态",
-            "code": "nvidia-smi nvlink -s",
-            "note": "未连接或处于休眠状态的链路也可能显示为非活动。"
+            "title": "单节点 8 GPU · nccl-tests 官方示例",
+            "code": "./build/all_reduce_perf -b 8 -e 128M -f 2 -g 8",
+            "note": "消息大小从 8 B 倍增至 128 MiB；跨节点测试需使用启用 MPI（MPI=1）构建的版本。"
           }
-        ]
-      },
-      {
-        "id": "gsp",
-        "group": "故障排查",
-        "title": "GSP 超时与执行异常",
-        "sub": "Xid 119、120、154",
-        "scope": "Xid 119 表示驱动等待 GSP 响应超时。Xid 120 表示 GSP 执行固件任务时发生异常。两者可以单独出现。",
-        "steps": [
-          [
-            "检查错误字段",
-            "对于 Xid 119，记录 RPC 编号和等待时间。对于 Xid 120，记录异常类型、任务号和程序计数器（PC）。"
-          ],
-          [
-            "确认受影响的设备",
-            "若多张 GPU 同时超时，检查主机调度和 PCIe 日志。若同一任务反复触发异常，比较出错地址、驱动和 GSP 固件版本。"
-          ],
-          [
-            "确认恢复要求",
-            "检查同一 GPU 后续的 Xid 154。设备仍可访问时，使用 nvidia-smi -q 查询当前恢复操作。"
-          ]
-        ],
-        "refs": [
-          "xid_working",
-          "smi"
-        ],
-        "related": [
-          "62",
-          "119",
-          "120",
-          "154",
-          "169"
-        ],
-        "next": [
-          "xid-working",
-          "reset",
-          "collect"
-        ],
-        "extracts": [
-          "119",
-          "120"
         ]
       },
       {
         "id": "13",
-        "group": "故障排查",
-        "title": "CUDA 应用异常",
-        "sub": "Xid 13、31 与内存访问",
-        "scope": "应用异常可由无效指令、非法内存访问或并发操作引起。调试应在独立的测试环境中进行。",
-        "steps": [
-          [
-            "复现故障",
-            "记录输入尺寸、随机种子、并行规模和软件版本。使用单进程、单 GPU 复测，再逐步增加并发量。"
-          ],
-          [
-            "定位出错指令",
-            "使用 Compute Sanitizer 的 memcheck 检查内存访问。若程序包含行号信息，可使用 CUDA-GDB 定位出错的源代码。"
-          ],
-          [
-            "比较测试结果",
-            "在另一张 GPU 上运行相同输入，再更换输入复测原 GPU。可使用 Nsight Systems 检查任务时序，使用 Nsight Compute 分析指定内核。"
-          ]
-        ],
+        "group": "GPU 调试指南",
+        "title": "调试应用程序与性能分析",
+        "sub": "CUDA-GDB、Compute Sanitizer 与 Nsight 工具",
+        "scope": "调试应用程序通常需要将调试器附加到用户应用程序上，尽可能完整地收集直至应用程序崩溃前的数据。",
         "refs": [
-          "sanitizer",
+          "triage",
+          "best",
           "cudagdb",
+          "sanitizer",
           "systems",
           "compute"
         ],
@@ -542,867 +506,254 @@
           "31",
           "32",
           "43",
+          "68",
           "69",
-          "109",
+          "80",
           "137"
         ],
         "next": [
-          "triage-xid",
+          "triage",
           "diag",
           "collect"
         ],
-        "extracts": [
-          "13",
-          "31"
-        ],
-        "commands": [
-          {
-            "title": "查看 Compute Sanitizer 参数",
-            "code": "compute-sanitizer --help",
-            "note": "调试工具可能改变执行时间，建议在测试环境中复现。"
-          }
-        ]
-      },
-      {
-        "id": "48",
-        "group": "故障排查",
-        "title": "ECC 错误与显存修复",
-        "sub": "Xid 48、63、64、94、95",
-        "scope": "Xid 48 表示发生不可纠正的 ECC 错误。错误位置、影响范围和修复结果可能分别记录在其他 Xid 中。",
         "steps": [
           [
-            "确定错误位置",
-            "比较 DRAM 和 SRAM 的 ECC 计数。部分驱动使用 Xid 171 标识 DRAM，使用 Xid 172 标识 SRAM。比较易失计数时，需核对驱动是否重新加载。"
+            "使用调试器定位崩溃来源",
+            "导致应用程序崩溃的问题可能与系统软件有关，但直接调试目标进程是查明崩溃位置及判断能否在应用程序侧解决的最快方式。调试器收集的数据也可供 NVIDIA 用于进一步排查系统软件问题。"
           ],
           [
-            "确认影响范围",
-            "Xid 94 表示错误已隔离，检查受影响的应用。Xid 95 表示其他作业也可能受影响。若出现 Xid 140 或设备仍异常，暂停分配新作业。"
+            "使用 CUDA-GDB 与 Compute Sanitizer",
+            "CUDA-GDB 是 NVIDIA 面向 Linux 和 QNX 环境的 CUDA 应用程序调试工具，支持开发人员在不引入模拟或仿真环境差异的情况下直接调试真实运行的应用。针对疑似用户编程引起的非法访存等问题，《XID Errors》同时推荐使用 Compute Sanitizer 的 memcheck 工具。"
           ],
           [
-            "检查修复状态",
-            "按 GPU 型号检查页退役或行重映射（Row Remapping）。Xid 63 表示修复信息已记录，仍需检查是否待生效。Xid 64 表示记录失败。"
+            "使用 Nsight 分析性能瓶颈",
+            "若问题与性能相关，可使用 Nsight Systems 或 Nsight Compute 等性能分析器了解应用程序的性能特征与瓶颈所在。系统软件的变更同样可能导致应用程序性能改变，因此即使应用程序代码本身未做修改，对其进行性能剖析仍是重要步骤。剖析数据能够凸显 CPU、存储或 GPU 上的性能问题，帮助定位瓶颈源头。"
           ]
-        ],
-        "refs": [
-          "mem_containment",
-          "mem_remap",
-          "mem_sram",
-          "dpr"
-        ],
-        "related": [
-          "48",
-          "63",
-          "64",
-          "92",
-          "94",
-          "95",
-          "140",
-          "156",
-          "157",
-          "168",
-          "171",
-          "172"
-        ],
-        "next": [
-          "mem-rma",
-          "reset",
-          "health"
         ],
         "extracts": [
-          "48",
-          "63",
-          "64",
-          "94",
-          "95",
-          "140"
-        ],
-        "tables": [
-          {
-            "title": "八卡示例 · GPU 5",
-            "head": [
-              "记录",
-              "检查方法"
-            ],
-            "rows": [
-              [
-                "多条 Xid 48",
-                "核对事件时间和原始行号，排除不同日志来源中的重复记录。"
-              ],
-              [
-                "同一 GPU 出现 Xid 63",
-                "检查与 Xid 48 的时间关系，确认修复信息是否已记录。"
-              ],
-              [
-                "累计 ECC 计数变化",
-                "确认两份报告的 UUID、错误类型及计数范围一致，再计算差值。"
-              ]
-            ]
-          }
-        ],
-        "commands": [
-          {
-            "title": "查询 ECC 计数",
-            "code": "nvidia-smi -q -d ECC",
-            "note": "记录采样时间和 UUID。设备不支持的字段不能按零计算。"
-          }
-        ]
-      },
-      {
-        "id": "mem-rma",
-        "group": "故障排查",
-        "title": "显存故障与送修",
-        "sub": "退役页、重映射与 SRAM 阈值",
-        "scope": "送修条件取决于设备型号及供应商的保修政策。单条 Xid 或累计错误数不足以判定需要更换 GPU。",
-        "steps": [
-          [
-            "显存修复记录",
-            "对支持页退役的型号，记录退役页数和待退役状态。对支持行重映射的型号，记录重映射次数和备用行余量。"
-          ],
-          [
-            "修复结果",
-            "分别记录待生效和失败标志。对于 SRAM 错误，另行记录错误类型和阈值状态。"
-          ],
-          [
-            "送修资料",
-            "提供故障前后同一 GPU 的采样时间、错误计数、负载和诊断结果，注明维护后是否再次发生。"
-          ]
-        ],
-        "refs": [
-          "mem_rma",
-          "mem_remap",
-          "mem_sram",
-          "dpr"
-        ],
-        "related": [
-          "48",
-          "63",
-          "64",
-          "92",
-          "140",
-          "156",
-          "157",
-          "171",
-          "172"
-        ],
-        "next": [
-          "health",
-          "collect"
-        ],
-        "commands": [
-          {
-            "title": "查询行重映射状态",
-            "code": "nvidia-smi -q -d ROW_REMAPPER",
-            "note": "此查询要求设备及驱动支持行重映射。"
-          },
-          {
-            "title": "查询退役页",
-            "code": "nvidia-smi -q -d PAGE_RETIREMENT",
-            "note": "检查退役原因及是否有待处理的页面。"
-          }
-        ]
-      },
-      {
-        "id": "network",
-        "group": "故障排查",
-        "title": "NCCL 通信超时",
-        "sub": "节点内与跨节点通信",
-        "scope": "一个进程提前退出可能导致其他进程等待集合通信超时。应先检查各进程的应用日志。",
-        "steps": [
-          [
-            "确认首个异常进程",
-            "根据 rank 确认主机和 GPU，对照应用退出、设备报错和通信超时的时间。"
-          ],
-          [
-            "检查通信路径",
-            "节点内检查 PCIe、NVLink 和 NVSwitch。跨节点通信还需检查网卡错误计数及其上游 PCIe 端口。"
-          ],
-          [
-            "验证故障范围",
-            "在获准使用的空闲节点上运行 nccl-tests。固定消息大小，从单机双卡开始，每次只改变 GPU 组合或网络路径。"
-          ]
-        ],
-        "refs": [
-          "nccl",
-          "fm",
-          "smi"
-        ],
-        "related": [
-          "74",
-          "79",
-          "136",
-          "137",
-          "149",
-          "155"
-        ],
-        "next": [
-          "fabric",
-          "pci",
-          "diag"
-        ]
-      },
-      {
-        "id": "collect",
-        "group": "维护与验证",
-        "title": "诊断信息采集",
-        "sub": "内核日志与设备状态",
-        "scope": "复位、重启或清除计数器前，应保存故障时的日志和设备状态。",
-        "steps": [
-          [
-            "记录时间与环境",
-            "记录时区、启动时间和作业起止时间。Linux 系统可按现场规程使用 nvidia-bug-report.sh 采集诊断报告。"
-          ],
-          [
-            "补充相关日志",
-            "保存调度系统、带外管理控制器和交换机的同期记录。保留故障前后的连续日志及原始行号。"
-          ],
-          [
-            "提交前脱敏",
-            "保留原件，仅分享必要的副本。移除凭据、主机名、地址和个人信息。同一 SN 或 UUID 使用相同代号，便于核对设备关系。"
-          ]
-        ],
-        "refs": [
-          "initial",
-          "smi",
-          "fm"
-        ],
-        "related": [],
-        "next": [
-          "start",
-          "xid-working",
-          "health"
-        ],
-        "commands": [
-          {
-            "title": "查看本次启动的内核日志",
-            "code": "journalctl -k -b -o short-monotonic --no-pager",
-            "note": "适用于使用 systemd 且有日志读取权限的 Linux 环境。"
-          }
-        ]
-      },
-      {
-        "id": "reset",
-        "group": "维护与验证",
-        "title": "GPU 恢复操作",
-        "sub": "Xid 154、复位与重启",
-        "scope": "Xid 154 记录恢复操作的变化。实际维护前，需确认设备当前状态以及复位可能影响的其他 GPU 和作业。",
-        "steps": [
-          [
-            "查询当前状态",
-            "在 nvidia-smi -q 中查看 GPU Recovery Action，与同一 GPU 最近的 Xid 154 对照。旧记录可能已失效。"
-          ],
-          [
-            "确认复位范围",
-            "检查 MIG 实例、虚拟机、P2P 连接、监控进程和互连服务。部分平台要求同时复位多张 GPU。"
-          ],
-          [
-            "执行与验证",
-            "按维护规程取得批准，确认受影响的作业已退出。维护后核对 GPU 数量、设备状态和链路，并复测原作业。"
-          ]
-        ],
-        "refs": [
-          "smi",
-          "fm",
-          "persistence"
-        ],
-        "related": [
-          "46",
-          "79",
-          "95",
-          "109",
-          "119",
-          "120",
-          "154",
-          "158"
-        ],
-        "next": [
-          "health",
-          "diag",
-          "collect"
-        ],
-        "extracts": [
-          "154"
-        ],
-        "tables": [
-          {
-            "title": "GPU Recovery Action 字段说明",
-            "head": [
-              "字段值",
-              "处理方法"
-            ],
-            "rows": [
-              [
-                "None",
-                "当前无需执行恢复操作。检查作业是否正常。"
-              ],
-              [
-                "Drain P2P",
-                "暂停新作业，停止相关 GPU 的对等传输，再次查询恢复操作。"
-              ],
-              [
-                "Drain and Reset",
-                "暂停新作业，待现有作业结束后安排 GPU 复位。"
-              ],
-              [
-                "Reset",
-                "确认复位范围内的进程已退出，按平台规程复位 GPU。"
-              ],
-              [
-                "Bus Reset",
-                "确认总线复位影响的设备及进程，按平台规程执行总线复位。"
-              ],
-              [
-                "Reboot",
-                "安排节点操作系统重启。"
-              ],
-              [
-                "System Reboot",
-                "按平台要求安排系统重启。"
-              ],
-              [
-                "Recover IMEX Domain",
-                "核对受影响的 IMEX 域，按系统维护规程恢复该域。"
-              ]
-            ]
-          }
-        ],
-        "commands": [
-          {
-            "title": "查询 GPU 详细信息",
-            "code": "nvidia-smi -q",
-            "note": "查看 GPU Recovery Action 和进程列表。输出包含设备标识。"
-          }
-        ]
-      },
-      {
-        "id": "diag",
-        "group": "维护与验证",
-        "title": "GPU 诊断测试",
-        "sub": "DCGM 与应用复测",
-        "scope": "根据故障现象选择测试项目。压力测试、显存写入测试及独占设备的检查须在获准使用的空闲环境中进行。",
-        "steps": [
-          [
-            "测试条件",
-            "记录设备、负载、测试时长及中止条件。检查 GPU 清单和设备状态。"
-          ],
-          [
-            "DCGM 诊断",
-            "核对已安装的 DCGM 版本和诊断插件要求。保存各项结果，注明未执行的项目及原因。"
-          ],
-          [
-            "应用复测",
-            "使用故障发生时的输入和并发规模复测。短时诊断通过后，仍需观察原故障是否复发。"
-          ]
-        ],
-        "refs": [
-          "dcgm",
-          "smi",
-          "best"
-        ],
-        "related": [
           "13",
           "31",
-          "48",
-          "74",
-          "79"
-        ],
-        "next": [
-          "health",
-          "collect"
+          "137"
         ],
         "commands": [
           {
-            "title": "查看 DCGM 诊断参数",
-            "code": "dcgmi diag --help",
-            "note": "仅显示当前版本支持的参数，不执行诊断测试。"
-          },
-          {
-            "title": "列出 DCGM 管理的设备",
-            "code": "dcgmi discovery -l",
-            "note": "确认 hostengine 服务可用，核对设备数量及编号。"
+            "title": "使用 Compute Sanitizer memcheck 检查内存访问",
+            "code": "compute-sanitizer --tool memcheck ./your_app",
+            "note": "将 your_app 替换为可执行程序及参数；还支持 racecheck、initcheck 与 synccheck 工具。"
           }
         ]
       },
       {
         "id": "health",
-        "group": "维护与验证",
-        "title": "恢复后检查",
-        "sub": "设备状态与作业验证",
-        "scope": "恢复调度前，需确认设备可用、相关链路正常，且原作业可以运行。",
-        "steps": [
-          [
-            "设备清单",
-            "在「报告对比」中选择基准报告和当前报告。核对 GPU 数量、UUID 和启动时间。更换板卡后，按新 UUID 重新采集基准。"
-          ],
-          [
-            "运行状态",
-            "检查 GPU 恢复操作、可用显存、ECC 计数增量及链路宽度。比较计数时使用相同的统计范围。"
-          ],
-          [
-            "作业验证",
-            "记录复测结果、观察时长和异常复发时间。若已部署 DCGM 监控，可查询两次采样之间的指标变化。"
-          ]
-        ],
+        "group": "GPU 调试指南",
+        "title": "收集节点指标与事前预防检查",
+        "sub": "Best Practices · 时序监控与作业前后检查项",
+        "scope": "节点的运行与性能状况可通过系统指标推导；最佳做法是在系统问题影响用户作业之前将其提前捕获。",
         "refs": [
+          "best",
           "telemetry",
-          "dcgm",
-          "best"
-        ],
-        "related": [
-          "48",
-          "63",
-          "64",
-          "74",
-          "79",
-          "154"
-        ],
-        "next": [
-          "collect",
-          "mem-rma",
-          "diag"
-        ],
-        "tables": [
-          {
-            "title": "恢复检查记录",
-            "head": [
-              "检查项",
-              "记录内容",
-              "验证方法"
-            ],
-            "rows": [
-              [
-                "设备",
-                "GPU 数量、UUID",
-                "核对预期设备是否全部可见"
-              ],
-              [
-                "互连",
-                "端口、速率和链路状态",
-                "检查实际传输期间的错误计数"
-              ],
-              [
-                "作业",
-                "输入、运行时长和退出码",
-                "按原负载复测并记录未覆盖的场景"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "en": [
-      {
-        "id": "overview",
-        "group": "Log analysis",
-        "title": "Report overview",
-        "sub": "Device, time and impact",
-        "scope": "Confirm the host, boot interval and affected jobs. A report may include logs from more than one boot.",
-        "steps": [
-          [
-            "Check coverage",
-            "Compare collection time and device count in the overview. Mark the earliest and latest visible events if the report ends abruptly."
-          ],
-          [
-            "Separate records from incidents",
-            "Open a sequence in event analysis and inspect its context. One interruption can leave a fault, a cleanup and a recovery request."
-          ],
-          [
-            "Check the outcome",
-            "Match the timeline to scheduler records. Note job failure, retry outcome and whether the device could accept more work."
-          ]
-        ],
-        "refs": [
-          "gdg_overview",
-          "xid_intro"
+          "persistence",
+          "dcgm"
         ],
         "related": [],
         "next": [
-          "start",
-          "triage",
+          "diag",
+          "network",
           "collect"
-        ]
-      },
-      {
-        "id": "start",
-        "group": "Log analysis",
-        "title": "GPU identification",
-        "sub": "UUID, serial and PCI address",
-        "scope": "GPU indices and PCI addresses may change after a reboot or board replacement. Compare physical GPU UUIDs across reports.",
+        ],
         "steps": [
           [
-            "Start at the event",
-            "Open the line in event analysis. Record the full PCI address including domain, the boot and the process."
+            "通过带内与带外方式收集节点时序指标",
+            "收集系统指标的时间序列数据，可让管理员发现节点开始运行异常的迹象，或用于主动式系统维护。指标既可通过 DCGM Prometheus 插件（Kubernetes 环境提供容器化 DCGM）进行带内（in-band）采集，也可通过 IPMI 进行带外（out-of-band）采集，并存入时序数据库设置告警。"
           ],
           [
-            "Check durable identifiers",
-            "Verify the physical GPU UUID and serial in the device list. Keep MIG instances separate from their parent. A shared serial may cover multiple devices."
+            "建立关键温度与散热告警",
+            "• 进风口温度升高可能指示数据中心制冷异常或杂物堵塞风道。\n• GPU 温度与 GPU 显存温度过高会导致 GPU 降频及性能下降。"
           ],
           [
-            "Split conflicting histories",
-            "If an address has different UUIDs over time, build separate intervals. Leave ambiguous events at address level."
+            "在作业开始前与结束后捕获错误（Prolog / Epilog）",
+            "提前发现系统问题的最佳时机是在作业启动时通过 init-container 或 prolog 脚本，或在作业结束时通过 epilog 脚本执行检查，涵盖下方官方列出的 GPU 专项检查、NVSwitch 系统检查及非 GPU 基础设施检查。"
           ]
         ],
-        "refs": [
-          "initial",
-          "smi"
-        ],
-        "related": [
-          "45",
-          "79"
-        ],
-        "next": [
-          "triage",
-          "xid-working",
-          "pci"
-        ],
-        "commands": [
+        "tables": [
           {
-            "title": "List current device identities",
-            "code": "nvidia-smi --query-gpu=index,pci.bus_id,uuid,serial --format=csv",
-            "note": "This is a live view only. Redact identifiers before sharing."
-          }
-        ]
-      },
-      {
-        "id": "triage",
-        "group": "Log analysis",
-        "title": "Fault isolation",
-        "sub": "Job, device and communication errors",
-        "scope": "Select the symptom that matches the job status and device logs.",
-        "steps": [
-          [
-            "Symptoms",
-            "Compare job exit times with device logs to identify the first failure."
-          ],
-          [
-            "Error type",
-            "Check related Xids. For multiple GPUs, compare records at both ends of the link."
-          ],
-          [
-            "Recovery and verification",
-            "Check the current recovery action and repeat the affected workload after maintenance."
-          ]
-        ],
-        "refs": [
-          "triage",
-          "smi"
-        ],
-        "related": [
-          "13",
-          "31",
-          "48",
-          "74",
-          "79",
-          "119",
-          "120",
-          "154"
-        ],
-        "next": [
-          "triage-xid",
-          "reset",
-          "diag"
-        ],
-        "figures": [
-          {
-            "id": "triage-fig1",
-            "step": 0,
-            "caption": "Symptoms"
+            "title": "GPU 系统应收集的关键监控指标",
+            "head": [
+              "指标项",
+              "官方说明"
+            ],
+            "rows": [
+              [
+                "各电源模块（PSU）功率",
+                "Power draw of each power supply"
+              ],
+              [
+                "配电单元（PDU）功率与功率因数",
+                "Power draw at the PDU / PDU Power factor"
+              ],
+              [
+                "CPU 功率与温度",
+                "CPU Power, and CPU Temperature"
+              ],
+              [
+                "GPU 功率、核心温度、显存温度与时钟频率",
+                "GPU Power, GPU Temperature, GPU Memory Temperature and GPU clocks"
+              ],
+              [
+                "NVLink 指标",
+                "NVLink metrics"
+              ],
+              [
+                "节点风扇转速与进风口温度",
+                "Node Fan Speed / Inlet Temperature"
+              ]
+            ]
           },
           {
-            "id": "triage-fig2",
-            "step": 1,
-            "caption": "Related Xids"
-          },
-          {
-            "id": "triage-fig3",
-            "step": 2,
-            "caption": "Maintenance"
+            "title": "事前预防检查清单（Catching Errors Before They Occur）",
+            "head": [
+              "检查类别",
+              "检查内容"
+            ],
+            "rows": [
+              [
+                "GPU 专项检查",
+                "• 确认关键软件已加载：GPU 驱动、nv-peer-mem（用于 GPUDirect RDMA）、gdrdrv（用于 GDRCopy）、Fabric Manager（用于 HGX 系统）。\n• 确认节点 GPU 属性正确（GPU 数量、PCIe 链路速率、VBIOS 等）。\n• 确认驱动持久化设置正确（应通过 Persistence Daemon 控制驱动持久化）。"
+              ],
+              [
+                "NVSwitch 系统检查",
+                "• 确认 Fabric Manager 正在运行。\n• 确认 NVLink 互连拓扑正确。\n• 检查近期是否出现任何 Xid 错误。\n• 运行 dcgmi diag -r 2 快速检查系统软件与 GPU 功能。"
+              ],
+              [
+                "其他非 GPU 检查",
+                "• 检查所有网络链路均处于活动状态（可进一步校验预期链路速率、固件版本、PCIe 链路宽度等）。\n• 检查所有预期的文件系统挂载均已就绪。\n• 运行示例 CUDA 工作负载以确认节点环境配置正确。"
+              ]
+            ]
           }
         ]
       },
       {
         "id": "xid-intro",
-        "group": "Log analysis",
-        "title": "Xid log format",
-        "sub": "GPU, NVSwitch and host records",
-        "scope": "An Xid identifies a driver event. Several conditions may produce the same code.",
-        "steps": [
-          [
-            "Identify the reporter",
-            "Look up NVRM Xids and NVSwitch SXids separately even when the numbers coincide."
-          ],
-          [
-            "Extract fields",
-            "Start with PCI address and number. Add PID, channel, port and status as available. A kernel thread name may differ from the job."
-          ],
-          [
-            "Read adjacent lines",
-            "Following lines can supply an address, recovery state or port. Inspect context before grouping them."
-          ]
-        ],
+        "group": "Xid 错误指南",
+        "title": "Xid 与 SXid 消息简介",
+        "sub": "定义、适用范围与使用原则",
+        "scope": "本节源自《XID Errors — Introduction》，说明什么是 Xid 与 SXid 消息，以及如何将它们作为排障指引使用。",
         "refs": [
           "xid_intro",
-          "fm"
+          "fm",
+          "gdg_overview"
         ],
-        "related": [
-          "45",
-          "74",
-          "154"
-        ],
+        "related": [],
         "next": [
           "xid-working",
-          "fabric"
-        ]
+          "xid-catalog",
+          "triage-xid"
+        ],
+        "steps": [
+          [
+            "什么是 Xid 消息",
+            "Xid 消息是 NVIDIA 驱动输出到操作系统内核日志或事件日志中的错误报告。Xid 消息表明发生了一般性的 GPU 错误，最常见于驱动对 GPU 编程有误，或发送给 GPU 的命令发生损坏。这些消息可能指示硬件问题、NVIDIA 软件问题或用户应用程序问题。每条消息的含义在不同驱动版本间保持一致。"
+          ],
+          [
+            "什么是 SXid 消息",
+            "NVSwitch 的 NVIDIA 驱动通过与 Xid 类似的机制，在内核日志中报告与 NVSwitch 硬件相关的错误情况。这些“交换芯片 Xid”（Switch Xids，即 SXid）及其使用指引在《Fabric Manager User Guide》中单独记录。"
+          ],
+          [
+            "如何使用 Xid 消息",
+            "Xid 消息旨在用作调试指引。由于许多故障可能存在多种潜在根因，仅凭 Xid 编号本身并不总能直接确定问题根源。例如，某条 Xid 错误可能表明用户程序尝试访问无效内存；但理论上，PCIe 或帧缓冲区（FB）问题引起的内存数据损坏可能破坏任意命令，从而诱发几乎任何类型的错误。因此，应将 Xid 分类作为进一步调查每个问题的起点。"
+          ]
+        ],
+        "note": "官方说明：SXid 消息仅适用于 Hopper 及更早代际的 GPU 平台。"
       },
       {
         "id": "xid-working",
-        "group": "Log analysis",
-        "title": "Duplicate records and recurring faults",
-        "sub": "Log sources and timestamps",
-        "scope": "The same kernel message can appear in dmesg and the system journal. Compare the source records before counting failures.",
-        "steps": [
-          [
-            "Align clocks",
-            "Kernel seconds are boot-relative. Estimate wall-clock offset from shared neighbors. Keep separate boots and unknown zones apart."
-          ],
-          [
-            "Compare fingerprints",
-            "Check device, process, task, fault address and neighbor order. A shared second or Xid alone leaves two candidates."
-          ],
-          [
-            "Look for a boundary",
-            "A successful job, reset, reboot or new context warrants a fresh investigation. Retain separate source line numbers."
-          ]
-        ],
+        "group": "Xid 错误指南",
+        "title": "查看与分析 Xid 错误",
+        "sub": "日志结构、辅助工具与问题归类表",
+        "scope": "本节源自《XID Errors — Working with Xid Errors》，介绍如何在 Linux 下检索 Xid 字符串、使用配套工具获取补充信息，以及按疑似原因选择行动路径。",
         "refs": [
           "xid_working",
-          "initial"
+          "smi",
+          "dcgm",
+          "sanitizer",
+          "cudagdb"
         ],
         "related": [
-          "45",
+          "48",
+          "54",
+          "79",
           "119",
           "120",
           "154"
         ],
         "next": [
-          "triage-xid",
-          "gsp",
-          "collect"
+          "xid-catalog",
+          "collect",
+          "diag"
         ],
-        "tables": [
-          {
-            "title": "Example with a GSP failure",
-            "head": [
-              "Observation",
-              "Record as"
+        "steps": [
+          [
+            "在 Linux 下查看与拆解 Xid 消息",
+            "在 Linux 系统中，Xid 错误消息记录在内核日志缓冲区中，视发行版配置通常写入 journal 并落盘至 /var/log/messages 或 /var/log/syslog。检索“NVRM: Xid”即可找到全部 Xid 消息。\n日志中首条 Xid 之前会有一行记录 GPU GUID 与设备 ID，例如：\n[...] NVRM: GPU at 0000:03:00: GPU-b850f46d-d5ea-c752-ddf3-c4453e44d3f7\n[...] NVRM: Xid (0000:03:00): 14, Channel 00000001\n其中 GPU-b850... 为每块 GPU 全局唯一且不可变的标识符（GUID）；0000:03:00 为 PCI Express 总线、设备与功能号（BDF）；14 为 Xid 错误标识符；Channel 00000001 为该错误特有的上下文数据。"
+          ],
+          [
+            "提供补充信息的三个官方工具",
+            "• nvidia-smi：随 NVIDIA 驱动安装的命令行程序，报告系统中每块 GPU 的基础监控与配置数据，可列出 ECC 错误计数（Xid 48）、提示供电线是否未连接（Xid 54）或给出适用的 GPU 恢复操作（Xid 154）等；运行 nvidia-smi -q 获取详细输出。\n• NVIDIA Data Center GPU Manager（DCGM）：面向集群环境的管理与监控套件，其中的 DCGM 诊断可检查基础 GPU 健康状况，包括 ECC 错误、PCIe 问题、带宽异常及运行 CUDA 程序的一般问题。\n• nvidia-bug-report.sh：随驱动安装的日志收集脚本，以 root 运行后生成 nvidia-bug-report.log.gz。"
+          ]
+        ],
+        "extracts": [
+          "54",
+          "79",
+          "119",
+          "120",
+          "154"
+        ],
+        "table": {
+          "title": "分析 Xid 错误的建议操作（Analyzing Xid Errors）",
+          "head": [
+            "疑似问题类别",
+            "建议操作"
+          ],
+          "rows": [
+            [
+              "疑似用户编程问题",
+              "运行调试工具，参阅 Compute Sanitizer 的 memcheck 工具与 CUDA-GDB 文档。"
             ],
-            "rows": [
-              [
-                "120 in two sources with matching tasks and neighbors",
-                "One event with two references"
-              ],
-              [
-                "120 followed by 154 on the same GPU",
-                "Fault and recovery request in a sequence"
-              ],
-              [
-                "Another 120 after successful work",
-                "Separate occurrence, compare triggers"
-              ]
+            [
+              "疑似硬件问题",
+              "联系硬件供应商，由其执行硬件诊断流程。"
+            ],
+            [
+              "疑似驱动问题",
+              "向 NVIDIA 提交缺陷报告，并附上 nvidia-bug-report.sh 的输出；同时参阅《GPU Debug Guidelines》收集补充信息。"
             ]
+          ]
+        },
+        "commands": [
+          {
+            "title": "检索系统日志中的 Xid 消息",
+            "code": "grep \"NVRM: Xid\" /var/log/syslog",
+            "note": "RHEL / CentOS 等发行版可检索 /var/log/messages，或使用 journalctl -k。"
+          },
+          {
+            "title": "查询 GPU 基础状态、ECC、供电与恢复操作",
+            "code": "nvidia-smi -q",
+            "note": "输出各 GPU 的配置、ECC 计数、行重映射及 GPU Recovery Action 等字段。"
           }
         ]
       },
       {
         "id": "xid-catalog",
-        "group": "Log analysis",
-        "title": "NVLink register decoding",
-        "sub": "IntrInfo, ErrorStatus and release",
-        "scope": "Press Ctrl+K and open the decoder for Xids 144–150. Use the driver version in effect at the time of the fault.",
-        "steps": [
-          [
-            "Choose an encoding",
-            "Open the decoder for 144 through 150. Select the mask before or from R575 using the driver active at the incident."
-          ],
-          [
-            "Check both fields",
-            "Match IntrInfo bit by bit and compare set bits in ErrorStatus. A dash excludes a bit from that comparison."
-          ],
-          [
-            "Multiple matches",
-            "Keep the raw values and all matching entries. If the driver version or status is missing, do not assume a unique subcode."
-          ]
-        ],
+        "group": "Xid 错误指南",
+        "title": "使用 Xid 目录分析错误",
+        "sub": "五张工作表与官方四步判读流程",
+        "scope": "面向 Ampere 及更新代际 GPU（含 PCIe 形态 GPU），官方《Xid Catalog Reference》描述了各 Xid 事件、产品适用性以及建议的恢复操作与调查操作。",
         "refs": [
-          "catalog",
-          "xid_working"
-        ],
-        "related": [
-          "144",
-          "145",
-          "146",
-          "147",
-          "148",
-          "149",
-          "150",
-          "154"
-        ],
-        "next": [
-          "fabric",
-          "triage-xid"
-        ]
-      },
-      {
-        "id": "triage-xid",
-        "group": "Troubleshooting",
-        "title": "Related Xid events",
-        "sub": "Trigger, consequence and recovery",
-        "scope": "An incident can produce several Xids. Check device identity, timing and job status before grouping events.",
-        "steps": [
-          [
-            "Establish continuity",
-            "Compare boot, device, context and job boundaries. Screen for duplicate sources first."
-          ],
-          [
-            "Check direction",
-            "Look before cleanup or recovery for a concrete fault. Without 154, check memory repairs, process exits and device state."
-          ],
-          [
-            "Separate evidence from inference",
-            "Cite line numbers and times. Flag missing port mappings and sample gaps."
-          ]
-        ],
-        "refs": [
-          "catalog",
-          "triage"
-        ],
-        "related": [
-          "13",
-          "31",
-          "45",
-          "48",
-          "63",
-          "64",
-          "79",
-          "94",
-          "95",
-          "119",
-          "120",
-          "154"
-        ],
-        "next": [
-          "48",
-          "pci",
-          "gsp",
-          "reset"
-        ],
-        "branches": [
-          {
-            "label": "13 + 31",
-            "title": "Check the same task for invalid access",
-            "code": "31",
-            "text": "Check addresses and stacks. Treat different processes separately.",
-            "extra": ""
-          },
-          {
-            "label": "48 + 63",
-            "title": "Check repair activation",
-            "code": "63",
-            "text": "Inspect pending state, failure flags and the next sample. Preserve the impact of 48.",
-            "extra": ""
-          },
-          {
-            "label": "79 + 45",
-            "title": "Order device loss and cleanup",
-            "code": "79",
-            "text": "Compare bus logs and cancellation times. Cleanup may follow a disconnect.",
-            "extra": ""
-          },
-          {
-            "label": "120 + 154",
-            "title": "Retain the recovery transition",
-            "code": "154",
-            "text": "Use 120 for fault location and 154 for required recovery after checking device and time continuity.",
-            "extra": ""
-          }
-        ]
-      },
-      {
-        "id": "pci",
-        "group": "Troubleshooting",
-        "title": "Loss of GPU connectivity over PCIe",
-        "sub": "Xid 79, AER and power",
-        "scope": "A disconnected GPU may be absent from nvidia-smi. Identify it from earlier kernel messages and device inventories.",
-        "steps": [
-          [
-            "Find the last sighting",
-            "Trace PCI address back to UUID. In the three-GPU sample follow 79 at c1:00.0 to its source lines."
-          ],
-          [
-            "Move one hop up",
-            "Find the immediate upstream port in topology. Look for AER, DPC and retraining. Check shared paths if siblings also disappear."
-          ],
-          [
-            "Cross-check",
-            "Align out-of-band power, temperature and service records. With only 79, record loss of contact and keep board, slot and upstream path open."
-          ]
-        ],
-        "refs": [
-          "smi",
-          "triage"
-        ],
-        "related": [
-          "32",
-          "54",
-          "79",
-          "80",
-          "167"
-        ],
-        "next": [
-          "start",
-          "collect",
-          "reset"
-        ],
-        "extracts": [
-          "79"
-        ],
-        "commands": [
-          {
-            "title": "Inspect the current PCI tree",
-            "code": "lspci -D -t",
-            "note": "Requires pciutils on Linux. Use earlier snapshots for missing endpoints."
-          }
-        ]
-      },
-      {
-        "id": "fabric",
-        "group": "Troubleshooting",
-        "title": "NVLink and NVSwitch faults",
-        "sub": "NVLink, NVSwitch and peer impact",
-        "scope": "For simultaneous errors on several GPUs, verify the physical connections and the order of events.",
-        "steps": [
-          [
-            "Verify endpoints",
-            "Pair GPU UUID and link with switch GUID and port. Distinguish measured, inferred and missing paths. Equal port numbers alone cannot connect peers."
-          ],
-          [
-            "Trace the route",
-            "Distinguish a direct bridge from a switched path. Compare endpoint Xids, switch SXids, Fabric Manager registration and counter deltas."
-          ],
-          [
-            "Test alternatives",
-            "Look for maintenance, power excursions or a shared PCIe fault first. Record only co-occurrence if timing is the sole link."
-          ]
-        ],
-        "refs": [
-          "fm",
-          "catalog",
-          "smi"
+          "catalog"
         ],
         "related": [
           "74",
-          "121",
           "136",
-          "137",
           "144",
           "145",
           "146",
@@ -1410,147 +761,77 @@
           "148",
           "149",
           "150",
-          "155"
-        ],
-        "next": [
-          "xid-catalog",
-          "network",
-          "collect"
-        ],
-        "commands": [
-          {
-            "title": "Inspect device relationships",
-            "code": "nvidia-smi topo -m",
-            "note": "The matrix helps check connectivity but cannot identify every physical port."
-          },
-          {
-            "title": "Inspect current NVLink state",
-            "code": "nvidia-smi nvlink -s",
-            "note": "Compare like devices. Sleeping or unwired links may be inactive."
-          }
-        ]
-      },
-      {
-        "id": "gsp",
-        "group": "Troubleshooting",
-        "title": "GSP timeouts and exceptions",
-        "sub": "RPCs, tasks and recovery",
-        "scope": "Xid 119 indicates a GSP request timeout. Xid 120 indicates an exception during firmware execution. Either can occur independently.",
-        "steps": [
-          [
-            "Error fields",
-            "For 119, record the RPC identifier and wait time. For 120, capture the exception type, task ID and program counter."
-          ],
-          [
-            "Compare scope",
-            "Save minimal input for workload-specific failures. Compare host pauses and maintenance if several devices time out together."
-          ],
-          [
-            "Recovery action",
-            "Check subsequent Xid 154 events on the same GPU. If the device responds, query GPU Recovery Action with nvidia-smi -q."
-          ]
-        ],
-        "refs": [
-          "xid_working",
-          "smi"
-        ],
-        "related": [
-          "62",
-          "119",
-          "120",
+          "151",
           "154",
-          "169"
+          "159"
         ],
         "next": [
           "xid-working",
           "reset",
-          "collect"
+          "triage-xid"
         ],
-        "extracts": [
-          "119",
-          "120"
-        ]
-      },
-      {
-        "id": "13",
-        "group": "Troubleshooting",
-        "title": "CUDA application faults",
-        "sub": "CUDA, memory bounds and concurrency",
-        "scope": "Reproduce invalid instructions, memory faults and concurrency issues in an isolated test environment.",
         "steps": [
           [
-            "Control the trigger",
-            "Save input shape, seed, parallelism and software versions. Start with one process and one device, then restore concurrency gradually."
+            "步骤 1：识别 Xid 编号并保留事件上下文",
+            "从日志消息的 GPU 标识符之后读取 Xid 编号（例如 NVRM: Xid (PCI:0000:5a:00): 79, GPU has fallen off the bus. 报告了 Xid 79）。保留完整消息及相关日志条目，包括时间戳、GPU 标识符和任何伴随出现的 Xid；同时记录产生该事件的 GPU 型号与驱动版本。消息中的附加字段可能用于选择对应的处理指引。"
           ],
           [
-            "Find the first fault",
-            "Check illegal accesses with Compute Sanitizer memcheck. Use a test build with line information and CUDA-GDB to find the first failing call."
+            "步骤 2：查找条目并在需要时解码附加字段",
+            "在 XIDs 工作表中查找匹配编号，核对其说明、产品适用性（Applies to）及触发条件；标为“未使用（Unused）”的条目可能表示已弃用或仅适用于早期代际 GPU。\n对于 Xid 144–150，还需使用 XID 144-150 Decode 工作表：匹配 Xid 与子代码（subcode），按产生事件的驱动版本选用 V1（<R575）或 V2（>=R575）编码评估 IntrInfo 位掩码（掩码中的“-”表示不受该掩码约束的位）、错误状态（Error Status）与严重程度。注意区分消息内报告的严重程度（Reported Severity）与故障本身的严重程度及影响（Severity）。"
           ],
           [
-            "Change one variable",
-            "Move the input to another device and try a different input on the original device. Inspect queues with Nsight Systems and individual kernels with Nsight Compute."
+            "步骤 3：选择适用的租户操作（即时操作与调查操作）",
+            "按优先级顺序（Priority Order）核对 XID Parsing Policy 工作表中与观测到的单条或组合事件相匹配的规则（须完整核对必需出现、部分出现、可选出现和未出现的 Xid 以及消息限定条件，仅出现其中某一条不构成匹配），采用首条满足条件的规则：\n• 租户运行期操作（Tenant In-Operation Action，即即时操作）：用于恢复系统或维持运行。\n• 租户调查操作（Tenant Investigatory Action，即调查操作）：用于进一步调查或升级支持。\n若无策略规则匹配，则采用 XIDs 表或 XID 144-150 Decode 表中对应条目的操作。若所选指引要求参照伴随的 Xid 154，则按该 Xid 154 事件报告的恢复指引执行。"
+          ],
+          [
+            "步骤 4：查阅并执行指引类别定义",
+            "RESET_GPU、RESTART_APP、CONTACT_SUPPORT 等操作键均在 Guidance Classes 工作表中定义。对于工作流类键（Workflow），应按定义中的具体条件与分支执行，而非仅凭键名理解。执行 GPU 复位前，须先核对复位前提条件以及平台或虚拟机限制；涉及需基础设施提供方权限的操作时，按定义中的支持或协同说明处理。"
           ]
         ],
-        "refs": [
-          "sanitizer",
-          "cudagdb",
-          "systems",
-          "compute"
-        ],
-        "related": [
-          "8",
-          "11",
-          "13",
-          "25",
-          "31",
-          "32",
-          "43",
-          "69",
-          "109",
-          "137"
-        ],
-        "next": [
-          "triage-xid",
-          "diag",
-          "collect"
-        ],
         "extracts": [
-          "13",
-          "31"
+          "154"
         ],
-        "commands": [
-          {
-            "title": "Check local tool options",
-            "code": "compute-sanitizer --help",
-            "note": "Verify the installed version and test permissions. Instrumentation changes timing."
-          }
-        ]
+        "table": {
+          "title": "Xid Catalog 参考表格的五张工作表",
+          "head": [
+            "工作表名称",
+            "内容说明"
+          ],
+          "rows": [
+            [
+              "User Guide",
+              "目录各字段与解码说明。"
+            ],
+            [
+              "XIDs",
+              "Xid 编号、说明、产品适用性、触发条件及租户操作。"
+            ],
+            [
+              "XID 144-150 Decode",
+              "NVLink 相关 Xid（144–150）的附加解码信息。"
+            ],
+            [
+              "Guidance Classes",
+              "目录中使用的各类操作键定义。"
+            ],
+            [
+              "XID Parsing Policy",
+              "解读多条 Xid 组合及其他限定信息的规则。"
+            ]
+          ]
+        }
       },
       {
         "id": "48",
-        "group": "Troubleshooting",
-        "title": "ECC errors and memory repair",
-        "sub": "Xid 48, containment and Row Remapping",
-        "scope": "Xid 48 indicates an uncorrectable ECC error. Other Xids may identify the location, affected processes and repair status.",
-        "steps": [
-          [
-            "Identify storage",
-            "Match 171 and 172 to DRAM and SRAM fields. Distinguish volatile from aggregate counters and check for driver reloads."
-          ],
-          [
-            "Assess impact",
-            "94 suggests containment while 95 warrants a wider impact check. Hold scheduling and escalate on 140 or persistent ill health."
-          ],
-          [
-            "Track repair",
-            "Check retired pages or remaps as supported. Inspect pending and failure flags. Verify service after 63 and investigate the failed update after 64."
-          ]
-        ],
+        "group": "GPU 显存错误管理",
+        "title": "错误隔离与行重映射",
+        "sub": "Error Containment & Row Remapping · Ampere 及更新架构",
+        "scope": "本节源自《NVIDIA GPU Memory Error Management》，说明自 NVIDIA Ampere 架构起引入的错误隔离（Error Containment）与硬件行重映射（Row Remapping）机制。",
         "refs": [
           "mem_containment",
           "mem_remap",
-          "mem_sram",
-          "dpr"
+          "dpr",
+          "catalog"
         ],
         "related": [
           "48",
@@ -1559,18 +840,24 @@
           "92",
           "94",
           "95",
-          "140",
-          "156",
-          "157",
-          "168",
-          "171",
-          "172"
+          "140"
         ],
         "next": [
           "mem-rma",
           "reset",
-          "health"
+          "triage-xid"
         ],
+        "steps": [
+          [
+            "错误隔离（Error Containment）",
+            "NVIDIA Ampere 架构为 GPU 引入了错误隔离机制，以限制不可纠正 ECC 错误对 GPU 应用程序的影响。在 Volta 等早期架构上，不可纠正 ECC 错误会影响当前正在执行的全部 GPU 工作负载；而在自 Ampere 架构起的数据中心级 GPU 上，影响仅限于遇到该错误的应用程序，其余工作负载在精度与性能上均不受影响地继续运行，且仍可启动新的工作负载。与早期架构不同，Ampere 及更新代际 GPU 在发生受控显存错误时无需立即复位 GPU。"
+          ],
+          [
+            "行重映射（Row Remapping）",
+            "行重映射是自 NVIDIA Ampere 架构起用于提升帧缓冲区（FB）显存可靠性的硬件机制，用于阻止继续使用已知退化的显存位置，取代了早期代际 GPU 使用的页面退役方案。DRAM 中的每个存储体（Bank）均在硬件上配备了备用行；行重映射器用备用单元替换退化的存储单元，在硬件层面完成修复，不会像软件动态页下线那样在地址空间中留下软件可见的空洞。行重映射需要经过一次 GPU 复位后方可生效，并在 GPU 整个生命周期内持久保留。"
+          ]
+        ],
+        "note": "官方说明：尽管最常见的不可纠正错误类别均属于受控错误（Xid 94），极少数情况下仍可能出现未受控的不可纠正错误（Xid 95），此时会影响该 GPU 上正在处理的全部工作负载。",
         "extracts": [
           "48",
           "63",
@@ -1579,454 +866,175 @@
           "95",
           "140"
         ],
-        "tables": [
-          {
-            "title": "Reading the eight-GPU sample",
-            "head": [
-              "Observation",
-              "Next check"
+        "table": {
+          "title": "旧架构页面退役与 Ampere+ 行重映射对比",
+          "head": [
+            "特性",
+            "旧架构 GPU 的页面退役（Page Retirement）",
+            "Ampere 及更新代际的行重映射（Row-Remapping）"
+          ],
+          "rows": [
+            [
+              "可用退役／重映射数量",
+              "帧缓冲区最多支持 64 次页面退役。",
+              "帧缓冲区最多支持 512 次行重映射。"
             ],
-            "rows": [
-              [
-                "Several 48 records on GPU 5",
-                "Count lines, duplicate sources and incidents separately"
-              ],
-              [
-                "63 also appears on that GPU",
-                "Trace the repair sequence before adding any counts"
-              ],
-              [
-                "Aggregate counts differ across snapshots",
-                "Verify UUID and counter identity before subtracting"
-              ]
+            [
+              "策略变化",
+              "页面退役一旦生效便无法取消退役，无论源于可纠正错误还是不可纠正错误。",
+              "当某个显存 Bank 的保留备用行耗尽时，因可纠正错误产生的重映射记录可被不可纠正错误的重映射替换。"
+            ],
+            [
+              "RMA 判定标准",
+              "页面退役达到一定阈值后，通常需进一步调查该 GPU 是否符合 RMA 条件。",
+              "参阅「显存与 SRAM 的 RMA 策略」。"
+            ],
+            [
+              "待生效更改的激活方式",
+              "需要重新加载内核模块、重新初始化驱动或执行 GPU 复位。",
+              "必须执行 GPU 复位（GPU reset）。"
             ]
-          }
-        ],
-        "commands": [
-          {
-            "title": "Inspect ECC counters",
-            "code": "nvidia-smi -q -d ECC",
-            "note": "Keep the timestamp and UUID. Unsupported fields are unknown."
-          }
-        ]
+          ]
+        }
       },
       {
         "id": "mem-rma",
-        "group": "Troubleshooting",
-        "title": "Memory service criteria",
-        "sub": "Retired pages, spares and thresholds",
-        "scope": "Service eligibility depends on the device model and supplier policy. A single event or aggregate counter is insufficient.",
-        "steps": [
-          [
-            "Identify the mechanism",
-            "Older devices may report retired pages. Remap-capable models may expose spare distributions. Preserve each original field and time."
-          ],
-          [
-            "Separate pending and failed",
-            "Collect remap failure flags, spare capacity and SRAM thresholds. Compare the same device after service."
-          ],
-          [
-            "Document reproducible change",
-            "Supply before and after counters for comparable work and diagnostic results. A single Xid or lifetime count cannot settle a replacement decision."
-          ]
-        ],
+        "group": "GPU 显存错误管理",
+        "title": "显存与 SRAM 的 RMA 策略",
+        "sub": "行重映射失败标志、Blackwell 通道修复与 SRAM 阈值",
+        "scope": "本节源自《NVIDIA GPU Memory Error Management — RMA Policy & SRAM Uncorrectable Errors》。GPU 是否符合 RMA 条件最终由 NVIDIA 现场诊断工具（Field Diagnostic）判定。",
         "refs": [
           "mem_rma",
-          "mem_remap",
           "mem_sram",
-          "dpr"
+          "triage"
         ],
         "related": [
           "48",
           "63",
           "64",
-          "92",
-          "140",
-          "156",
-          "157",
-          "171",
-          "172"
+          "92"
         ],
         "next": [
-          "health",
-          "collect"
-        ],
-        "commands": [
-          {
-            "title": "Inspect row remapping",
-            "code": "nvidia-smi -q -d ROW_REMAPPER",
-            "note": "Use only with a device and driver that expose this query."
-          },
-          {
-            "title": "Inspect retired pages",
-            "code": "nvidia-smi -q -d PAGE_RETIREMENT",
-            "note": "Compare pending state and retirement reason."
-          }
-        ]
-      },
-      {
-        "id": "network",
-        "group": "Troubleshooting",
-        "title": "NCCL communication timeouts",
-        "sub": "NCCL, local and inter-node paths",
-        "scope": "If one rank exits early, other ranks may time out during a collective operation.",
-        "steps": [
-          [
-            "Find the first rank to exit",
-            "Map processes to hosts and GPUs. Order application failures, host messages and timeouts."
-          ],
-          [
-            "Separate paths",
-            "Distinguish direct, switched and inter-node transfers. Check NIC counters, upstream PCIe and fabric state."
-          ],
-          [
-            "Compare in a test window",
-            "With approval, use nccl-tests on idle nodes at a fixed message size. Grow from a local pair to multiple hosts. Change just the GPU set or network path per run."
-          ]
-        ],
-        "refs": [
-          "nccl",
-          "fm",
-          "smi"
-        ],
-        "related": [
-          "74",
-          "79",
-          "136",
-          "137",
-          "149",
-          "155"
-        ],
-        "next": [
-          "fabric",
-          "pci",
-          "diag"
-        ]
-      },
-      {
-        "id": "collect",
-        "group": "Maintenance and verification",
-        "title": "Diagnostic data collection",
-        "sub": "Time window, raw lines and redaction",
-        "scope": "Save logs and device state before a reset, reboot or counter clear.",
-        "steps": [
-          [
-            "Save clock context",
-            "Record time zone, boot boundaries and job start and end. On Linux follow local procedures for nvidia-bug-report.sh and preserve the original privately."
-          ],
-          [
-            "Add external evidence",
-            "Keep scheduler events, management alerts and switch records. Retain a continuous window on each side of the event with line references."
-          ],
-          [
-            "Share a minimal excerpt",
-            "Strip credentials, hostnames, addresses and personal details from a copy. Replace serials and UUIDs consistently and recheck peer relationships."
-          ]
-        ],
-        "refs": [
-          "initial",
-          "smi",
-          "fm"
-        ],
-        "related": [],
-        "next": [
-          "start",
-          "xid-working",
-          "health"
-        ],
-        "commands": [
-          {
-            "title": "Inspect this boot in kernel time",
-            "code": "journalctl -k -b -o short-monotonic --no-pager",
-            "note": "Requires journal access on systemd. Select other boots separately."
-          }
-        ]
-      },
-      {
-        "id": "reset",
-        "group": "Maintenance and verification",
-        "title": "GPU recovery actions",
-        "sub": "Xid 154, draining and resets",
-        "scope": "Xid 154 records a change in recovery action. Check the current request and affected devices before maintenance.",
-        "steps": [
-          [
-            "Read the exact action",
-            "Compare 154 with the current GPU Recovery Action. Resolve driver, time and identity before deciding which request still applies."
-          ],
-          [
-            "Determine the maintenance unit",
-            "Check MIG, guests, peer traffic, monitoring clients and fabric services. Reset scope depends on the platform."
-          ],
-          [
-            "Hand off and verify",
-            "Obtain permission and drain affected users. Follow platform procedures, then verify enumeration, links and a representative workload."
-          ]
-        ],
-        "refs": [
-          "smi",
-          "fm",
-          "persistence"
-        ],
-        "related": [
-          "46",
-          "79",
-          "95",
-          "109",
-          "119",
-          "120",
-          "154",
-          "158"
-        ],
-        "next": [
-          "health",
+          "48",
           "diag",
           "collect"
         ],
-        "extracts": [
-          "154"
-        ],
-        "tables": [
-          {
-            "title": "GPU Recovery Action values",
-            "head": [
-              "Value",
-              "Action"
-            ],
-            "rows": [
-              [
-                "None",
-                "No recovery is currently requested. Verify the workload."
-              ],
-              [
-                "Drain P2P",
-                "Suspend new work, stop peer transfers on affected GPUs and query the action again."
-              ],
-              [
-                "Drain and Reset",
-                "Hold new jobs. Schedule a GPU reset after running jobs finish."
-              ],
-              [
-                "Reset",
-                "Confirm all processes in the reset group have exited before a GPU reset."
-              ],
-              [
-                "Bus Reset",
-                "Identify affected devices and clients before a bus reset."
-              ],
-              [
-                "Reboot",
-                "Schedule an operating system reboot on this node."
-              ],
-              [
-                "System Reboot",
-                "Arrange a system reboot following platform procedures."
-              ],
-              [
-                "Recover IMEX Domain",
-                "Identify the affected IMEX domain and follow the platform recovery procedure."
-              ]
-            ]
-          }
-        ],
-        "commands": [
-          {
-            "title": "Read full device state",
-            "code": "nvidia-smi -q",
-            "note": "Review recovery and clients. Output may contain hardware identifiers."
-          }
-        ]
-      },
-      {
-        "id": "diag",
-        "group": "Maintenance and verification",
-        "title": "GPU diagnostic tests",
-        "sub": "DCGM and workload replay",
-        "scope": "Select tests based on the reported symptoms. Run stress, memory write and exclusive tests only on approved idle devices.",
         "steps": [
           [
-            "Define acceptance",
-            "Record devices, duration, load, tolerance and stop conditions. Begin with read-only inventory."
+            "GPU DRAM 显存 RMA 策略与行重映射失败标志",
+            "针对行重映射失败，当行重映射失败标志（row-remapping failure flag）置位并通过现场诊断工具验证后，即满足 RMA 条件。该标志可通过带内工具（NVML / nvidia-smi）及带外工具（SMBPBI）查询。\n对于 Blackwell GPU，同一存储体（Bank）上因不可纠正显存错误触发第 3 次重映射尝试时，若存在可用备用通道，将调用 HBM 通道修复（HBM channel repair）；修复成功后硬件恢复可用，否则 GPU 将继续执行行重映射直至行重映射失败标志置位。"
           ],
           [
-            "Match tests to risk",
-            "Check the installed DCGM options and plugin requirements. Reserve stress, memory writes and exclusive tests for approved idle environments."
+            "触发行重映射失败标志的三类事件",
+            "发生以下任一事件时，将触发行重映射失败标志置位：\n1. 在已重映射了 8 行不可纠正错误行的同一 Bank 上，再次因不可纠正显存错误尝试进行行重映射。\n2. 对已经重映射过的同一行再次因不可纠正显存错误尝试重映射（即使同一 Bank 的累计重映射行数少于 8 行也可能发生）。\n3. 针对不可纠正显存错误的总计重映射次数已达到 512 次之后。"
           ],
           [
-            "Record gaps",
-            "Keep versions, skipped tests and raw output. Follow a short pass with observation under the original trigger conditions."
+            "GPU L2 缓存／片上 SRAM 不可纠正错误 RMA 策略",
+            "针对片上 SRAM 不可纠正错误（UCE），是否符合 RMA 条件同样由 NVIDIA 现场诊断工具判定。发生以下任一事件时将触发 SRAM 阈值超限标志（SRAM Threshold Exceeded flag）：\n1. 采用奇偶校验（Parity）保护的 SRAM：同一地址 Bank 内的独立不可纠正错误计数（UCE Unique Count）超过 4 次。\n2. 采用 SECDED ECC 保护的 SRAM：同一地址 Bank 内的独立不可纠正错误计数（UCE Unique Count）超过 2 次。"
           ]
         ],
-        "refs": [
-          "dcgm",
-          "smi",
-          "best"
-        ],
-        "related": [
-          "13",
-          "31",
-          "48",
-          "74",
-          "79"
-        ],
-        "next": [
-          "health",
-          "collect"
-        ],
-        "commands": [
-          {
-            "title": "Inspect DCGM options",
-            "code": "dcgmi diag --help",
-            "note": "Help only. Use the syntax of the installed release."
-          },
-          {
-            "title": "List devices known to DCGM",
-            "code": "dcgmi discovery -l",
-            "note": "Verify the hostengine connection and visible device set."
-          }
-        ]
-      },
-      {
-        "id": "health",
-        "group": "Maintenance and verification",
-        "title": "Post-recovery checks",
-        "sub": "Baseline comparison and observation",
-        "scope": "Verify device availability, links and workload execution before resuming scheduling.",
-        "steps": [
-          [
-            "Align snapshots",
-            "Compare baseline and current reports. Resolve identity conflicts, missing devices and boot boundaries first."
+        "table": {
+          "title": "显存与片上 SRAM 阈值标志汇总",
+          "head": [
+            "标志名称",
+            "触发阈值条件"
           ],
-          [
-            "Verify the affected path",
-            "Check recovery state, ECC deltas, link width and job result. Start a new baseline after a board replacement."
-          ],
-          [
-            "Set an observation period",
-            "Record return time, observation under similar load and conditions for stopping again. Use DCGM metrics between reports."
-          ]
-        ],
-        "refs": [
-          "telemetry",
-          "dcgm",
-          "best"
-        ],
-        "related": [
-          "48",
-          "63",
-          "64",
-          "74",
-          "79",
-          "154"
-        ],
-        "next": [
-          "collect",
-          "mem-rma",
-          "diag"
-        ],
-        "tables": [
-          {
-            "title": "Handoff checklist",
-            "head": [
-              "Conclusion",
-              "Evidence",
-              "Qualification"
+          "rows": [
+            [
+              "Row-Remapping Failure（DRAM）",
+              "单 Bank 已重映射满 8 行不可纠正错误后再尝试重映射；或同一已重映射行再次发生不可纠正重映射；或不可纠正重映射总数超过 512 次。"
             ],
-            "rows": [
-              [
-                "Visible device",
-                "Enumeration and UUID",
-                "Management access only?"
-              ],
-              [
-                "Path restored",
-                "Ports and links",
-                "Tested with workload traffic?"
-              ],
-              [
-                "Work resumed",
-                "Result with matching input",
-                "Duration and coverage gaps"
-              ]
+            [
+              "HBM Channel Repair（Blackwell）",
+              "单 Bank 第 3 次不可纠正错误重映射尝试时若有备用通道则调用通道修复；无备用通道或修复未覆盖时继续行重映射。"
+            ],
+            [
+              "SRAM Threshold Exceeded（Parity）",
+              "奇偶校验保护的 SRAM 在同一地址 Bank 内 UCE Unique Count > 4。"
+            ],
+            [
+              "SRAM Threshold Exceeded（SECDED）",
+              "SECDED ECC 保护的 SRAM 在同一地址 Bank 内 UCE Unique Count > 2。"
             ]
-          }
-        ]
+          ]
+        }
       }
     ],
     "sources": {
       "gdg_overview": [
-        "GPU troubleshooting",
+        "GPU Debug Guidelines · Overview",
         "https://docs.nvidia.com/deploy/gpu-debug-guidelines/overview.html"
       ],
       "initial": [
-        "Incident data",
+        "GPU Debug Guidelines · Initial Incident Report",
         "https://docs.nvidia.com/deploy/gpu-debug-guidelines/initial-incident-report.html"
       ],
       "triage": [
-        "Node triage",
+        "GPU Debug Guidelines · GPU Node Triage",
         "https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html"
       ],
       "best": [
-        "Operations",
+        "GPU Debug Guidelines · Best Practices",
         "https://docs.nvidia.com/deploy/gpu-debug-guidelines/best-practices.html"
       ],
       "xid_intro": [
-        "Xid overview",
+        "XID Errors · Introduction",
         "https://docs.nvidia.com/deploy/xid-errors/introduction.html"
       ],
       "xid_working": [
-        "Xid investigation",
+        "XID Errors · Working with Xid Errors",
         "https://docs.nvidia.com/deploy/xid-errors/working-with-xid-errors.html"
       ],
       "catalog": [
-        "Xid identifiers",
+        "XID Errors · Analyzing Xid Errors with the Xid Catalog",
         "https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html"
       ],
       "mem_containment": [
-        "Containment",
+        "GPU Memory Error Management · Error Containment",
         "https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/error-containment.html"
       ],
       "mem_remap": [
-        "Row remapping",
+        "GPU Memory Error Management · Row Remapping",
         "https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/row-remapping.html"
       ],
       "mem_rma": [
-        "Service criteria",
+        "GPU Memory Error Management · RMA Policy",
         "https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/rma-policy-thresholds-for-row-remapping.html"
       ],
       "mem_sram": [
-        "SRAM counters",
+        "GPU Memory Error Management · SRAM Uncorrectable Errors",
         "https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/sram-uncorrectable-errors.html"
       ],
       "dpr": [
-        "Page retirement",
+        "Dynamic Page Offlining",
         "https://docs.nvidia.com/deploy/dynamic-page-retirement/index.html"
       ],
       "fm": [
-        "Fabric Manager",
+        "NVIDIA Fabric Manager User Guide",
         "https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html"
       ],
       "smi": [
-        "nvidia-smi",
+        "NVIDIA System Management Interface",
         "https://docs.nvidia.com/deploy/nvidia-smi/index.html"
       ],
       "persistence": [
-        "Driver persistence",
+        "NVIDIA Driver Persistence",
         "https://docs.nvidia.com/deploy/driver-persistence/index.html"
       ],
       "dcgm": [
-        "DCGM diagnostics",
+        "DCGM Diagnostics",
         "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html"
       ],
       "telemetry": [
-        "DCGM metrics",
+        "DCGM Prometheus Telemetry",
         "https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/kube-prometheus.html"
       ],
       "nccl": [
-        "nccl-tests",
+        "NVIDIA / nccl-tests",
         "https://github.com/NVIDIA/nccl-tests"
       ],
       "cudagdb": [
-        "CUDA-GDB",
+        "CUDA-GDB Documentation",
         "https://docs.nvidia.com/cuda/cuda-gdb/index.html"
       ],
       "sanitizer": [
@@ -2034,13 +1042,954 @@
         "https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html"
       ],
       "systems": [
-        "Nsight Systems",
+        "Nsight Systems User Guide",
         "https://docs.nvidia.com/nsight-systems/UserGuide/index.html"
       ],
       "compute": [
         "Nsight Compute",
         "https://docs.nvidia.com/nsight-compute/NsightCompute/index.html"
       ]
-    }
+    },
+    "en": [
+      {
+        "id": "overview",
+        "group": "GPU Debug Guidelines",
+        "title": "Overview",
+        "sub": "Document Purpose and Scope",
+        "scope": "This document provides GPU error debug and diagnosis guidelines, and is intended to assist system administrators, developers and FAEs get servers back up and running as quickly as possible.",
+        "refs": [
+          "gdg_overview"
+        ],
+        "related": [],
+        "next": [
+          "start",
+          "triage",
+          "collect"
+        ],
+        "steps": [
+          [
+            "Coverage",
+            "This document provides a process flow and associated details on how to start debugging general issues on GPU servers. It is intended to cover the most common issues one may see in the operation of GPUs in the data center but is not meant to be comprehensive. The information below is a summary of several different documents and best practices for debugging GPU system issues."
+          ],
+          [
+            "System Vendor Guidelines",
+            "This debug process is intended to be generic and may not align with your system vendor's specific triage guidelines. Please engage with your system vendor earlier, rather than later, to ensure your system is restored to full health as fast as possible. However, by using this process, infrastructure teams should be able to work through the first steps of the debug process to gather as much data as possible or avoid the need to submit a help request entirely."
+          ]
+        ]
+      },
+      {
+        "id": "start",
+        "group": "GPU Debug Guidelines",
+        "title": "Initial Incident Report",
+        "sub": "Questions to Document at the Start of an Incident",
+        "scope": "When managing GPU system incidents, as in all system incidents, having a well-designed process can help so incidents can be diagnosed more rapidly, and systems can be returned to production faster.",
+        "refs": [
+          "initial"
+        ],
+        "related": [],
+        "next": [
+          "triage",
+          "collect"
+        ],
+        "steps": [
+          [
+            "Questions to Document",
+            "At the beginning of any incident, whether detected by the system or reported from a user, try to document the following questions:\n1. What was observed about the incident?\n2. When was the incident observed?\n3. How was it observed?\n4. Is this behavior observed on multiple systems or components? If so, how many, and how frequent?\n5. Has anything changed with the system, driver, or application behavior recently?"
+          ],
+          [
+            "Correlating System Behavior",
+            "Collecting information regarding these questions to kick-off the debug process is important as it provides the best understanding of the problem and by recording this information can be correlated to other events to gain a better understanding of overall system behavior and health."
+          ]
+        ]
+      },
+      {
+        "id": "triage",
+        "group": "GPU Debug Guidelines",
+        "title": "GPU Node Triage Flowcharts",
+        "sub": "Figures 1–3 · Starting Node Triage by Notification Source",
+        "scope": "There are several ways that system support teams are notified about potential issues on GPU based systems: error reports, monitoring system events, and diagnostic metrics. While these events can impact operation, not all require intervention of the system vendor for resolution.",
+        "refs": [
+          "triage"
+        ],
+        "related": [
+          "13",
+          "31",
+          "48",
+          "63",
+          "64",
+          "74",
+          "79",
+          "92",
+          "94",
+          "95"
+        ],
+        "next": [
+          "triage-xid",
+          "diag",
+          "13",
+          "network",
+          "collect"
+        ],
+        "steps": [
+          [
+            "Figure 1: GPU Triage Flowchart",
+            "Start initial node triage along three paths based on the notification source: XID messages, system monitoring alerts, or system-level faults."
+          ],
+          [
+            "Figure 2: GPU Triage Flowchart (User Reported Error)",
+            "When a user reports a job error or slowdown, rule out XID messages and hardware issues with DCGM before debugging the application."
+          ],
+          [
+            "Figure 3: GPU Triage Flowchart (Debug Application)",
+            "Isolate application crashes or performance issues by checking reproducibility, standard NGC containers, and whether the issue affects all nodes."
+          ]
+        ],
+        "figures": [
+          {
+            "id": "triage-fig1",
+            "step": 0,
+            "caption": "Figure 1: GPU Triage Flowchart (XID, Monitoring & System Issues)"
+          },
+          {
+            "id": "triage-fig2",
+            "step": 1,
+            "caption": "Figure 2: GPU Triage Flowchart (User Reported Error)"
+          },
+          {
+            "id": "triage-fig3",
+            "step": 2,
+            "caption": "Figure 3: GPU Triage Flowchart (Debug Application)"
+          }
+        ]
+      },
+      {
+        "id": "collect",
+        "group": "GPU Debug Guidelines",
+        "title": "Reporting a GPU Issue",
+        "sub": "Data Collection for Your System Vendor",
+        "scope": "There are common tools which can be used to gather data after a system issue which are useful to both the local system support team and the vendor for node triage.",
+        "refs": [
+          "triage",
+          "xid_working"
+        ],
+        "related": [],
+        "next": [
+          "triage-xid",
+          "diag"
+        ],
+        "steps": [
+          [
+            "System Configuration and Issue Description",
+            "When gathering data for your system vendor, you should include the following:\n• Basic system configuration such as OS and driver info.\n• A clear description of the issue, including any key log messages describing the problem.\n• List of debug steps taken.\n• A full listing of the log used for the key messages above."
+          ],
+          [
+            "Diagnostic Bundles and Logs",
+            "• Output of nvidia-bug-report.sh.\n• Fabric manager log files for HGX systems.\n• DCGM Diagnostics logs."
+          ],
+          [
+            "Application Details and Vendor Ticket",
+            "• If associated with a user application, any details you can provide to the nature of the application (ISV code, framework, version numbers, and so on) and links to source code (if possible).\n• Submit a ticket to your system vendor."
+          ]
+        ],
+        "commands": [
+          {
+            "title": "Run nvidia-bug-report.sh as root",
+            "code": "sudo nvidia-bug-report.sh",
+            "note": "Produces nvidia-bug-report.log.gz. Typically runs quickly, though in rare cases allow up to one hour."
+          },
+          {
+            "title": "If nvidia-bug-report.sh remains hung",
+            "code": "nvidia-bug-report.sh --safe-mode --extra-system-data",
+            "note": "Collects alternative logs in a way that avoids common causes of hangs during debug collection."
+          }
+        ]
+      },
+      {
+        "id": "triage-xid",
+        "group": "GPU Debug Guidelines",
+        "title": "Understanding Xid Messages (Table 1)",
+        "sub": "Most Common Xid Messages in Data Center Deployments",
+        "scope": "The XID error document gives a listing of XID errors and potential causes. The most common XID messages in Data Center deployments and recommended steps are listed in Table 1.",
+        "refs": [
+          "triage",
+          "xid_intro",
+          "dpr",
+          "mem_containment",
+          "fm"
+        ],
+        "related": [
+          "13",
+          "31",
+          "45",
+          "48",
+          "61",
+          "62",
+          "63",
+          "64",
+          "74",
+          "79",
+          "92",
+          "94",
+          "95",
+          "123"
+        ],
+        "next": [
+          "reset",
+          "48",
+          "diag",
+          "collect"
+        ],
+        "steps": [
+          [
+            "Common Data Center Xid Reference",
+            "Use Table 1 below for recommended triage steps on the most common data center Xid messages. For full product applicability and tenant action definitions across architectures, also see Analyzing Xid Errors with the Xid Catalog."
+          ],
+          [
+            "GPU Memory Error Features",
+            "XID messages 48, 63, 64, 92, 94 and 95 are related to GPU memory errors. NVIDIA GPUs prior to A100 support dynamic page retirement. NVIDIA A100 GPUs introduce new memory error recovery features that improve resilience and avoid impacting unaffected applications."
+          ],
+          [
+            "NVSwitch SXid Messages",
+            "In addition, there are SXID messages for issues with the NVSwitch. Depending on the severity (fatal vs non-fatal) and the impacted port, the errors may abort existing CUDA jobs and prevent new CUDA job launches. For details, refer to the Fabric Manager User Guide."
+          ]
+        ],
+        "extracts": [
+          "13",
+          "31",
+          "45",
+          "48",
+          "62",
+          "63",
+          "64",
+          "74",
+          "79",
+          "92",
+          "94",
+          "95"
+        ],
+        "table": {
+          "title": "Table 1: Most Common XID Messages in Data Center Deployments",
+          "head": [
+            "Xid",
+            "Description",
+            "Action"
+          ],
+          "rows": [
+            [
+              "13",
+              "Graphics Engine Exception",
+              "Run DCGM and Field diagnostics to confirm if the issue is related to hardware. If not, debug the user application using guidance from the XID Errors guide. If the latter, see Reporting a GPU Issue."
+            ],
+            [
+              "31",
+              "Suspected Hardware Problems",
+              "Contact the hardware vendor. They can run through their hardware diagnostic process."
+            ],
+            [
+              "45",
+              "Robust Channel Preemptive Removal",
+              "No action, informative only. Indicates channels affected by another failure. On A100, this error could be seen by itself due to unexpected Fabric Manager shutdown when FM is running in the same OS environment as the GPU. Otherwise, this error is safe to ignore as an informational message."
+            ],
+            [
+              "48",
+              "Double Bit ECC Error",
+              "If Xid 48 is followed by Xid 63 or 64: Drain/cordon the node, wait for all work to complete, and reset GPU(s) reporting the XID (refer to GPU reset capabilities/limitations). If Xid 48 is not followed by Xid 63 or 64: see Running Field Diagnostics to collect additional debug information."
+            ],
+            [
+              "61",
+              "PMU Breakpoint",
+              "Report a GPU Issue and Reset GPU(s) reporting the XID (refer to GPU reset capabilities/limitations)."
+            ],
+            [
+              "62",
+              "PMU Halt Error",
+              "Report a GPU Issue and Reset GPU(s) reporting the XID (refer to GPU reset capabilities/limitations)."
+            ],
+            [
+              "63",
+              "Legacy GPU: ECC page retirement recording event\nA100: Row-remapping recording event",
+              "Legacy GPU: If associated with XID 48, drain/cordon the node, wait for all work to complete, and reset GPU(s) reporting the XID. If not, it is from a single bit error and the system can keep running as is until there is a convenient time to reboot it.\nA100: If associated with XID 94, the application that encountered the error needs to be restarted. All other applications on the system can keep running as is until there is a convenient time to reset the GPU or reboot for row remapping to activate."
+            ],
+            [
+              "64",
+              "Legacy GPU: ECC page retirement recording failure\nA100: Row-remapping recording failure",
+              "Legacy GPU: Monitor the node closely. If there is no associated XID 48 error, then these are related to single-bit errors. The GPU(s) reporting the error must be reset immediately since there is a recording failure. If the errors continue, drain, triage, and see Reporting a GPU Issue.\nA100: The node should be rebooted immediately since there is a recording failure. If the errors continue, drain, triage, and see Reporting a GPU Issue."
+            ],
+            [
+              "74",
+              "NVLink Error",
+              "Extract the 7 hex strings from the XID error message and inspect the first DWORD (counting from LSB):\n• Bits 4 or 5: Likely HW issue with ECC/Parity -> If seen more than 2 times on the same link, report a bug.\n• Bits 21 or 22: Marginal channel SI issue. Check link mechanical connections. If other errors accompany, follow the resolution for those.\n• Bits 8, 9, 12, 16, 17, 24, 28: Could possibly be a HW issue; check link mechanical connections and re-seat if a field resolution is required. Run diags if issue persists."
+            ],
+            [
+              "79",
+              "GPU has fallen off the bus",
+              "Drain and see Reporting a GPU Issue."
+            ],
+            [
+              "92",
+              "High single-bit ECC error rate",
+              "See Running Field Diagnostics to collect additional debug information. Refer to guidelines on when to RMA GPUs based on excessive errors."
+            ],
+            [
+              "94",
+              "Contained ECC error occurred (A100+)",
+              "The application that encountered the error needs to be restarted. All other applications on the system can keep running as is until there is a convenient time to reset the GPU or reboot for row remapping to activate."
+            ],
+            [
+              "95",
+              "Uncontained ECC error occurred (A100+)",
+              "If MIG is enabled, drain any work on the other GPU instances, wait for all work to complete, and reset GPU(s) reporting the XID. If MIG is disabled, the node should be rebooted immediately since there is an uncorrectable uncontained ECC error. If the errors continue, drain, triage, and see Reporting a GPU Issue."
+            ],
+            [
+              "123",
+              "SPI PMU RPC write fail",
+              "Report a GPU issue and reset GPU(s) reporting the XID (refer to GPU reset capabilities/limitations provided in the FM User Guide)."
+            ]
+          ]
+        }
+      },
+      {
+        "id": "reset",
+        "group": "GPU Debug Guidelines",
+        "title": "GPU/VM/System Reset Capabilities and Limitations",
+        "sub": "nvidia-smi Reset Prerequisites and Platform Matrix",
+        "scope": "Trigger a reset of one or more GPUs. Can be used to clear GPU HW and SW state in situations that would otherwise require a machine reboot. Typically useful if a double bit ECC error has occurred.",
+        "refs": [
+          "triage",
+          "smi",
+          "fm"
+        ],
+        "related": [
+          "48",
+          "61",
+          "62",
+          "63",
+          "64",
+          "94",
+          "95",
+          "109",
+          "110",
+          "119",
+          "120",
+          "123",
+          "136",
+          "140",
+          "154"
+        ],
+        "next": [
+          "triage-xid",
+          "48",
+          "collect"
+        ],
+        "steps": [
+          [
+            "nvidia-smi Man Page Excerpt",
+            "Optional -i switch can be used to target one or more specific devices. Without this option, all GPUs are reset. Requires root. There can't be any applications using these devices (for example, CUDA application, graphics application like X server, monitoring application like other instance of nvidia-smi)."
+          ],
+          [
+            "Platform, Fabric Manager, and Virtualization Matrix",
+            "Review the table below for GPU reset support across Bare Metal, Virtualization (all devices in same VM), and Shared NVSwitch Virtualization (GPUs and Switches in different VMs)."
+          ]
+        ],
+        "table": {
+          "title": "GPU/VM/System Reset Capabilities and Limitations",
+          "head": [
+            "Architecture & Topology",
+            "FM State",
+            "Bare Metal",
+            "Virtualization - All devices in same VM",
+            "Shared NVSwitch Virtualization - GPUs and Switches in different VMs"
+          ],
+          "rows": [
+            [
+              "NVIDIA Ampere architecture and later with direct NVLink connect",
+              "N/A",
+              "A GPU can be reset individually. Plus, all GPUs can be reset without specifying -i.",
+              "GPU reset not supported in VMs. Restart the VM.",
+              "N/A"
+            ],
+            [
+              "NVIDIA Ampere architecture + NVSwitch",
+              "Running",
+              "A GPU can be reset individually. As part of GPU reset operation, corresponding NVSwitch side links will be reset automatically as well by the FM.",
+              "GPU reset not supported in VMs. Restart the VM.",
+              "Restart GPU-only VMs. The service VM flow should ensure proper reset of NVSwitch links through communication with the FM."
+            ],
+            [
+              "NVIDIA Ampere architecture + NVSwitch",
+              "NOT Running",
+              "Individual GPU reset is not supported. Reset all GPUs & NVSwitches connected together via NVLink.",
+              "GPU reset not supported in VMs. Restart the VM.",
+              "—"
+            ],
+            [
+              "Hopper and later + NVSwitch",
+              "N/A",
+              "GPU(s) can be reset individually regardless of the FM dependency. Plus, all GPUs and NVSwitches can be reset without specifying -i.",
+              "GPU reset ability depends on permissions allowed to VM by hypervisor. If not allowed, restart VM.",
+              "GPU reset ability depends on permissions allowed to VM by hypervisor. If not allowed, restart VM."
+            ]
+          ]
+        },
+        "commands": [
+          {
+            "title": "Reset a specific GPU as root",
+            "code": "sudo nvidia-smi --gpu-reset -i 0",
+            "note": "Replace 0 with the target GPU index, UUID, or PCI bus ID. Without -i, all GPUs are reset."
+          }
+        ]
+      },
+      {
+        "id": "diag",
+        "group": "GPU Debug Guidelines",
+        "title": "Running DCGM and Field Diagnostics",
+        "sub": "Production Node Health Assessment and RMA Validation",
+        "scope": "DCGM is a system level tool that provides a diagnostic test for production environments to assess node health and cluster readiness.",
+        "refs": [
+          "triage",
+          "dcgm"
+        ],
+        "related": [
+          "13",
+          "31",
+          "48",
+          "92"
+        ],
+        "next": [
+          "collect",
+          "health"
+        ],
+        "steps": [
+          [
+            "Running DCGM Diagnostics (--run / -r)",
+            "There are many options available for running the test, and a few default configurations that should work on most systems, specified with the --run (-r) option. The available test suites are 1 (short), 2 (medium), and 3 (long). For fully stressing the system, use the long (3) option, which takes approximately 30 minutes. The other options can be used as pre-flight checks or in the system prolog to validate the node prior to starting jobs."
+          ],
+          [
+            "Resolving Findings",
+            "When DCGM diagnostics finds an issue, attempt to resolve it. Issues with the configuration can be handled with IT commands and DCGM may provide suggestions as to where to start. If the diagnostic tests find an issue with the operation of the GPU or NVSwitch fabric (when present), inspect the node and node configuration for anything out of normal."
+          ],
+          [
+            "Running Field Diagnostics",
+            "Field diagnostic is the authoritative and comprehensive NVIDIA tool for determining the health of GPUs. It is usually required before an RMA can be started. Please contact your system vendor for instructions on when, if, and how you should run this tool."
+          ]
+        ],
+        "commands": [
+          {
+            "title": "Run the long DCGM diagnostic suite",
+            "code": "dcgmi diag -r 3",
+            "note": "Takes approximately 30 minutes. Add -j for structured JSON output."
+          }
+        ]
+      },
+      {
+        "id": "network",
+        "group": "GPU Debug Guidelines",
+        "title": "Network Testing",
+        "sub": "NVIDIA / nccl-tests · Pairwise Node Tests and Baselines",
+        "scope": "Network performance and latency can be tested using the NCCL performance tests (NVIDIA/nccl-tests).",
+        "refs": [
+          "triage",
+          "nccl"
+        ],
+        "related": [],
+        "next": [
+          "health",
+          "13",
+          "collect"
+        ],
+        "steps": [
+          [
+            "Pairwise and Multi-Rail Testing with all_reduce_perf",
+            "The all_reduce_perf test is a great test for establishing network performance between groups of nodes. Pairwise tests of nodes should result in the same performance. When a slow pair of nodes is identified, retest with those nodes and different nodes to isolate the issue. In multi-rail network topologies, the tests can also be isolated to specific rails to determine which network interface is of concern."
+          ],
+          [
+            "Establishing a Pre-Production Baseline",
+            "It is advisable to run the network tests prior to putting systems into production and record the performance achieved. This will help you understand the performance of your network and provide a baseline for future comparisons. The performance of groups of nodes can vary depending on the system network topology. Coordinate with your network vendor/architect to help understand what performance should be achievable."
+          ]
+        ],
+        "commands": [
+          {
+            "title": "Single-node 8 GPU nccl-tests example",
+            "code": "./build/all_reduce_perf -b 8 -e 128M -f 2 -g 8",
+            "note": "Scans message sizes from 8 B to 128 MiB, doubling each step. Multi-node runs require building with MPI=1."
+          }
+        ]
+      },
+      {
+        "id": "13",
+        "group": "GPU Debug Guidelines",
+        "title": "Debugging Applications & Performance Profiling",
+        "sub": "CUDA-GDB, Compute Sanitizer, Nsight Systems & Compute",
+        "scope": "Debugging an application typically requires attaching a debugger to the user application and gathering as much data as possible up until the application crashes.",
+        "refs": [
+          "triage",
+          "best",
+          "cudagdb",
+          "sanitizer",
+          "systems",
+          "compute"
+        ],
+        "related": [
+          "8",
+          "11",
+          "13",
+          "25",
+          "31",
+          "32",
+          "43",
+          "68",
+          "69",
+          "80",
+          "137"
+        ],
+        "next": [
+          "triage",
+          "diag",
+          "collect"
+        ],
+        "steps": [
+          [
+            "Isolating Application Crashes",
+            "The issue causing the application crash could be related to the system software, but debugging the process is the fastest way to understand where the crash is and if it can be resolved from the application side. The data gathered from the debugger can be used by NVIDIA to start debugging system software issues."
+          ],
+          [
+            "CUDA-GDB and Compute Sanitizer",
+            "CUDA-GDB is the NVIDIA tool for debugging CUDA applications running on Linux and QNX. This enables developers to debug applications without the potential variations introduced by simulation and emulation environments. For suspected user programming issues, the XID Errors guide also recommends the Compute Sanitizer memcheck tool."
+          ],
+          [
+            "Performance Profiling with Nsight",
+            "If the issue is related to performance, one can use a performance profiler, such as Nsight Systems or Nsight Compute, to understand the performance and bottlenecks in an application. Changes in system software can cause changes in application performance so even if the application did not change, profiling the application is an important step. Profiler data can highlight performance issues in the CPU, storage, or GPUs which help understand where the performance issue may be originating."
+          ]
+        ],
+        "extracts": [
+          "13",
+          "31",
+          "137"
+        ],
+        "commands": [
+          {
+            "title": "Check memory accesses with Compute Sanitizer",
+            "code": "compute-sanitizer --tool memcheck ./your_app",
+            "note": "Replace your_app with the target binary and arguments; racecheck, initcheck, and synccheck are also available."
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "group": "GPU Debug Guidelines",
+        "title": "Collecting Node Metrics & Catching Errors Early",
+        "sub": "Best Practices · Time-Series Telemetry and Prolog/Epilog Checks",
+        "scope": "Node performance and operation can be deduced from system metrics, and it is best to catch system issues before they affect user jobs.",
+        "refs": [
+          "best",
+          "telemetry",
+          "persistence",
+          "dcgm"
+        ],
+        "related": [],
+        "next": [
+          "diag",
+          "network",
+          "collect"
+        ],
+        "steps": [
+          [
+            "Collecting In-Band and Out-of-Band Node Metrics",
+            "Gathering time-series data of system metrics allows administrators to detect when nodes are starting to operate incorrectly or use them for proactive system maintenance. Metrics can be gathered both in-band with tools like the DCGM Prometheus plugin (a containerized version of DCGM is provided for Kubernetes deployments) and out-of-band with IPMI, and stored in a time-series database."
+          ],
+          [
+            "Creating Thermal and Airflow Alerts",
+            "• A rise in inlet temperature could be an indicator of an issue with datacenter cooling or other debris blocking airflow.\n• High GPU and GPU Memory Temperature will lead to GPU throttling and poor performance."
+          ],
+          [
+            "Catching Errors Before They Occur (Prolog / Epilog)",
+            "The best time to catch system issues before they affect user jobs is at the beginning of jobs via init-containers or prolog scripts or at the end of jobs with epilog scripts, using the GPU, NVSwitch, and non-GPU checks below."
+          ]
+        ],
+        "tables": [
+          {
+            "title": "Key Metrics to Collect on GPU-Based Systems",
+            "head": [
+              "Category",
+              "Metric"
+            ],
+            "rows": [
+              [
+                "PSU",
+                "Power draw of each power supply"
+              ],
+              [
+                "PDU",
+                "Power draw at the PDU; PDU Power factor"
+              ],
+              [
+                "CPU",
+                "CPU Power, and CPU Temperature"
+              ],
+              [
+                "GPU",
+                "GPU Power, GPU Temperature, GPU Memory Temperature and GPU clocks"
+              ],
+              [
+                "NVLink",
+                "NVLink metrics"
+              ],
+              [
+                "Chassis / Cooling",
+                "Node Fan Speed; Inlet Temperature"
+              ]
+            ]
+          },
+          {
+            "title": "Suggested Prolog / Epilog Checks",
+            "head": [
+              "Category",
+              "Checks to Include"
+            ],
+            "rows": [
+              [
+                "GPU Specific Checks",
+                "• Confirm key pieces of software are loaded: GPU driver, nv-peer-mem (GPUDirect RDMA), gdrdrv (GDRCopy), Fabric Manager for HGX systems.\n• Confirm specific GPU features of the nodes are correct (GPU Count, PCIe link speed, VBIOS, etc.).\n• Confirm driver persistence setting is correct (controlled through Persistence Daemon)."
+              ],
+              [
+                "NVSwitch Based Systems",
+                "• Confirm the fabric manager is running.\n• Confirm the NVLink fabric topology is correct.\n• Check for any recent XID errors.\n• Run dcgmi diag -r 2 for a quick check of system software and GPU functionality."
+              ],
+              [
+                "Other Non-GPU Checks",
+                "• Check all network links are active (and validate expected link speed, firmware, PCIe link width, etc.).\n• Check all expected filesystem mounts are present.\n• Check to ensure nodes are set up correctly by running sample CUDA workloads."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "xid-intro",
+        "group": "XID Errors",
+        "title": "Introduction to Xid and SXid Messages",
+        "sub": "Definitions, Scope, and Usage",
+        "scope": "This section explains what Xid and SXid messages are and how to use them as a starting point for debugging GPU-related problems.",
+        "refs": [
+          "xid_intro",
+          "fm",
+          "gdg_overview"
+        ],
+        "related": [],
+        "next": [
+          "xid-working",
+          "xid-catalog",
+          "triage-xid"
+        ],
+        "steps": [
+          [
+            "What is an Xid Message",
+            "The Xid message is an error report from the NVIDIA driver that is printed to the operating system's kernel log or event log. Xid messages indicate that a general GPU error occurred, most often due to the driver programming the GPU incorrectly or to corruption of the commands sent to the GPU. The messages can be indicative of a hardware problem, an NVIDIA software problem, or a user application problem. The meaning of each message is consistent across driver versions."
+          ],
+          [
+            "What is an SXid Message",
+            "NVIDIA drivers for NVSwitch report error conditions relating to NVSwitch hardware in kernel logs through a similar mechanism to Xids. These \"Switch Xids,\" or SXids and guidelines for their usage are documented separately in the Fabric Manager User Guide."
+          ],
+          [
+            "How to Use Xid Messages",
+            "Xid messages are intended to be used as debugging guides. Because many problems can have multiple possible root causes, it is not always feasible to understand each issue from the Xid value alone. For example, an Xid error might indicate that a user program tried to access invalid memory, but memory corruption due to PCIe or frame buffer (\"FB\") problems could corrupt any command and thus cause almost any error. Use Xid classifications as a starting point for further investigation."
+          ]
+        ],
+        "note": "Note: SXid messages apply only to Hopper and earlier generation GPUs."
+      },
+      {
+        "id": "xid-working",
+        "group": "XID Errors",
+        "title": "Working with Xid Errors",
+        "sub": "Viewing Xid Strings, Tools, and Analyzing Issues",
+        "scope": "Under Linux, Xid error messages are logged in the kernel log buffer, and depending on Linux distribution these are typically logged to journal and flushed to files such as /var/log/messages or /var/log/syslog.",
+        "refs": [
+          "xid_working",
+          "smi",
+          "dcgm",
+          "sanitizer",
+          "cudagdb"
+        ],
+        "related": [
+          "48",
+          "54",
+          "79",
+          "119",
+          "120",
+          "154"
+        ],
+        "next": [
+          "xid-catalog",
+          "collect",
+          "diag"
+        ],
+        "steps": [
+          [
+            "Viewing Xid Messages",
+            "Grep for \"NVRM: Xid\" to find all the Xid messages. The first Xid in the log file is preceded by a line that contains the GPU GUID and device IDs:\n[...] NVRM: GPU at 0000:03:00: GPU-b850f46d-d5ea-c752-ddf3-c4453e44d3f7\n[...] NVRM: Xid (0000:03:00): 14, Channel 00000001\nHere \"GPU-b850...\" is the GUID (a globally unique, immutable identifier for each GPU), \"0000:03:00\" is the PCI Express bus, device, and function ID, \"14\" is the Xid error identifier, and \"Channel 00000001\" is data specific to that Xid error."
+          ],
+          [
+            "Tools that Provide Additional Information",
+            "• nvidia-smi: Reports basic monitoring and configuration data about each GPU. It can list ECC error counts (Xid 48), indicate if a power cable is unplugged (Xid 54), or provide any applicable GPU Recovery Action (Xid 154), among other things. Run nvidia-smi -q for detailed output.\n• NVIDIA Data Center GPU Manager (DCGM): Includes active health monitoring, comprehensive diagnostics, system alerts, and governance policies. DCGM diagnostics checks for ECC errors, PCIe problems, bandwidth issues, and general CUDA problems.\n• nvidia-bug-report.sh: Collects debug logs and command outputs from the system into nvidia-bug-report.log.gz."
+          ]
+        ],
+        "extracts": [
+          "54",
+          "79",
+          "119",
+          "120",
+          "154"
+        ],
+        "table": {
+          "title": "Analyzing Xid Errors",
+          "head": [
+            "Issue",
+            "Recommended Action"
+          ],
+          "rows": [
+            [
+              "Suspected User Programming Issues",
+              "Run the debugger tools. Refer to the Compute Sanitizer \"memcheck\" tool and CUDA-GDB documentation."
+            ],
+            [
+              "Suspected Hardware Problems",
+              "Contact the hardware vendor. They can run through their hardware diagnostic process."
+            ],
+            [
+              "Suspected Driver Problems",
+              "File a bug with NVIDIA, including output of the command nvidia-bug-report.sh. Refer to GPU Debug Guidelines for gathering additional information."
+            ]
+          ]
+        },
+        "commands": [
+          {
+            "title": "Search system logs for Xid messages",
+            "code": "grep \"NVRM: Xid\" /var/log/syslog",
+            "note": "Check /var/log/messages or journalctl -k depending on Linux distribution."
+          },
+          {
+            "title": "Query GPU status, ECC counts, and recovery action",
+            "code": "nvidia-smi -q",
+            "note": "Reports per-GPU configuration, ECC error counts, row remapping, and GPU Recovery Action."
+          }
+        ]
+      },
+      {
+        "id": "xid-catalog",
+        "group": "XID Errors",
+        "title": "Analyzing Xid Errors with the Xid Catalog",
+        "sub": "Five Worksheets and Four-Step Interpretation Procedure",
+        "scope": "For Ampere and newer GPUs (including PCIe form-factor GPUs), the Xid Catalog describes Xid events, their GPU applicability, and recommended recovery and investigation actions.",
+        "refs": [
+          "catalog"
+        ],
+        "related": [
+          "74",
+          "136",
+          "144",
+          "145",
+          "146",
+          "147",
+          "148",
+          "149",
+          "150",
+          "151",
+          "154",
+          "159"
+        ],
+        "next": [
+          "xid-working",
+          "reset",
+          "triage-xid"
+        ],
+        "steps": [
+          [
+            "Step 1: Identify the Xid and Retain the Event Context",
+            "Read the Xid code from the logged message after the GPU identifier (for example, NVRM: Xid (PCI:0000:5a:00): 79, GPU has fallen off the bus.). Retain the complete message and related log entries, including timestamps, GPU identifiers, and any accompanying Xids. Record the GPU model and the driver version that produced the event."
+          ],
+          [
+            "Step 2: Find the Xid and Decode Additional Fields Where Required",
+            "In the XIDs worksheet, find the entry with the matching Code and review its description, product applicability, and trigger conditions. An entry marked \"Unused\" may represent a deprecated code or one associated with an earlier GPU generation.\nFor Xids 144-150, also use the XID 144-150 Decode worksheet: match the Xid and subcode, then evaluate the applicable IntrInfo bitmask (using V1 for <R575 or V2 for >=R575; a dash denotes an unconstrained bit), Error Status, and severity. Review Reported Severity separately from Severity."
+          ],
+          [
+            "Step 3: Select the Applicable Tenant Actions",
+            "Review the XID Parsing Policy worksheet in Priority Order and use the first rule whose complete conditions (required, partially present, optionally present, and absent Xids, plus qualifiers) are satisfied:\n• Tenant In-Operation Action for recovery or continued operation.\n• Tenant Investigatory Action for further investigation or escalation.\nIf no policy rule matches, use the corresponding Tenant actions in XIDs or XID 144-150 Decode. Where the selected guidance directs you to an accompanying Xid 154, follow the recovery guidance reported by that event."
+          ],
+          [
+            "Step 4: Look Up and Follow the Action Definition",
+            "Action keys such as RESET_GPU, RESTART_APP, and CONTACT_SUPPORT are defined in the Guidance Classes worksheet. For workflow keys, follow the applicable conditions and branches in the definition rather than interpreting the key name alone. Before performing a GPU reset, review the reset prerequisites and platform or virtual-machine restrictions."
+          ]
+        ],
+        "extracts": [
+          "154"
+        ],
+        "table": {
+          "title": "Worksheets in the Xid Catalog Reference",
+          "head": [
+            "Worksheet",
+            "Contents"
+          ],
+          "rows": [
+            [
+              "User Guide",
+              "Explanations of the catalog fields and decoding notes."
+            ],
+            [
+              "XIDs",
+              "Xid codes, descriptions, applicability, trigger conditions, and Tenant actions."
+            ],
+            [
+              "XID 144-150 Decode",
+              "Additional decoding information for NVLink-related Xids 144-150."
+            ],
+            [
+              "Guidance Classes",
+              "Definitions of the action keys used throughout the catalog."
+            ],
+            [
+              "XID Parsing Policy",
+              "Rules for interpreting combinations of Xids and other qualifying information."
+            ]
+          ]
+        }
+      },
+      {
+        "id": "48",
+        "group": "GPU Memory Error Management",
+        "title": "Error Containment & Row Remapping",
+        "sub": "NVIDIA Ampere and Later Generation Memory Recovery",
+        "scope": "Starting with the NVIDIA Ampere architecture, error containment and hardware row-remapping improve memory reliability and avoid impacting unaffected applications.",
+        "refs": [
+          "mem_containment",
+          "mem_remap",
+          "dpr",
+          "catalog"
+        ],
+        "related": [
+          "48",
+          "63",
+          "64",
+          "92",
+          "94",
+          "95",
+          "140"
+        ],
+        "next": [
+          "mem-rma",
+          "reset",
+          "triage-xid"
+        ],
+        "steps": [
+          [
+            "Error Containment",
+            "Uncorrectable ECC errors on prior architectures such as NVIDIA Volta impacted all of the currently executing GPU workloads. On NVIDIA data center-class GPUs starting with Ampere architecture, the impact is limited to the applications that encounter the error. All other workloads continue running unaffected both in terms of accuracy and performance, and new workloads can be launched. Unlike earlier GPU architectures, Ampere and later generation GPUs do not require an immediate GPU reset when contained memory errors occur."
+          ],
+          [
+            "Row Remapping",
+            "Row-remapping is a hardware mechanism to improve the reliability of frame buffer memory on GPUs starting with the NVIDIA Ampere architecture, replacing the page retirement scheme used in prior generation GPUs. Every bank in DRAM is equipped with spare rows in hardware. The row-remapper replaces degrading memory cells with spare ones at a hardware level without leaving software-visible holes in the address space. Row-remapping requires a GPU reset to take effect and remains persistent throughout the life of the GPU."
+          ]
+        ],
+        "note": "Note: While most frequently occurring classes of uncorrectable errors are contained, there can be rare cases where uncorrectable errors are still uncontained and might impact all the workloads being processed in the GPU.",
+        "extracts": [
+          "48",
+          "63",
+          "64",
+          "94",
+          "95",
+          "140"
+        ],
+        "table": {
+          "title": "Differences Between Page Retirement and Row-Remapping",
+          "head": [
+            "Feature",
+            "Page Retirement for Legacy GPUs",
+            "Row-Remapping for NVIDIA Ampere & Later Generation"
+          ],
+          "rows": [
+            [
+              "Available remappings/retirements",
+              "Supported a maximum of 64 retirements for the frame buffer.",
+              "Supports up to 512 remappings for the frame buffer."
+            ],
+            [
+              "Policy changes",
+              "Once a retirement takes effect, the page can never be unretired, regardless of correctable or uncorrectable errors.",
+              "Remapping due to correctable errors can be replaced by uncorrectable error remapping when the memory bank's reserved rows are exhausted."
+            ],
+            [
+              "RMA criteria",
+              "A threshold of page retirements on a GPU usually resulted in investigation of whether the GPU was worthy of an RMA.",
+              "Refer to RMA Policy."
+            ],
+            [
+              "Application of pending changes",
+              "Needed a kernel module reload or driver re-initialization or GPU reset.",
+              "GPU reset is required."
+            ]
+          ]
+        }
+      },
+      {
+        "id": "mem-rma",
+        "group": "GPU Memory Error Management",
+        "title": "RMA Policy & SRAM Uncorrectable Errors",
+        "sub": "Row-Remapping Failure Flag, Blackwell Channel Repair & SRAM Thresholds",
+        "scope": "The NVIDIA Field Diagnostic tool determines whether a GPU qualifies for RMA.",
+        "refs": [
+          "mem_rma",
+          "mem_sram",
+          "triage"
+        ],
+        "related": [
+          "48",
+          "63",
+          "64",
+          "92"
+        ],
+        "next": [
+          "48",
+          "diag",
+          "collect"
+        ],
+        "steps": [
+          [
+            "GPU DRAM Memory RMA Policy",
+            "Regarding row-remapping failures, the RMA criteria is met when the row-remapping failure flag is set and validated by the field diagnostic. The row-remapping failure flag is available through in-band (NVML/nvidia-smi) and out-of-band (SMBPBI) tools.\nFor Blackwell GPUs, a third remapping attempt for an uncorrectable memory error on a bank invokes HBM channel repair if there is a spare channel available. If the channel repair is successful, the hardware will be recovered and ready to use. Otherwise, the GPU will continue remapping until the Row-Remap Failure flag is set."
+          ],
+          [
+            "Events Triggering the Row-Remapping Failure Flag",
+            "Any of the following events will trigger a row-remapping failure flag:\n1. A remapping attempt for an uncorrectable memory error on a bank that already has eight uncorrectable error rows remapped.\n2. A remapping attempt for an uncorrectable memory error on a row that was already remapped and can occur with less than eight total remaps to the same bank.\n3. After 512 total remappings for an uncorrectable memory error have occurred."
+          ],
+          [
+            "GPU L2 Memory / SRAM Uncorrectable Errors RMA Policy",
+            "The NVIDIA Field Diagnostic tool will determine whether a GPU qualifies for RMA. Regarding SRAM uncorrectable errors, any of the following events will trigger the SRAM Threshold Exceeded flag:\n1. More than 4 UCE Unique Count events within an address bank for parity protected SRAMs.\n2. More than 2 UCE Unique Count events within an address bank for SECDED ECC protected SRAMs."
+          ]
+        ],
+        "table": {
+          "title": "DRAM and SRAM RMA Flag Thresholds",
+          "head": [
+            "Flag / Mechanism",
+            "Trigger Condition"
+          ],
+          "rows": [
+            [
+              "Row-Remapping Failure Flag",
+              "Remapping attempt on a bank with 8 uncorrectable rows already remapped; remapping attempt on an already-remapped row; or after 512 total uncorrectable remappings."
+            ],
+            [
+              "HBM Channel Repair (Blackwell)",
+              "Invoked on a third uncorrectable remapping attempt on a bank if a spare channel is available."
+            ],
+            [
+              "SRAM Threshold Exceeded (Parity)",
+              "More than 4 UCE Unique Count events within an address bank for parity protected SRAMs."
+            ],
+            [
+              "SRAM Threshold Exceeded (SECDED)",
+              "More than 2 UCE Unique Count events within an address bank for SECDED ECC protected SRAMs."
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

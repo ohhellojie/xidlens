@@ -67,7 +67,7 @@ In **连接拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace bo
 - **Input** — Import `nvidia-bug-report`, `dmesg`, `journalctl`, `nvidia-smi`, `lspci` and DCGM diagnostic JSON. Supported archives include `.gz`, `.zip`, `.tar`, `.tar.gz` and `.tgz`.
 - **Export** — Copy the inventory to Excel or save it as CSV. Export the full report as JSON or the original log as TXT. Check identifiers and raw log content before sharing.
 - **Storage** — The portable app keeps log copies, reports, rules and settings in `runtime/` beside the executable by default. Keep this folder when upgrading manually.
-- **Network access** — Open **偏好设置 → 软件与资料版本** (Updates) to check for app, bilingual index and guide updates. External NVIDIA rules have a separate, opt-in check. Automatic app update checks are enabled by default and can be turned off here.
+- **Network access** — Open **偏好设置 → 软件与资料版本** (Updates) to check for app updates. This local build includes the historical English references and their Chinese translations. External NVIDIA rules have a separate, opt-in check. Automatic app update checks are enabled by default and can be turned off here.
 
 ## Documentation and feedback
 

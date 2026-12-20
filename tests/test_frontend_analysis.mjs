@@ -246,12 +246,12 @@ import {
   const xidData = JSON.parse(fs.readFileSync(new URL('../app/knowledge/xid.json', import.meta.url), 'utf8')).content;
   const manual = JSON.parse(fs.readFileSync(new URL('../app/knowledge/manual.json', import.meta.url), 'utf8')).content;
   const findIds = (q) => manual.topics.filter((t, idx) => manualMatches(t, q, xidData, manual.en[idx])).map((t) => t.id);
-  for (const [code, id] of Object.entries({ 48: '48', 74: 'fabric', 79: 'pci', 119: 'gsp', 120: 'gsp', 154: 'reset' })) {
+  for (const [code, id] of Object.entries({ 48: '48', 74: 'triage-xid', 79: 'xid-working', 119: 'xid-working', 120: 'xid-working', 154: 'reset' })) {
     assert.equal(primaryTopic(manual.topics, code)?.id, id);
     assert.equal(primaryTopic(manual.en, code)?.id, id);
   }
   assert.equal(primaryTopic([], '79'), undefined);
-  assert.ok(findIds('掉卡').includes('pci'));
+  assert.ok(findIds('已从总线掉线').includes('xid-working'));
   assert.ok(findIds('Xid 95').includes('48'));
   assert.ok(findIds('Xid 140').includes('48'));
   assert.ok(findIds('Xid 119').includes('xid-working'));

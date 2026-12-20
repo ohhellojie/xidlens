@@ -1,8 +1,13 @@
-// Prefer the chapter that explains the code over chapters that only mention it.
+// Prefer the dedicated memory and application chapters over general triage.
 export function primaryTopic(topics, code) {
-  const detail = topics.find(t => t.extracts?.includes(code));
-  if (detail) return detail;
-  return topics.find(t => ['fabric', 'pci', 'gsp', '48', '13'].includes(t.id) && t.related?.includes(code));
+  const preferred = ['48', '13', 'xid-working', 'triage-xid', 'xid-catalog'];
+  if (code === '154') preferred.unshift('reset');
+  for (const id of preferred) {
+    const topic = topics.find(t => t.id === id && (t.extracts?.includes(code) ||
+      (['48', '13', 'reset'].includes(id) && t.related?.includes(code))));
+    if (topic) return topic;
+  }
+  return topics.find(t => t.extracts?.includes(code));
 }
 
 export function manualMatches(t, query, data, peer) {

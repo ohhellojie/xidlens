@@ -1,3765 +1,4053 @@
 {
-  "file": "XidLens 2.0.1 ZH",
-  "sha256": "",
+  "file": "NVIDIA_Xid_Catalog_2026-09-09_中文译本.xlsx",
+  "sha256": "4c08b39f3c080d26c01140af846a5b711826de544e93667fd5c42617fc7a4334",
   "codes": {
     "1": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_FIFO_METHOD",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 2,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "2": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_SW_METHOD",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 3,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "3": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_UNK_METHOD",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 4,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "4": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_CHANNEL_BUSY",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 5,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "5": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_RUNOUT_OVERFLOW",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 6,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "6": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_PARSE_ERR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 7,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "7": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_PTE_ERR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 8,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "8": {
-      "title": "GPU 通道超时",
-      "description": "GPU 未在规定时间内完成通道中的命令。",
-      "symbol": "ROBUST_CHANNEL_FIFO_ERROR_IDLE_TIMEOUT",
+      "title": "GPU 已停止处理任务",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "作业状态",
-          "text": "记录超时通道和进程 ID。确认 GPU 状态正常后，重新运行受影响的作业。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "设备状态",
-          "text": "若同一 GPU 上的多个进程同时超时，检查主机调度延迟和设备响应。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_FIFO_ERROR_IDLE_TIMEOUT",
+      "sheet": "Xids",
+      "row": 9,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "9": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
-      "symbol": "ROBUST_CHANNEL_GR_ERROR_INSTANCE",
-      "actions": [],
-      "architectures": {
-        "A100": "否",
-        "H100": "否",
-        "B100": "否",
-        "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
-    },
-    "10": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
-      "symbol": "ROBUST_CHANNEL_GR_ERROR_SINGLE_STEP",
-      "actions": [],
-      "architectures": {
-        "A100": "否",
-        "H100": "否",
-        "B100": "否",
-        "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
-    },
-    "11": {
-      "title": "命令缓冲区异常",
-      "description": "GPU 无法解析应用提交的命令流。",
-      "symbol": "ROBUST_CHANNEL_GR_ERROR_MISSING_HW",
+      "title": "未使用",
+      "description": "不适用；未使用",
       "actions": [
         {
-          "key": "job",
-          "label": "应用检查",
-          "text": "记录出错通道、应用版本和驱动版本。"
-        },
-        {
-          "key": "api",
-          "label": "命令传输",
-          "text": "使用相同输入复现，检查命令缓冲区的内容和提交顺序。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GR_ERROR_INSTANCE",
+      "sheet": "Xids",
+      "row": 10,
+      "association154": "",
+      "architectures": {
+        "A100": "否",
+        "H100": "否",
+        "B100": "否",
+        "GB200": "否"
+      }
+    },
+    "10": {
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
+      "symbol": "ROBUST_CHANNEL_GR_ERROR_SINGLE_STEP",
+      "sheet": "Xids",
+      "row": 11,
+      "association154": "",
+      "architectures": {
+        "A100": "否",
+        "H100": "否",
+        "B100": "否",
+        "GB200": "否"
+      }
+    },
+    "11": {
+      "title": "命令提交缓冲区（push buffer）中的指令流无效或已损坏",
+      "description": "",
+      "actions": [
+        {
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
+        },
+        {
+          "key": "CHECK_APP/CUDA",
+          "label": "CHECK_APP/CUDA\n（检查应用程序／CUDA）",
+          "text": "问题很可能由应用程序在与 GPU 通信时传入错误数据或采用不正确的方法引起。某些错误包含进程标识符（PID），可用于定位问题来源。\n\n如果确定为驱动问题，则执行 REPORT_ISSUE（报告问题）。"
+        }
+      ],
+      "symbol": "ROBUST_CHANNEL_GR_ERROR_MISSING_HW",
+      "sheet": "Xids",
+      "row": 12,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "12": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_GR_ERROR_SW_METHOD",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 13,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "13": {
       "title": "图形引擎异常",
-      "description": "GPU 执行图形或计算指令时发生异常。内核日志中的异常类型可用于定位出错指令。",
-      "symbol": "ROBUST_CHANNEL_GR_EXCEPTION / ROBUST_CHANNEL_GR_ERROR_SW_NOTIFY",
+      "description": "用户应用程序发生一般性错误时，会记录此事件。常见原因是越界访问，例如访问超出数组末尾的位置；也可能是非法指令、非法寄存器或其他情况。\n\n少数情况下，硬件故障或系统软件缺陷也可能表现为 Xid 13。\n\n记录此事件后，NVIDIA 建议采用以下方式排查：\n1. 在 cuda-gdb 中运行应用程序，或使用 Compute Sanitizer 的 memcheck 工具检查应用程序；或\n2. 设置 CUDA_DEVICE_WAITS_ON_EXCEPTION=1 后运行应用程序，再使用 cuda-gdb 附加到该进程；或\n3. 如果前两种方式仍无法得出明确结论，提交缺陷报告，以排查潜在的 NVIDIA 驱动或硬件问题。\n\n注：Compute Sanitizer 的 memcheck 工具会对运行中的应用程序进行插桩，并报告执行非法读取的代码行。",
       "actions": [
         {
-          "key": "job",
-          "label": "应用检查",
-          "text": "根据进程 ID 和通道号确定受影响的应用，检查应用日志中的首个 CUDA 错误。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "debug",
-          "label": "故障复现",
-          "text": "若可复现，使用 Compute Sanitizer 检查非法内存访问，或用 CUDA-GDB 定位出错指令。"
+          "key": "WORKFLOW_XID_13",
+          "label": "WORKFLOW_XID_13\n（按 Xid 13 流程处理）",
+          "text": "错误反复出现在相同 TPC 和 GPC、但涉及不同 SM：RUN_DCGMEUD（运行 DCGM EUD 诊断，可能存在硬件问题）；若诊断通过，继续 RUN_FIELDDIAGS（运行现场诊断）。\n错误反复出现在相同 TPC 和 GPC、且仅涉及一个 SM：RUN_DCGMEUD（运行 DCGM EUD 诊断，可能存在硬件问题）；若诊断通过，继续 RUN_FIELDDIAGS（运行现场诊断）。\n单独出现且没有集中爆发：CHECK_APP/CUDA（检查应用程序／CUDA）。\n错误并未反复出现在相同 TPC 和 GPC：CHECK_APP/CUDA（检查应用程序／CUDA）。\n非生产环境：CHECK_APP/CUDA（检查应用程序／CUDA）。\n应用程序已确认正常，且该错误单独出现：REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GR_EXCEPTION /\nROBUST_CHANNEL_GR_ERROR_SW_NOTIFY",
+      "sheet": "Xids",
+      "row": 14,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "14": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "来自用户空间的模拟错误或注入错误",
+      "actions": [
+        {
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
+        },
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FAKE_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 15,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "15": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_SCANLINE_TIMEOUT",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 16,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "16": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        },
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_VBLANK_CALLBACK_TIMEOUT",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 17,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "17": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_PARAMETER_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 18,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "18": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_BUS_MASTER_TIMEOUT_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 19,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "19": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_DISP_MISSED_NOTIFIER",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 20,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "20": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_MPEG_ERROR_SW_METHOD",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 21,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "21": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_ME_ERROR_SW_METHOD",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 22,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "22": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_VP_ERROR_SW_METHOD",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 23,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "23": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_RC_LOGGING_ENABLED",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 24,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "24": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_GR_SEMAPHORE_TIMEOUT",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 25,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "25": {
-      "title": "图形通道命令无效",
-      "description": "图形引擎在处理命令流时收到无效的通知请求。",
-      "symbol": "ROBUST_CHANNEL_GR_ILLEGAL_NOTIFY",
+      "title": "命令提交缓冲区（push buffer）中的指令流无效或不合法",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "应用检查",
-          "text": "记录通道号和提交命令的进程，检查应用退出状态。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "api",
-          "label": "命令传输",
-          "text": "检查命令格式、提交顺序，以及销毁队列时是否仍有未完成的请求。"
+          "key": "CHECK_APP/CUDA",
+          "label": "CHECK_APP/CUDA\n（检查应用程序／CUDA）",
+          "text": "问题很可能由应用程序在与 GPU 通信时传入错误数据或采用不正确的方法引起。某些错误包含进程标识符（PID），可用于定位问题来源。\n\n如果确定为驱动问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GR_ILLEGAL_NOTIFY",
+      "sheet": "Xids",
+      "row": 26,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "26": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_FBISTATE_TIMEOUT",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 27,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "27": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_VP_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 28,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "28": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_VP2_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 29,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "29": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_BSP_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 30,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "30": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_BAD_ADDR_ACCESS",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 31,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "31": {
-      "title": "GPU 内存访问异常",
-      "description": "内存管理单元（MMU）无法完成地址转换，或访问权限不符。",
-      "symbol": "ROBUST_CHANNEL_FIFO_ERROR_MMU_ERR_FLT",
+      "title": "GPU 内存页访问异常",
+      "description": "内存管理单元（MMU）报告故障时，会记录此事件，例如芯片上的相关单元访问了非法地址。此类问题通常源于应用程序缺陷，也可能源于驱动或硬件缺陷。\n\n记录此事件后，NVIDIA 建议采用以下方式排查：\n1. 在 cuda-gdb 中运行应用程序，或使用 Compute Sanitizer 的 memcheck 工具检查应用程序；或\n2. 设置 CUDA_DEVICE_WAITS_ON_EXCEPTION=1 后运行应用程序，再使用 cuda-gdb 附加到该进程；或\n3. 如果前两种方式仍无法得出明确结论，提交缺陷报告，以排查潜在的 NVIDIA 驱动或硬件问题。\n\n注：Compute Sanitizer 的 memcheck 工具会对运行中的应用程序进行插桩，并报告执行非法读取的代码行。",
       "actions": [
         {
-          "key": "job",
-          "label": "应用检查",
-          "text": "从故障记录中提取虚拟地址、访问类型和引擎编号，确定对应的进程。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "debug",
-          "label": "故障复现",
-          "text": "检查数组越界、内存释放后访问及 GPU 间的地址映射。可使用 Compute Sanitizer 复现。"
+          "key": "WORKFLOW_XID_31",
+          "label": "WORKFLOW_XID_31\n（按 Xid 31 流程处理）",
+          "text": "需要运行多次，才能确定错误出现的规律。\n通过 PCI-ID 确认，MMU 故障反复发生在同一块 GPU 上：RUN_DCGMEUD（运行 DCGM EUD 诊断，可能存在硬件问题）；若诊断通过，继续 RUN_FIELDDIAGS（运行现场诊断）。\n通过 PCI-ID 确认，MMU 故障反复发生在不同 GPU 上：CHECK_APP/CUDA（检查应用程序／CUDA）。\n单独出现且没有集中爆发：CHECK_APP/CUDA（检查应用程序／CUDA）。\n应用程序已确认正常：REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_FIFO_ERROR_MMU_ERR_FLT",
+      "sheet": "Xids",
+      "row": 32,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "32": {
-      "title": "PBDMA 命令读取异常",
-      "description": "PBDMA 读取或处理命令缓冲区时出错。",
-      "symbol": "ROBUST_CHANNEL_PBDMA_ERROR",
+      "title": "命令提交缓冲区（push buffer）中的指令流无效或已损坏",
+      "description": "直接内存访问（DMA）控制器报告故障时，会记录此事件。该控制器负责管理 NVIDIA 驱动与 GPU 之间经 PCIe 总线传输的通信流。此类故障主要涉及 PCI 总线的传输质量问题，通常不是由用户应用程序的操作引起的。",
       "actions": [
         {
-          "key": "job",
-          "label": "应用检查",
-          "text": "记录出错通道，检查应用是否在传输完成前修改或释放了缓冲区。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "api",
-          "label": "PCIe 链路",
-          "text": "如同时出现 PCIe AER，检查该 GPU 和上游端口的链路状态。"
+          "key": "CHECK_APP/CUDA",
+          "label": "CHECK_APP/CUDA\n（检查应用程序／CUDA）",
+          "text": "问题很可能由应用程序在与 GPU 通信时传入错误数据或采用不正确的方法引起。某些错误包含进程标识符（PID），可用于定位问题来源。\n\n如果确定为驱动问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_PBDMA_ERROR",
+      "sheet": "Xids",
+      "row": 33,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "33": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_SEC_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 34,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "34": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_MSVLD_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 35,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "35": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_MSPDEC_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 36,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "36": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_MSPPP_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 37,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "37": {
-      "title": "FECS 不支持该请求",
-      "description": "前端控制器（FECS）固件未实现驱动请求的操作。",
-      "symbol": "ROBUST_CHANNEL_FECS_ERR_UNIMP_FIRMWARE_METHOD",
+      "title": "驱动固件错误",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "错误记录",
-          "text": "检查应用是否受影响，记录触发该请求的操作。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "api",
-          "label": "驱动与固件",
-          "text": "核对驱动、GPU 型号和已加载的固件版本。"
+          "key": "CHECK_APP/CUDA",
+          "label": "CHECK_APP/CUDA\n（检查应用程序／CUDA）",
+          "text": "问题很可能由应用程序在与 GPU 通信时传入错误数据或采用不正确的方法引起。某些错误包含进程标识符（PID），可用于定位问题来源。\n\n如果确定为驱动问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_FECS_ERR_UNIMP_FIRMWARE_METHOD",
+      "sheet": "Xids",
+      "row": 38,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "38": {
-      "title": "FECS 看门狗超时",
-      "description": "FECS 未在看门狗规定的时间内完成操作。",
-      "symbol": "ROBUST_CHANNEL_FECS_ERR_WATCHDOG_TIMEOUT",
+      "title": "驱动固件错误",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "错误记录",
-          "text": "检查同期的上下文切换和 GPU 超时记录。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "主机状态",
-          "text": "若多个通道同时超时，检查主机是否长时间暂停。反复出现时提交诊断报告。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_FECS_ERR_WATCHDOG_TIMEOUT",
+      "sheet": "Xids",
+      "row": 39,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "39": {
-      "title": "CE 0 · 复制引擎异常",
-      "description": "CE 实例 0 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE0_ERROR",
+      "title": "复制引擎异常",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE0_ERROR",
+      "sheet": "Xids",
+      "row": 40,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "40": {
-      "title": "CE 1 · 复制引擎异常",
-      "description": "CE 实例 1 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE1_ERROR",
+      "title": "复制引擎异常",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE1_ERROR",
+      "sheet": "Xids",
+      "row": 41,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "41": {
-      "title": "CE 2 · 复制引擎异常",
-      "description": "CE 实例 2 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE2_ERROR",
+      "title": "复制引擎异常",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE2_ERROR",
+      "sheet": "Xids",
+      "row": 42,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "42": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_VIC_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 43,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "43": {
-      "title": "应用通道停止执行",
-      "description": "应用发生软件异常，GPU 停止处理该通道的命令。其他通道可能仍能正常运行。",
-      "symbol": "ROBUST_CHANNEL_RESETCHANNEL_VERIF_ERROR",
+      "title": "GPU 已停止处理任务",
+      "description": "用户应用程序遇到软件引起的故障、必须终止时，会记录此事件。此时 GPU 仍处于正常状态。\n\n多数情况下，这一事件表示用户应用程序错误，而非驱动缺陷。",
       "actions": [
         {
-          "key": "observe",
-          "label": "应用检查",
-          "text": "检查应用退出码和此前的 CUDA 错误。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若同一输入可复现，记录调用栈、运行库和驱动版本。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_RESETCHANNEL_VERIF_ERROR",
+      "sheet": "Xids",
+      "row": 44,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "44": {
-      "title": "图形上下文切换异常",
-      "description": "图形引擎在切换上下文时发生错误。",
-      "symbol": "ROBUST_CHANNEL_GR_FAULT_DURING_CTXSW",
+      "title": "上下文切换期间发生图形引擎故障",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "通道状态",
-          "text": "检查出错通道及切换前后运行的任务。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "上下文切换",
-          "text": "核对同期的抢占和超时记录。使用 vGPU 时，同时检查宿主机日志。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GR_FAULT_DURING_CTXSW",
+      "sheet": "Xids",
+      "row": 45,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "45": {
-      "title": "驱动清理应用通道",
-      "description": "应用退出、进程被终止或 GPU 复位时，驱动会释放相关通道。单独出现 Xid 45 不能说明 GPU 硬件故障。",
-      "symbol": "ROBUST_CHANNEL_PREEMPTIVE_REMOVAL",
+      "title": "因先前错误而提前清理应用程序；最常见于同时运行多个 CUDA 应用程序并遇到双比特错误（DBE）时",
+      "description": "用户应用程序异常终止、内核驱动清理 GPU 上运行的应用程序时，会记录此事件。Ctrl+C、GPU 复位和 SIGKILL 都可能终止应用程序，从而产生此事件。\n\n多数情况下，这一事件由用户操作或系统行为引起，并不表示存在软件缺陷。",
       "actions": [
         {
-          "key": "previous",
-          "label": "进程退出原因",
-          "text": "检查进程退出码、作业取消记录，以及同一 GPU 此前的 Xid。"
+          "key": "WORKFLOW_XID_45",
+          "label": "WORKFLOW_XID_45\n（按 Xid 45 流程处理）",
+          "text": "单独出现：RESTART_FM（重启 Fabric Manager）\n伴随其他 Xid：IGNORE（忽略本事件，按其他 Xid 的指引处理）"
         },
         {
-          "key": "fabric",
-          "label": "Fabric Manager",
-          "text": "若系统使用 Fabric Manager 且没有其他错误记录，检查服务状态和 GPU 注册日志。"
+          "key": "单独出现：RESTART_FM（重启 Fabric Manager）",
+          "label": "单独出现：RESTART_FM（重启 Fabric Manager）\n伴随其他 Xid：IGNORE（忽略本事件，按其他 Xid 的指引处理）",
+          "text": "单独出现：RESTART_FM（重启 Fabric Manager）\n伴随其他 Xid：IGNORE（忽略本事件，按其他 Xid 的指引处理）"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_PREEMPTIVE_REMOVAL",
+      "sheet": "Xids",
+      "row": 46,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "46": {
-      "title": "GPU 操作超时",
-      "description": "驱动等待 GPU 完成操作时超时。",
-      "symbol": "ROBUST_CHANNEL_GPU_TIMEOUT_ERROR",
+      "title": "GPU 已停止处理任务",
+      "description": "",
       "actions": [
         {
-          "key": "reset",
-          "label": "处理建议",
-          "text": "暂停向该 GPU 分配新作业，查看设备报告的恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "相关日志",
-          "text": "检查同一 GPU 的其他通道及上游 PCIe 端口，记录最早出现异常的时间。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GPU_TIMEOUT_ERROR",
+      "sheet": "Xids",
+      "row": 47,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "47": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_NVENC0_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 48,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "48": {
-      "title": "不可纠正的 ECC 错误",
-      "description": "GPU 检测到无法纠正的存储器错误。部分驱动会另报 Xid 171（DRAM）或 172（SRAM）。",
-      "symbol": "ROBUST_CHANNEL_GPU_ECC_DBE",
+      "title": "纠错码（ECC）双比特错误",
+      "description": "GPU 检测到不可纠正错误时，会记录此事件，同时向用户应用程序报告该错误。需要复位 GPU 或重启节点才能清除此错误。\n\nnvidia-smi 可提供 ECC 错误汇总。\n\n如果 ECC 错误发生在静态随机存取存储器（SRAM，不包括帧缓冲区／显存），应检查 SRAM 双比特错误（DBE）阈值；超过阈值时，按返修／退换货授权（RMA）流程处理。可检查 nvidia-smi 的 <sram_threshold_exceeded> 标志，或 NSM 消息类型 0x3、命令码 0x7D 的 bit 0。若该标志已置位，运行现场诊断（Field Diagnostics）。",
       "actions": [
         {
-          "key": "mem",
-          "label": "影响范围",
-          "text": "检查同一 GPU 的 Xid 94、95 和 154，确认受影响的作业及设备恢复要求。"
+          "key": "WORKFLOW_XID_48",
+          "label": "WORKFLOW_XID_48\n（按 Xid 48 流程处理）",
+          "text": "数据中心恢复操作：\n单独出现：RESET_GPU（复位 GPU）\n伴随 Xid 63 或 64：DRAIN_AND_RESET（排空任务后复位）\n\n调查操作：\n单独出现：RUN_FIELDDIAG（运行现场诊断）\n伴随其他错误：错误字符串会指出受影响的单元。\nFB（帧缓冲区／显存）：按 Xid 63/64 的指引处理。\n其他所有 SRAM：检查 SRAM 错误阈值标志，即 nvidia-smi 的 <sram_threshold_exceeded>，或 NSM 消息类型 0x3、命令码 0x7D 的 bit 0；若标志已置位，执行 RUN_FIELDDIAG（运行现场诊断）。"
         },
         {
-          "key": "retire",
-          "label": "存储器检查",
-          "text": "对比故障前后的 ECC 计数。若有 Xid 63 或 64，检查页退役或行重映射状态。"
+          "key": "WORKFLOW_XID_48",
+          "label": "WORKFLOW_XID_48\n（按 Xid 48 流程处理）",
+          "text": "数据中心恢复操作：\n单独出现：RESET_GPU（复位 GPU）\n伴随 Xid 63 或 64：DRAIN_AND_RESET（排空任务后复位）\n\n调查操作：\n单独出现：RUN_FIELDDIAG（运行现场诊断）\n伴随其他错误：错误字符串会指出受影响的单元。\nFB（帧缓冲区／显存）：按 Xid 63/64 的指引处理。\n其他所有 SRAM：检查 SRAM 错误阈值标志，即 nvidia-smi 的 <sram_threshold_exceeded>，或 NSM 消息类型 0x3、命令码 0x7D 的 bit 0；若标志已置位，执行 RUN_FIELDDIAG（运行现场诊断）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GPU_ECC_DBE",
+      "sheet": "Xids",
+      "row": 49,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "49": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SILENT_RUNNING_CONSTANT_LEVEL_SET_BY_REGISTRY",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 50,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "50": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SILENT_RUNNING_LEVEL_TRANSITION_DUE_TO_RC_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 51,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "51": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SILENT_RUNNING_STRESS_TEST_FAILURE",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 52,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "52": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SILENT_RUNNING_LEVEL_TRANS_DUE_TO_TEMP_RISE",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 53,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "53": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SILENT_RUNNING_TEMP_REDUCED_CLOCKING",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 54,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "54": {
-      "title": "GPU 辅助供电异常",
-      "description": "GPU 未检测到所需的辅助供电，可能降低运行频率。",
-      "symbol": "SILENT_RUNNING_PWR_REDUCED_CLOCKING",
+      "title": "GPU 板卡未连接辅助供电",
+      "description": "",
       "actions": [
         {
-          "key": "power",
-          "label": "供电检查",
-          "text": "记录板卡功率、时钟频率和系统电源告警。"
+          "key": "CHECK_MECHANICALS",
+          "label": "CHECK_MECHANICALS\n（检查安装及物理连接）",
+          "text": "检查设备是否安装到位，并确认与设备有关的所有连接均牢固。"
         },
         {
-          "key": "ticket",
-          "label": "维护建议",
-          "text": "按设备维护规程停机断电后，由维修人员检查辅助供电线缆和接头。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "SILENT_RUNNING_PWR_REDUCED_CLOCKING",
+      "sheet": "Xids",
+      "row": 55,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "55": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SILENT_RUNNING_TEMPERATURE_READ_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 56,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "56": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "DISPLAY_CHANNEL_EXCEPTION",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 57,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "57": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "FB_LINK_TRAINING_FAILURE_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 58,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "58": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "FB_MEMORY_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 59,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "59": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "PMU_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 60,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "60": {
-      "title": "SEC2 处理器异常",
-      "description": "驱动报告 SEC2 处理异常。具体操作取决于 GPU 型号和驱动版本。",
-      "symbol": "ROBUST_CHANNEL_SEC2_ERROR",
+      "title": "视频处理器异常",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "设备状态",
-          "text": "检查异常发生时的应用和设备状态。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "stack",
-          "label": "驱动与固件",
-          "text": "核对驱动与固件版本，保留固件加载和上下文初始化日志。"
+          "key": "INVESTIGATE_SW",
+          "label": "INVESTIGATE_SW\n（调查软件问题）",
+          "text": "用户软件或 NVIDIA 软件存在需要进一步调查的问题。很多情况下，用户软件可能访问了非法区域、发送了结构不当的命令，或存在其他问题。\n\n问题也可能源于 NVIDIA 软件；此时应报告问题。\n\n很多情况下，可以根据进程标识符（PID）追溯到最初引发问题的进程或实体。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_SEC2_ERROR",
+      "sheet": "Xids",
+      "row": 61,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "61": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "PMU_BREAKPOINT",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 62,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "62": {
-      "title": "电源管理单元停止响应",
-      "description": "GPU 电源管理单元（PMU）停止运行。后续功耗和温度读数可能不再更新。",
-      "symbol": "PMU_HALT_ERROR",
+      "title": "内部微控制器停止运行\n（较新驱动）",
+      "description": "",
       "actions": [
         {
-          "key": "reset",
-          "label": "故障处理",
-          "text": "记录故障前最后一次有效采样，并检查设备恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障排查",
-          "text": "若复位后再次发生，提交功耗、温度、时钟频率和固件版本记录。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "PMU_HALT_ERROR",
+      "sheet": "Xids",
+      "row": 63,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "63": {
-      "title": "显存修复信息已记录",
-      "description": "驱动已记录页退役或行重映射信息。部分修复需在 GPU 复位后生效。",
-      "symbol": "INFOROM_DRAM_RETIREMENT_EVENT",
+      "title": "GPU 内存重映射事件",
+      "description": "GPU 处理 ECC 内存错误时，会记录这些事件。\n\n从 NVIDIA Ampere 架构开始，在支持行重映射（row remapping）的 GPU 上，这些事件会提供行重映射操作的详细信息。有关行重映射相关 Xid 的更多信息，请参阅：\nhttps://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/index.html#row-remapping\n\n在更早、支持动态页退役（dynamic page retirement）的 GPU 上，这些事件会提供动态页退役操作的详细信息。有关动态页退役相关 Xid 的更多信息，请参阅：\nhttps://docs.nvidia.com/deploy/dynamic-page-retirement/index.html",
       "actions": [
         {
-          "key": "observe",
-          "label": "影响范围",
-          "text": "检查同一 GPU 是否报告 Xid 48、94 或 95，确认作业受影响的范围。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "retire",
-          "label": "存储器检查",
-          "text": "检查待处理页和待生效的行重映射。维护后复查对应状态及可用显存。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         }
       ],
+      "symbol": "INFOROM_DRAM_RETIREMENT_EVENT",
+      "sheet": "Xids",
+      "row": 64,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "64": {
-      "title": "显存修复记录失败",
-      "description": "驱动未能保存页退役或行重映射信息。",
-      "symbol": "INFOROM_DRAM_RETIREMENT_FAILURE",
+      "title": "GPU 内存重映射失败",
+      "description": "GPU 处理 ECC 内存错误时，会记录这些事件。\n\n从 NVIDIA Ampere 架构开始，在支持行重映射（row remapping）的 GPU 上，这些事件会提供行重映射操作的详细信息。有关行重映射相关 Xid 的更多信息，请参阅：\nhttps://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/index.html#row-remapping\n\n在更早、支持动态页退役（dynamic page retirement）的 GPU 上，这些事件会提供动态页退役操作的详细信息。有关动态页退役相关 Xid 的更多信息，请参阅：\nhttps://docs.nvidia.com/deploy/dynamic-page-retirement/index.html",
       "actions": [
         {
-          "key": "reset",
-          "label": "处理建议",
-          "text": "停止分配新作业，检查 GPU 恢复要求和显存修复失败标志。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "修复记录",
-          "text": "记录 InfoROM 状态、退役页数及行重映射计数，提交设备供应商分析。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "INFOROM_DRAM_RETIREMENT_FAILURE",
+      "sheet": "Xids",
+      "row": 65,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "65": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_NVENC1_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 66,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "66": {
-      "title": "FECS 寄存器访问违规",
-      "description": "FECS 检测到未经允许的寄存器访问。",
-      "symbol": "ROBUST_CHANNEL_FECS_ERR_REG_ACCESS_VIOLATION",
+      "title": "驱动进行非法访问",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "错误记录",
-          "text": "记录寄存器地址和出错通道。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "stack",
-          "label": "驱动与固件",
-          "text": "检查驱动、固件与 GPU 型号是否匹配。"
+          "key": "INVESTIGATE_SW",
+          "label": "INVESTIGATE_SW\n（调查软件问题）",
+          "text": "用户软件或 NVIDIA 软件存在需要进一步调查的问题。很多情况下，用户软件可能访问了非法区域、发送了结构不当的命令，或存在其他问题。\n\n问题也可能源于 NVIDIA 软件；此时应报告问题。\n\n很多情况下，可以根据进程标识符（PID）追溯到最初引发问题的进程或实体。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_FECS_ERR_REG_ACCESS_VIOLATION",
+      "sheet": "Xids",
+      "row": 67,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "67": {
-      "title": "FECS 访问校验失败",
-      "description": "FECS 在校验驱动请求时发现访问异常。",
-      "symbol": "ROBUST_CHANNEL_FECS_ERR_VERIF_VIOLATION",
+      "title": "驱动进行非法访问",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "错误记录",
-          "text": "记录首次失败的请求及对应的上下文。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "驱动与固件",
-          "text": "比较同型号 GPU 的固件加载记录，确认异常是否仅发生在个别设备。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_FECS_ERR_VERIF_VIOLATION",
+      "sheet": "Xids",
+      "row": 68,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "68": {
-      "title": "NVDEC 0 · 视频解码异常",
-      "description": "NVDEC 实例 0 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC0_ERROR",
+      "title": "NVDEC0 视频解码引擎异常",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC0_ERROR",
+      "sheet": "Xids",
+      "row": 69,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "69": {
-      "title": "图形引擎对象类型错误",
-      "description": "图形引擎无法处理当前通道指定的对象类型。",
-      "symbol": "ROBUST_CHANNEL_GR_CLASS_ERROR",
+      "title": "图形引擎类错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "错误记录",
-          "text": "确定创建该对象的应用和调用位置。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "api",
-          "label": "接口兼容性",
-          "text": "核对对象类型、驱动接口和应用运行库版本。"
+          "key": "CHECK_APP/CUDA",
+          "label": "CHECK_APP/CUDA\n（检查应用程序／CUDA）",
+          "text": "问题很可能由应用程序在与 GPU 通信时传入错误数据或采用不正确的方法引起。某些错误包含进程标识符（PID），可用于定位问题来源。\n\n如果确定为驱动问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GR_CLASS_ERROR",
+      "sheet": "Xids",
+      "row": 70,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "70": {
-      "title": "CE 3 · 复制引擎异常",
-      "description": "CE 实例 3 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE3_ERROR",
+      "title": "CE3 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE3_ERROR",
+      "sheet": "Xids",
+      "row": 71,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "71": {
-      "title": "CE 4 · 复制引擎异常",
-      "description": "CE 实例 4 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE4_ERROR",
+      "title": "CE4 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE4_ERROR",
+      "sheet": "Xids",
+      "row": 72,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "72": {
-      "title": "CE 5 · 复制引擎异常",
-      "description": "CE 实例 5 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE5_ERROR",
+      "title": "CE5 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE5_ERROR",
+      "sheet": "Xids",
+      "row": 73,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "73": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_NVENC2_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 74,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "74": {
-      "title": "NVLink 链路错误",
-      "description": "GPU 在 NVLink 通信过程中检测到错误。上报错误的 GPU 和故障所在的设备可能不同。",
-      "symbol": "NVLINK_ERROR",
+      "title": "NVLink 错误",
+      "description": "GPU 检测到自身与其他 GPU 或 NVSwitch 之间的 NVLink 连接存在问题时，会记录此事件。需要复位 GPU 或重启节点才能清除此错误。\n\n该事件可能表示链路本身发生硬件故障，也可能表示链路远端设备存在问题。例如，一块 GPU 发生故障后，与其通过 NVLink 相连的另一块 GPU 可能仅因链路随之断开而报告 Xid 74。\n\nnvidia-smi nvlink 命令可提供 NVLink 错误的更多细节，以及链路连接信息。\n\n如果此错误反复出现，并且复位 GPU 或重启节点后仍无法消除，请联系硬件供应商寻求支持。",
       "actions": [
         {
-          "key": "link",
-          "label": "链路信息",
-          "text": "记录链路编号和状态字，通过连接拓扑确定对端 GPU 或 NVSwitch 端口。"
+          "key": "WORKFLOW_NVLINK_ERR",
+          "label": "WORKFLOW_NVLINK_ERR\n（按 NVLink 错误流程处理）",
+          "text": "从 Xid 错误消息中提取十六进制字符串。Xid 中应有 7 个字段；未使用的字段应为 0x0，而非以完整 DWORD 宽度表示的全零值。第 1、第 3、第 4 和第 5 个寄存器对基于 Hopper 架构的产品有效。\n\n评估包含有效内容的寄存器。如果观察到下方未明确列出的其他位，请提交缺陷报告。\n\n第 1 个寄存器：\nbit 0、23、30：可安全忽略。\nbit 1、20：通常属于伴随错误或次生错误。若与其他置位位或其他 Xid／SXid 同时出现，应按那些错误的指引处理；若单独出现，应提交缺陷报告。\nbit 4 或 5：很可能是涉及 ECC／奇偶校验的硬件问题；若同一链路上出现超过 2 次，应提交缺陷报告。\nbit 8、9、12、16、17、24、28：可能是硬件问题。检查链路的物理连接；若需现场处理，重新插拔并安装到位。问题持续时，运行诊断；若诊断通过但问题仍存在，应提交缺陷报告。\nbit 21 或 22：通道信号完整性（SI）处于临界状态。若同时存在其他错误，应先按那些错误的指引处理；否则，检查链路的物理连接。运行现场诊断，并提交缺陷报告。\nbit 27、29：若反复出现，应提交缺陷报告。\n\n第 3 个寄存器：\nbit 0、1、2、6：很可能是涉及 ECC／奇偶校验的硬件问题；若同一链路上出现超过 2 次，应提交缺陷报告。\nbit 13：生产环境中不应出现；若出现，应提交缺陷报告。\nbit 16、19：若反复出现，应运行现场诊断并提交缺陷报告。\nbit 17、18：若反复出现，应提交缺陷报告。\n\n第 4 个寄存器：\nbit 16、17：通常属于伴随错误或次生错误。若与其他置位位或其他 Xid／SXid 同时出现，应按那些错误的指引处理；若单独出现，应提交缺陷报告。\nbit 18：通常属于伴随错误或次生错误，但需要复位互连网络（fabric）。若与其他置位位或其他 Xid／SXid 同时出现，应按那些错误的指引处理；若单独出现，应提交缺陷报告。\n\n第 5 个寄存器：\nbit 18、19、21、22、24、25、27、28：很可能是涉及 ECC／奇偶校验的硬件问题；若同一链路上出现超过 2 次，应提交缺陷报告。\nbit 20、23、26、29：表示 ECC 错误数已超过阈值；此时并未出现不可纠正错误。可继续运行；如有需要，可以运行现场诊断检查链路完整性。"
         },
         {
-          "key": "ticket",
-          "label": "排查方法",
-          "text": "比较链路两端的错误计数增量，检查同期的 Xid、SXid 和链路状态变化。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "NVLINK_ERROR",
+      "sheet": "Xids",
+      "row": 75,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "75": {
-      "title": "CE 6 · 复制引擎异常",
-      "description": "CE 实例 6 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE6_ERROR",
+      "title": "CE6 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE6_ERROR",
+      "sheet": "Xids",
+      "row": 76,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "76": {
-      "title": "CE 7 · 复制引擎异常",
-      "description": "CE 实例 7 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE7_ERROR",
+      "title": "CE7 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE7_ERROR",
+      "sheet": "Xids",
+      "row": 77,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "77": {
-      "title": "CE 8 · 复制引擎异常",
-      "description": "CE 实例 8 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE8_ERROR",
+      "title": "CE8 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE8_ERROR",
+      "sheet": "Xids",
+      "row": 78,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "78": {
-      "title": "vGPU 启动失败",
-      "description": "宿主机未能启动指定的虚拟 GPU。",
-      "symbol": "VGPU_START_ERROR",
+      "title": "虚拟 GPU（vGPU）启动错误",
+      "description": "",
       "actions": [
         {
-          "key": "stack",
-          "label": "vGPU 配置",
-          "text": "检查 vGPU 配置、可用资源、许可状态和管理服务日志。"
+          "key": "UPDATE_SWFW",
+          "label": "UPDATE_SWFW\n（更新软件和固件）",
+          "text": "将固件和软件更新到最新版本。\n\nXid 78：以下基础问题会阻止 vGPU 功能正常运行，必须解决后才能继续。\n1. 虚拟机驱动版本与宿主机驱动不兼容。\n此时错误字符串应为：Guest driver is incompatible with host driver（虚拟机驱动与宿主机驱动不兼容）。\n2. 该 vGPU 类型与虚拟机操作系统类型或 GPU 类型不兼容。例如，在 Windows 虚拟机中，尝试在较早的 Maxwell GPU 上使用计算配置文件。\n此时错误字符串应为：vGPU type is not supported（不支持该 vGPU 类型）。"
         },
         {
-          "key": "guest",
-          "label": "处理建议",
-          "text": "核对宿主机管理组件与来宾驱动的兼容性。需重启虚拟机时，先确认业务影响。"
+          "key": "UPDATE_SWFW",
+          "label": "UPDATE_SWFW\n（更新软件和固件）",
+          "text": "将固件和软件更新到最新版本。\n\nXid 78：以下基础问题会阻止 vGPU 功能正常运行，必须解决后才能继续。\n1. 虚拟机驱动版本与宿主机驱动不兼容。\n此时错误字符串应为：Guest driver is incompatible with host driver（虚拟机驱动与宿主机驱动不兼容）。\n2. 该 vGPU 类型与虚拟机操作系统类型或 GPU 类型不兼容。例如，在 Windows 虚拟机中，尝试在较早的 Maxwell GPU 上使用计算配置文件。\n此时错误字符串应为：vGPU type is not supported（不支持该 vGPU 类型）。"
         }
       ],
+      "symbol": "VGPU_START_ERROR",
+      "sheet": "Xids",
+      "row": 79,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "79": {
-      "title": "GPU 与 PCIe 总线失联",
-      "description": "驱动无法通过 PCIe 访问 GPU。此时，nvidia-smi 可能不再列出该设备。",
-      "symbol": "ROBUST_CHANNEL_GPU_HAS_FALLEN_OFF_THE_BUS",
+      "title": "GPU 已从总线掉线",
+      "description": "GPU 驱动尝试经 PCI Express 连接访问 GPU，却发现 GPU 无法访问时，会记录此事件。\n\n常见原因是 PCIe 链路发生硬件故障，导致链路断开，GPU 因而无法访问。检查系统事件日志和内核中的 PCI 事件日志，可能获得链路故障来源的更多线索。\n\n此事件也可能由 GPU 硬件故障或其他驱动问题引起。",
       "actions": [
         {
-          "key": "host",
-          "label": "故障处理",
-          "text": "根据内核日志中的 PCI 地址确认失联的 GPU。暂停向受影响的节点分配新作业，重启前保存诊断报告。"
+          "key": "RESTART_BM",
+          "label": "RESTART_BM\n（重启物理主机）",
+          "text": "重启裸金属服务器，即重启物理主机。"
         },
         {
-          "key": "ticket",
-          "label": "检查项目",
-          "text": "检查上游端口的 PCIe AER 记录、链路状态和服务器供电告警。恢复后核对 GPU 数量和 UUID。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_GPU_HAS_FALLEN_OFF_THE_BUS",
+      "sheet": "Xids",
+      "row": 80,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "80": {
-      "title": "命令缓冲区 CRC 校验失败",
-      "description": "PBDMA 读取的命令数据与预期校验值不符。",
-      "symbol": "PBDMA_PUSHBUFFER_CRC_MISMATCH",
+      "title": "发送至 GPU 的数据已损坏",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "应用检查",
-          "text": "记录出错通道和任务，检查缓冲区是否被提前复用。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "api",
-          "label": "命令传输",
-          "text": "检查数据传输路径上是否同时出现 PCIe 纠错或重传。"
+          "key": "CHECK_APP/CUDA",
+          "label": "CHECK_APP/CUDA\n（检查应用程序／CUDA）",
+          "text": "问题很可能由应用程序在与 GPU 通信时传入错误数据或采用不正确的方法引起。某些错误包含进程标识符（PID），可用于定位问题来源。\n\n如果确定为驱动问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "PBDMA_PUSHBUFFER_CRC_MISMATCH",
+      "sheet": "Xids",
+      "row": 81,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "81": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_VGA_SUBSYSTEM_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 82,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "82": {
-      "title": "NVJPG 0 · JPEG 解码异常",
-      "description": "NVJPG 实例 0 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG0_ERROR",
+      "title": "NVJPG0 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG0_ERROR",
+      "sheet": "Xids",
+      "row": 83,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "83": {
-      "title": "NVDEC 1 · 视频解码异常",
-      "description": "NVDEC 实例 1 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC1_ERROR",
+      "title": "NVDEC1 视频解码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC1_ERROR",
+      "sheet": "Xids",
+      "row": 84,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "84": {
-      "title": "NVDEC 2 · 视频解码异常",
-      "description": "NVDEC 实例 2 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC2_ERROR",
+      "title": "NVDEC2 视频解码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC2_ERROR",
+      "sheet": "Xids",
+      "row": 85,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "85": {
-      "title": "CE 9 · 复制引擎异常",
-      "description": "CE 实例 9 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE9_ERROR",
+      "title": "CE9 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE9_ERROR",
+      "sheet": "Xids",
+      "row": 86,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "86": {
-      "title": "OFA 0 · 光流计算异常",
-      "description": "OFA 实例 0 在执行光流计算任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_OFA0_ERROR",
+      "title": "光流加速器（OFA）异常",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查输入帧的顺序、分辨率和缓冲区同步状态。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "使用相同的两帧图像复测，确认错误是否只发生在该实例。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_OFA0_ERROR",
+      "sheet": "Xids",
+      "row": 87,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "87": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "NVTELEMETRY_DRIVER_REPORT",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 88,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "88": {
-      "title": "NVDEC 3 · 视频解码异常",
-      "description": "NVDEC 实例 3 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC3_ERROR",
+      "title": "NVDEC3 视频解码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC3_ERROR",
+      "sheet": "Xids",
+      "row": 89,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "89": {
-      "title": "NVDEC 4 · 视频解码异常",
-      "description": "NVDEC 实例 4 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC4_ERROR",
+      "title": "NVDEC4 视频解码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC4_ERROR",
+      "sheet": "Xids",
+      "row": 90,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "90": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "LTC_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 91,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "91": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "RESERVED_XID",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 92,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "92": {
-      "title": "单比特 ECC 错误频率过高",
-      "description": "短时间内发生了大量可纠正的 ECC 错误。",
-      "symbol": "EXCESSIVE_SBE_INTERRUPTS",
+      "title": "单比特 ECC 错误发生率过高",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "状态检查",
-          "text": "在相同负载下分两次采集 ECC 计数，计算单位时间内的增量。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "后续处理",
-          "text": "若错误持续增加，记录错误位置、采样间隔和负载，提交设备供应商分析。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "EXCESSIVE_SBE_INTERRUPTS",
+      "sheet": "Xids",
+      "row": 93,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "93": {
-      "title": "InfoROM 擦写次数达到上限",
-      "description": "InfoROM 的擦写次数已达到设定上限。此事件本身不表示 GPU 已停止运行。",
-      "symbol": "INFOROM_ERASE_LIMIT_EXCEEDED",
+      "title": "超过预设的 InfoROM 磨损限制，属于非致命事件",
+      "description": "GPU 驱动更新 InfoROM 时，如果超过了使用 NVFlash（nvflash --=elsessionstart）为该 GPU 设置的 InfoROM 磨损限制，更新会失败，并记录此事件。\n\n多数情况下，这并不表示驱动或闪存故障，而是 NVFlash 设置的 InfoROM 磨损保护功能按预期生效。\n\n恢复步骤：\n使用 ./nvflash –-elsessionclear 清除 InfoROM 擦除限制，可使 GPU 从 Xid 93 状态恢复。如果清除限制后仍无改善，请向 NVIDIA 报告问题。\n\n译注：以上两条 NVFlash 命令保留了原文写法；其中的符号疑似存在排版问题，执行前应核对 NVFlash 文档。",
       "actions": [
         {
-          "key": "observe",
-          "label": "状态检查",
-          "text": "保存板卡序列号、固件版本和 InfoROM 状态。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "后续处理",
-          "text": "检查后续记录是否能正常保存。若出现写入失败，联系设备供应商。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "INFOROM_ERASE_LIMIT_EXCEEDED",
+      "sheet": "Xids",
+      "row": 94,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "94": {
-      "title": "已隔离的内存错误",
-      "description": "错误已被限制在受影响的应用或上下文内。其他作业通常可以继续运行。",
-      "symbol": "ROBUST_CHANNEL_CONTAINED_ERROR",
+      "title": "影响已被限制在局部的内存错误",
+      "description": "从 NVIDIA A100 开始，在支持错误隔离（error containment）的 GPU 上，驱动处理错误时会记录这些事件（94/95）。\n\n对于 Xid 94，错误影响被限制在一个应用程序内；遇到该错误的应用程序必须重启。Xid 出现时正在运行的其他应用程序不受影响。建议在方便的时机复位 GPU；在能够执行复位之前，仍可继续运行应用程序。\n\n此类隔离错误的一种可能原因是对 ECC 内存错误的处理。有关 ECC 引起的隔离错误，请参阅《NVIDIA GPU 内存错误管理》：\nhttps://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/index.html#row-remapping\n\n与该错误相关的 Xid 45 也会出现。",
       "actions": [
         {
-          "key": "job",
-          "label": "影响范围",
-          "text": "确认出错进程已退出。设备无其他恢复要求时，重新运行该作业。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "previous",
-          "label": "存储器检查",
-          "text": "检查同一 GPU 的 ECC 计数和 Xid 48、63。涉及跨卡访问时，同时检查对端。"
+          "key": "IGNORE（伴随错误）",
+          "label": "IGNORE（伴随错误）",
+          "text": "这是预计会伴随其他异常出现的伴随错误。应先按其他错误的指引处理；如果此错误单独出现，或其他所有处理措施仍不足以解决问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CONTAINED_ERROR",
+      "sheet": "Xids",
+      "row": 95,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "95": {
-      "title": "未隔离的内存错误",
-      "description": "错误可能影响同一 GPU 上的其他应用。",
-      "symbol": "ROBUST_CHANNEL_UNCONTAINED_ERROR",
+      "title": "影响未被限制在局部的内存错误",
+      "description": "从 NVIDIA A100 开始，在支持错误隔离（error containment）的 GPU 上，驱动处理错误时会记录这些事件（94/95）。\n\n对于 Xid 95，错误影响多个应用程序；必须先复位受影响的 GPU，应用程序才能重新启动。有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n此类隔离错误的一种可能原因是对 ECC 内存错误的处理。有关 ECC 引起的隔离错误，请参阅《NVIDIA GPU 内存错误管理》：\nhttps://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/index.html#row-remapping\n\n与该错误相关的 Xid 45 也会出现。",
       "actions": [
         {
-          "key": "reset",
-          "label": "作业调度",
-          "text": "暂停向该 GPU 分配新作业。核对受影响的进程、MIG 实例和设备恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "previous",
-          "label": "恢复检查",
-          "text": "检查此前的 ECC 错误及对端访问记录。按平台要求处理后，复查 GPU 状态。"
+          "key": "IGNORE（伴随错误）",
+          "label": "IGNORE（伴随错误）",
+          "text": "这是预计会伴随其他异常出现的伴随错误。应先按其他错误的指引处理；如果此错误单独出现，或其他所有处理措施仍不足以解决问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_UNCONTAINED_ERROR",
+      "sheet": "Xids",
+      "row": 96,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "96": {
-      "title": "NVDEC 5 · 视频解码异常",
-      "description": "NVDEC 实例 5 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC5_ERROR",
+      "title": "NVDEC5 视频解码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC5_ERROR",
+      "sheet": "Xids",
+      "row": 97,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "97": {
-      "title": "NVDEC 6 · 视频解码异常",
-      "description": "NVDEC 实例 6 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC6_ERROR",
+      "title": "NVDEC6 视频解码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC6_ERROR",
+      "sheet": "Xids",
+      "row": 98,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "98": {
-      "title": "NVDEC 7 · 视频解码异常",
-      "description": "NVDEC 实例 7 在执行视频解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVDEC7_ERROR",
+      "title": "NVDEC7 视频解码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "记录视频格式、码流位置和出错帧编号。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVDEC7_ERROR",
+      "sheet": "Xids",
+      "row": 99,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "99": {
-      "title": "NVJPG 1 · JPEG 解码异常",
-      "description": "NVJPG 实例 1 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG1_ERROR",
+      "title": "NVJPG1 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG1_ERROR",
+      "sheet": "Xids",
+      "row": 100,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "100": {
-      "title": "NVJPG 2 · JPEG 解码异常",
-      "description": "NVJPG 实例 2 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG2_ERROR",
+      "title": "NVJPG2 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG2_ERROR",
+      "sheet": "Xids",
+      "row": 101,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "101": {
-      "title": "NVJPG 3 · JPEG 解码异常",
-      "description": "NVJPG 实例 3 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG3_ERROR",
+      "title": "NVJPG3 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG3_ERROR",
+      "sheet": "Xids",
+      "row": 102,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "102": {
-      "title": "NVJPG 4 · JPEG 解码异常",
-      "description": "NVJPG 实例 4 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG4_ERROR",
+      "title": "NVJPG4 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG4_ERROR",
+      "sheet": "Xids",
+      "row": 103,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "103": {
-      "title": "NVJPG 5 · JPEG 解码异常",
-      "description": "NVJPG 实例 5 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG5_ERROR",
+      "title": "NVJPG5 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG5_ERROR",
+      "sheet": "Xids",
+      "row": 104,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "104": {
-      "title": "NVJPG 6 · JPEG 解码异常",
-      "description": "NVJPG 实例 6 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG6_ERROR",
+      "title": "NVJPG6 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG6_ERROR",
+      "sheet": "Xids",
+      "row": 105,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "105": {
-      "title": "NVJPG 7 · JPEG 解码异常",
-      "description": "NVJPG 实例 7 在执行JPEG 解码任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_NVJPG7_ERROR",
+      "title": "NVJPG7 错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVJPG7_ERROR",
+      "sheet": "Xids",
+      "row": 106,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "106": {
       "title": "SMBPBI 测试消息",
-      "description": "管理接口报告了 SMBPBI 测试事件。",
-      "symbol": "SMBPBI_TEST_MESSAGE",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "检查方法",
-          "text": "核对管理控制器的测试记录和执行时间。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
+        },
+        {
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         }
       ],
+      "symbol": "SMBPBI_TEST_MESSAGE",
+      "sheet": "Xids",
+      "row": 107,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "107": {
       "title": "SMBPBI 静默测试消息",
-      "description": "管理接口报告了静默测试事件。该模式下可能没有对应的常规告警。",
-      "symbol": "SMBPBI_TEST_MESSAGE_SILENT",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "检查方法",
-          "text": "检查带外管理系统是否在该时段执行了测试。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
+        },
+        {
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         }
       ],
+      "symbol": "SMBPBI_TEST_MESSAGE_SILENT",
+      "sheet": "Xids",
+      "row": 108,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "108": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
+        },
+        {
+          "key": "XID_137_FLOW",
+          "label": "XID_137_FLOW\n（按 Xid 137 流程处理）",
+          "text": "远端内存管理单元（MMU）报告故障时，会记录此事件，例如芯片上的相关单元进行了非法的 NVLink 点对点访问。此类问题通常源于应用程序缺陷。\n\n记录此事件后，NVIDIA 建议：\n在 cuda-gdb 中运行应用程序，或使用 cuda-memcheck 检查应用程序；注：cuda-memcheck 会对运行中的应用程序进行插桩，并报告执行非法读取的代码行。\n或设置 CUDA_DEVICE_WAITS_ON_EXCEPTION=1 后运行应用程序，再使用 cuda-gdb 附加到该进程。\n如果前两种方式仍无法得出明确结论，应提交缺陷报告，以排查其他可能原因。"
+        }
+      ],
       "symbol": "NVLINK_REMOTE_TRANSLATION_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 109,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "109": {
-      "title": "GPU 上下文切换超时",
-      "description": "GPU 未在规定时间内完成上下文切换。",
-      "symbol": "ROBUST_CHANNEL_CTXSW_TIMEOUT_ERROR",
+      "title": "上下文切换超时错误",
+      "description": "",
       "actions": [
         {
-          "key": "reset",
-          "label": "设备状态",
-          "text": "记录出错引擎、通道和进程，检查 GPU 恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "任务调度",
-          "text": "检查超时前的任务抢占情况和其他引擎的响应，确认是否有多个任务同时停滞。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CTXSW_TIMEOUT_ERROR",
+      "sheet": "Xids",
+      "row": 110,
+      "association154": "CUDA 12.7；GPU 驱动 R570",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R570",
-      "sheet": "",
-      "row": null
+      }
     },
     "110": {
-      "title": "GPU 安全单元异常",
-      "description": "GPU 在执行受保护的操作时发生安全异常。",
-      "symbol": "SEC_FAULT_ERROR",
+      "title": "安全故障错误",
+      "description": "除非发生硬件故障，否则此事件应很少出现。恢复时，撤销近期对系统硬件所做的更改，并对系统执行冷复位。如果问题仍未解决，请联系硬件供应商寻求协助。",
       "actions": [
         {
-          "key": "reset",
-          "label": "错误记录",
-          "text": "保留状态码和设备恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "stack",
-          "label": "驱动与固件",
-          "text": "核对驱动和固件版本，检查异常发生在设备初始化还是任务执行阶段。"
+          "key": "INVESTIGATE_SW",
+          "label": "INVESTIGATE_SW\n（调查软件问题）",
+          "text": "用户软件或 NVIDIA 软件存在需要进一步调查的问题。很多情况下，用户软件可能访问了非法区域、发送了结构不当的命令，或存在其他问题。\n\n问题也可能源于 NVIDIA 软件；此时应报告问题。\n\n很多情况下，可以根据进程标识符（PID）追溯到最初引发问题的进程或实体。"
         }
       ],
+      "symbol": "SEC_FAULT_ERROR",
+      "sheet": "Xids",
+      "row": 111,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "111": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "BUNDLE_ERROR_EVENT",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 112,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "112": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "DISP_SUPERVISOR_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 113,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "113": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "DP_LT_FAILURE",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 114,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "114": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "HEAD_RG_UNDERFLOW",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 115,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "115": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "CORE_CHANNEL_REGS",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 116,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "116": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "WINDOW_CHANNEL_REGS",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 117,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "117": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "CURSOR_CHANNEL_REGS",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 118,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "118": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "HEAD_REGS",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 119,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "119": {
-      "title": "GSP RPC 超时",
-      "description": "驱动向 GPU 系统处理器（GSP）发送请求后，未在规定时间内收到响应。",
-      "symbol": "GSP_RPC_TIMEOUT",
+      "title": "GPU 系统处理器（GSP）的远程过程调用（RPC）超时",
+      "description": "GPU 的 GSP 核心上运行的代码发生错误，或等待 GSP 核心响应 RPC 消息超时时，可能记录这些事件（119/120）；两种情况也可能同时发生。如果错误持续存在，可能需要复位 GPU 或对节点断电后重新上电。若断电重上电后问题再次出现，请按《NVIDIA GPU 调试指南》继续排查。",
       "actions": [
         {
-          "key": "reset",
-          "label": "超时记录",
-          "text": "记录超时的 RPC 编号、等待时间和设备恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "stack",
-          "label": "相关日志",
-          "text": "检查超时前是否出现 Xid 120、PCIe 错误或主机长时间暂停。"
+          "key": "INVESTIGATE_SW",
+          "label": "INVESTIGATE_SW\n（调查软件问题）",
+          "text": "用户软件或 NVIDIA 软件存在需要进一步调查的问题。很多情况下，用户软件可能访问了非法区域、发送了结构不当的命令，或存在其他问题。\n\n问题也可能源于 NVIDIA 软件；此时应报告问题。\n\n很多情况下，可以根据进程标识符（PID）追溯到最初引发问题的进程或实体。"
         }
       ],
+      "symbol": "GSP_RPC_TIMEOUT",
+      "sheet": "Xids",
+      "row": 120,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "120": {
-      "title": "GSP 执行异常",
-      "description": "GPU 系统处理器（GSP）在执行固件任务时发生异常。",
-      "symbol": "GSP_ERROR",
+      "title": "GPU 系统处理器（GSP）错误",
+      "description": "GPU 的 GSP 核心上运行的代码发生错误，或等待 GSP 核心响应 RPC 消息超时时，可能记录这些事件（119/120）；两种情况也可能同时发生。如果错误持续存在，可能需要复位 GPU 或对节点断电后重新上电。若断电重上电后问题再次出现，请按《NVIDIA GPU 调试指南》继续排查。",
       "actions": [
         {
-          "key": "reset",
-          "label": "异常记录",
-          "text": "从内核日志中记录异常类型、任务号和程序计数器（PC）。若随后出现 Xid 154，检查其恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "stack",
-          "label": "重复故障",
-          "text": "记录驱动和 GSP 固件版本。若异常反复发生，比较每次的任务号和异常地址。"
+          "key": "INVESTIGATE_SW",
+          "label": "INVESTIGATE_SW\n（调查软件问题）",
+          "text": "用户软件或 NVIDIA 软件存在需要进一步调查的问题。很多情况下，用户软件可能访问了非法区域、发送了结构不当的命令，或存在其他问题。\n\n问题也可能源于 NVIDIA 软件；此时应报告问题。\n\n很多情况下，可以根据进程标识符（PID）追溯到最初引发问题的进程或实体。"
         }
       ],
+      "symbol": "GSP_ERROR",
+      "sheet": "Xids",
+      "row": 121,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "121": {
-      "title": "NVLink-C2C 可纠正错误",
-      "description": "Grace CPU 与 GPU 之间的 NVLink-C2C 发生了已纠正的传输错误。",
-      "symbol": "C2C_ERROR",
+      "title": "芯片间互连（C2C）错误",
+      "description": "GPU 驱动在与 Grace CPU 相连的 C2C NVLink 连接上观察到已纠正错误时，可能出现此事件。这些错误已由系统纠正，不影响运行。在可用的维护窗口内复位 GPU，可使 GPU 重新训练该链路。\n\n注：可能反复报告此类错误；VBIOS 97.00.90.00.00 可能在一定程度上缓解这一情况。",
       "actions": [
         {
-          "key": "observe",
-          "label": "链路状态",
-          "text": "记录 CPU 和 GPU 两端的链路状态和错误计数。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "错误计数",
-          "text": "在相同负载下比较计数增量。若错误持续增加，提交两端的诊断记录。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "C2C_ERROR",
+      "sheet": "Xids",
+      "row": 122,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "122": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SPI_PMU_RPC_READ_FAIL",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 123,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "123": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SPI_PMU_RPC_WRITE_FAIL",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 124,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "124": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "SPI_PMU_RPC_ERASE_FAIL",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 125,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "125": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "INFOROM_FS_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 126,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "126": {
-      "title": "CE 10 · 复制引擎异常",
-      "description": "CE 实例 10 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE10_ERROR",
+      "title": "CE10 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE10_ERROR",
+      "sheet": "Xids",
+      "row": 127,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "127": {
-      "title": "CE 11 · 复制引擎异常",
-      "description": "CE 实例 11 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE11_ERROR",
+      "title": "CE11 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE11_ERROR",
+      "sheet": "Xids",
+      "row": 128,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "128": {
-      "title": "CE 12 · 复制引擎异常",
-      "description": "CE 实例 12 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE12_ERROR",
+      "title": "CE12 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE12_ERROR",
+      "sheet": "Xids",
+      "row": 129,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "129": {
-      "title": "CE 13 · 复制引擎异常",
-      "description": "CE 实例 13 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE13_ERROR",
+      "title": "CE13 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE13_ERROR",
+      "sheet": "Xids",
+      "row": 130,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "130": {
-      "title": "CE 14 · 复制引擎异常",
-      "description": "CE 实例 14 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE14_ERROR",
+      "title": "CE14 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE14_ERROR",
+      "sheet": "Xids",
+      "row": 131,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "131": {
-      "title": "CE 15 · 复制引擎异常",
-      "description": "CE 实例 15 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE15_ERROR",
+      "title": "CE15 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE15_ERROR",
+      "sheet": "Xids",
+      "row": 132,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "132": {
-      "title": "CE 16 · 复制引擎异常",
-      "description": "CE 实例 16 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE16_ERROR",
+      "title": "CE16 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE16_ERROR",
+      "sheet": "Xids",
+      "row": 133,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "133": {
-      "title": "CE 17 · 复制引擎异常",
-      "description": "CE 实例 17 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE17_ERROR",
+      "title": "CE17 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE17_ERROR",
+      "sheet": "Xids",
+      "row": 134,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "134": {
-      "title": "CE 18 · 复制引擎异常",
-      "description": "CE 实例 18 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE18_ERROR",
+      "title": "CE18 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE18_ERROR",
+      "sheet": "Xids",
+      "row": 135,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "135": {
-      "title": "CE 19 · 复制引擎异常",
-      "description": "CE 实例 19 在执行内存复制任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_CE19_ERROR",
+      "title": "CE19 复制引擎：未知错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CE19_ERROR",
+      "sheet": "Xids",
+      "row": 136,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "136": {
-      "title": "NVLink 链路训练失败",
-      "description": "NVLink 未能完成链路训练，相关端口可能无法进入工作状态。",
-      "symbol": "ALI_TRAINING_FAIL",
+      "title": "链路训练失败",
+      "description": "",
       "actions": [
         {
-          "key": "reset",
-          "label": "链路状态",
-          "text": "检查两端端口的状态、速率和训练重试次数。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "link",
-          "label": "信号质量",
-          "text": "若同一端口反复训练失败，检查对端初始化时间和链路信号质量。"
+          "key": "INVESTIGATE_LINK_SI",
+          "label": "INVESTIGATE_LINK_SI\n（调查链路信号完整性）",
+          "text": "请参阅 GB200 Resiliency Service Flow（GB200 故障恢复服务流程），了解适用的 Access（接入）或 Trunk（主干）链路遥测和调查方法。"
         }
       ],
+      "symbol": "ALI_TRAINING_FAIL",
+      "sheet": "Xids",
+      "row": 137,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "137": {
-      "title": "NVLink 对端访问权限错误",
-      "description": "对端 GPU 的 MMU 拒绝了通过 NVLink 发起的内存访问。",
-      "symbol": "NVLINK_PRIV_ERR",
+      "title": "NVLink 权限错误",
+      "description": "远端内存管理单元（MMU）报告故障时，会记录此事件，例如芯片上的相关单元进行了非法的 NVLink 点对点访问。此类问题通常源于应用程序缺陷，也可能源于驱动或硬件缺陷。\n\n记录此事件后，NVIDIA 建议采用以下方式排查：\n1. 在 cuda-gdb 中运行应用程序，或使用 Compute Sanitizer 的 memcheck 工具检查应用程序；或\n2. 设置 CUDA_DEVICE_WAITS_ON_EXCEPTION=1 后运行应用程序，再使用 cuda-gdb 附加到该进程；或\n3. 如果前两种方式仍无法得出明确结论，提交缺陷报告，以排查潜在的 NVIDIA 驱动或硬件问题。",
       "actions": [
         {
-          "key": "observe",
-          "label": "访问来源",
-          "text": "确定发起访问的进程、目标 GPU 和故障地址。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "debug",
-          "label": "内存权限",
-          "text": "检查 P2P 访问权限、地址映射及目标缓冲区是否已被释放。"
+          "key": "XID_137_FLOW",
+          "label": "XID_137_FLOW\n（按 Xid 137 流程处理）",
+          "text": "远端内存管理单元（MMU）报告故障时，会记录此事件，例如芯片上的相关单元进行了非法的 NVLink 点对点访问。此类问题通常源于应用程序缺陷。\n\n记录此事件后，NVIDIA 建议：\n在 cuda-gdb 中运行应用程序，或使用 cuda-memcheck 检查应用程序；注：cuda-memcheck 会对运行中的应用程序进行插桩，并报告执行非法读取的代码行。\n或设置 CUDA_DEVICE_WAITS_ON_EXCEPTION=1 后运行应用程序，再使用 cuda-gdb 附加到该进程。\n如果前两种方式仍无法得出明确结论，应提交缺陷报告，以排查其他可能原因。"
         }
       ],
+      "symbol": "NVLINK_PRIV_ERR",
+      "sheet": "Xids",
+      "row": 138,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "138": {
-      "title": "保留编号",
-      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
+      "title": "未使用",
+      "description": "不适用；未使用",
+      "actions": [
+        {
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
+        }
+      ],
       "symbol": "ROBUST_CHANNEL_DLA_ERROR",
-      "actions": [],
+      "sheet": "Xids",
+      "row": 139,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "139": {
-      "title": "OFA 1 · 光流计算异常",
-      "description": "OFA 实例 1 在执行光流计算任务时发生错误。",
-      "symbol": "ROBUST_CHANNEL_OFA1_ERROR",
+      "title": "OFA1 光流加速器错误",
+      "description": "",
       "actions": [
         {
-          "key": "job",
-          "label": "输入检查",
-          "text": "检查输入帧的顺序、分辨率和缓冲区同步状态。"
+          "key": "RESTART_APP",
+          "label": "RESTART_APP\n（重启应用程序）",
+          "text": "应重启应用程序。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "使用相同的两帧图像复测，确认错误是否只发生在该实例。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_OFA1_ERROR",
+      "sheet": "Xids",
+      "row": 140,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "140": {
-      "title": "ECC 错误恢复失败",
-      "description": "GPU 无法从本次 ECC 错误中恢复。",
-      "symbol": "UNRECOVERABLE_ECC_ERROR_ESCAPE",
+      "title": "ECC 错误未能恢复",
+      "description": "GPU 驱动观察到 GPU 内存中的不可纠正错误，并且这些错误妨碍驱动将相关页标记为动态下线或进行行重映射时，可能出现此事件。复位 GPU；如果问题仍然存在，请联系硬件供应商寻求支持。",
       "actions": [
         {
-          "key": "reset",
-          "label": "处理建议",
-          "text": "停止分配新作业，保存诊断信息并检查 GPU 恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "诊断数据",
-          "text": "检查不可纠正的 ECC 计数、错误隔离状态和行重映射失败标志，提交设备供应商分析。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "UNRECOVERABLE_ECC_ERROR_ESCAPE",
+      "sheet": "Xids",
+      "row": 141,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "141": {
-      "title": "CUDA 快速路径异常",
-      "description": "驱动在处理 CUDA 快速路径请求时检测到错误。",
-      "symbol": "ROBUST_CHANNEL_FAST_PATH_ERROR",
+      "title": "CUDA 快速路径错误",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "应用检查",
-          "text": "记录首个失败的 CUDA 调用和应用返回值。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "故障复现",
-          "text": "在相同输入下核对驱动和运行库版本，记录可复现的版本组合。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_FAST_PATH_ERROR",
+      "sheet": "Xids",
+      "row": 142,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "142": {
-      "title": "NVENC 3 编码异常",
-      "description": "视频编码器 NVENC 实例 3 在处理编码任务时发生异常。",
-      "symbol": "ROBUST_CHANNEL_NVENC3_ERROR",
+      "title": "NVENC3 视频编码引擎错误",
+      "description": "",
       "actions": [
         {
-          "key": "ticket",
-          "label": "检查方法",
-          "text": "记录输入格式、编码参数和并发会话数。若仅该实例反复出错，提交设备供应商分析。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_NVENC3_ERROR",
+      "sheet": "Xids",
+      "row": 143,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "143": {
-      "title": "GPU 初始化失败",
-      "description": "驱动未能完成 GPU 初始化，设备可能无法接受作业。",
-      "symbol": "GPU_INIT_ERROR",
+      "title": "GPU 初始化错误",
+      "description": "",
       "actions": [
         {
-          "key": "reset",
-          "label": "错误记录",
-          "text": "检查 PCIe 枚举、驱动绑定和固件加载日志。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "驱动与固件",
-          "text": "与正常 GPU 的初始化记录比较，确定首次失败的步骤和返回码。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "GPU_INIT_ERROR",
+      "sheet": "Xids",
+      "row": 144,
+      "association154": "CUDA 12.9；GPU 驱动 R575",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.9 / R575",
-      "sheet": "",
-      "row": null
+      }
     },
     "144": {
-      "title": "NVLink SAW 异常",
-      "description": "NVLink 的 SAW 单元报告错误。部分子码涉及内存数据错误。",
-      "symbol": "NVLINK_SAW_ERROR",
+      "title": "NVLink：SAW 错误",
+      "description": "",
       "actions": [
         {
-          "key": "decode",
-          "label": "寄存器解码",
-          "text": "按驱动版本核对 IntrInfo 和 ErrorStatus，确定 SAW 子码。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         },
         {
-          "key": "link",
-          "label": "关联事件",
-          "text": "检查本端 Xid 48 以及两端的 Xid 94、95，确认是否有设备访问了标记为错误的数据。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         }
       ],
+      "symbol": "NVLINK_SAW_ERROR",
+      "sheet": "Xids",
+      "row": 145,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "145": {
-      "title": "NVLink RLW 异常",
-      "description": "NVLink 的 RLW 单元报告接收路径异常。",
-      "symbol": "NVLINK_RLW_ERROR",
+      "title": "NVLink：RLW 错误",
+      "description": "",
       "actions": [
         {
-          "key": "decode",
-          "label": "寄存器解码",
-          "text": "按 IntrInfo 确定子码。若为 RLW_SRC_TRACK，检查 ErrorStatus 的 0x04 和 0x08 位。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         },
         {
-          "key": "link",
-          "label": "关联事件",
-          "text": "核对本端接收计数及对端发送、重传记录，检查丢包发生的时间。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         }
       ],
+      "symbol": "NVLINK_RLW_ERROR",
+      "sheet": "Xids",
+      "row": 146,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "146": {
-      "title": "NVLink TLW 异常",
-      "description": "NVLink 的 TLW 单元报告传输异常。子码可区分收发方向和处理单元。",
-      "symbol": "NVLINK_TLW_ERROR",
+      "title": "NVLink：TLW 错误",
+      "description": "",
       "actions": [
         {
-          "key": "decode",
-          "label": "寄存器解码",
-          "text": "根据驱动版本和 IntrInfo 确定 TLW 子码及收发方向。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         },
         {
-          "key": "link",
-          "label": "关联事件",
-          "text": "检查对应端口的链路状态及对端是否在此前下线。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         }
       ],
+      "symbol": "NVLINK_TLW_ERROR",
+      "sheet": "Xids",
+      "row": 147,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "147": {
-      "title": "NVLink TREX 异常",
-      "description": "NVLink 的 TREX 单元报告错误。一次中断可能对应多个状态位。",
-      "symbol": "NVLINK_TREX_ERROR",
+      "title": "NVLink：TREX 错误",
+      "description": "",
       "actions": [
         {
-          "key": "decode",
-          "label": "寄存器解码",
-          "text": "按子码逐位核对 ErrorStatus，保留所有置位项。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         },
         {
-          "key": "link",
-          "label": "关联事件",
-          "text": "检查同一端口在错误发生前的流量和链路状态。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         }
       ],
+      "symbol": "NVLINK_TREX_ERROR",
+      "sheet": "Xids",
+      "row": 148,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "148": {
-      "title": "NVLink 控制异常",
-      "description": "NVLink 的 NVLPW 控制单元报告错误。",
-      "symbol": "NVLINK_NVLPW_CTRL_ERROR",
+      "title": "NVLink：NVLPW_CTRL 错误",
+      "description": "",
       "actions": [
         {
-          "key": "decode",
-          "label": "寄存器解码",
-          "text": "根据 IntrInfo 和 ErrorStatus 确定控制操作及状态。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         },
         {
-          "key": "link",
-          "label": "关联事件",
-          "text": "核对链路启停时间，检查同期是否发生电源状态切换。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         }
       ],
+      "symbol": "NVLINK_NVLPW_CTRL_ERROR",
+      "sheet": "Xids",
+      "row": 149,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "149": {
-      "title": "NVLink NETIR 异常",
-      "description": "NETIR 报告本端链路状态异常。触发事件可能来自对端。",
-      "symbol": "NVLINK_NETIR_ERROR",
+      "title": "NVLink：NETIR 错误",
+      "description": "",
       "actions": [
         {
-          "key": "decode",
-          "label": "寄存器解码",
-          "text": "根据驱动版本和 IntrInfo 确定子码，检查本端端口的状态变化。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         },
         {
-          "key": "link",
-          "label": "关联事件",
-          "text": "对比相连端口、NVSwitch 和对端 GPU 的日志，确定链路中断的先后顺序。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         }
       ],
+      "symbol": "NVLINK_NETIR_ERROR",
+      "sheet": "Xids",
+      "row": 150,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "150": {
-      "title": "NVLink MSE 异常",
-      "description": "NVLink 的 MSE 单元报告错误。",
-      "symbol": "NVLINK_MSE_ERROR",
+      "title": "NVLink：MSE 错误",
+      "description": "",
       "actions": [
         {
-          "key": "decode",
-          "label": "寄存器解码",
-          "text": "按驱动版本核对 IntrInfo 和 ErrorStatus，确定错误类型。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         },
         {
-          "key": "link",
-          "label": "关联事件",
-          "text": "检查链路初始化日志和运行模式，核对两端的固件版本。"
+          "key": "WORKFLOW_NVLINK5_ERR",
+          "label": "WORKFLOW_NVLINK5_ERR\n（按 NVLink 5 错误流程处理）",
+          "text": "请参阅 Xid 144-150 Decode 工作表（原名 Customer Doc 144-150），了解如何评估这些 Xid。需要按以下方式解码 Xid 日志，才能确定处理操作。\n\nXid 错误消息格式：\nXid (PCI:0000:BB:DF): <Xid Number> <sub component> <fatal vs nonfatal> <Crosscontain> <injected> <link> (<intrInfo> <errorStatus> <errorDebugData[0]> <errorDebugData[1]> <errorDebugData[2]> <errorDebugData[3]> <errorDebugData[4]>)\n\n依次表示：Xid 编号、子组件、致命／非致命、跨设备错误隔离、是否注入、链路，以及括号中的各寄存器字段。\n\n必须使用 Xid 144-150 Decode 工作表解码并评估 <intrInfo> 和 <errorStatus>，才能得出最终处理操作。"
         }
       ],
+      "symbol": "NVLINK_MSE_ERROR",
+      "sheet": "Xids",
+      "row": 151,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "151": {
-      "title": "密钥轮换失败",
-      "description": "GPU 未能完成密钥更新。",
-      "symbol": "ROBUST_CHANNEL_KEY_ROTATION_ERROR",
+      "title": "密钥轮换错误",
+      "description": "",
       "actions": [
         {
-          "key": "guest",
-          "label": "虚拟机状态",
-          "text": "对照宿主机与虚拟机的事件时间，检查来宾系统是否需要重启。"
+          "key": "RESTART_VM",
+          "label": "RESTART_VM\n（重启虚拟机）",
+          "text": "必须重启占用受影响 GPU 的虚拟机。\n\n无需复位 GPU（RESET_GPU）或重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "诊断数据",
-          "text": "提交异常状态码和版本信息。诊断材料中不得包含密钥。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_KEY_ROTATION_ERROR",
+      "sheet": "Xids",
+      "row": 152,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "152": {
-      "title": "DLA 地址转换异常",
-      "description": "系统内存管理单元（SMMU）无法完成深度学习加速器（DLA）的内存访问请求。",
-      "symbol": "ROBUST_CHANNEL_DLA_SMMU_ERROR",
+      "title": "深度学习加速器（DLA）的系统内存管理单元（SMMU）错误",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "故障信息",
-          "text": "记录 SMMU 流标识和故障地址。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "排查方法",
-          "text": "检查对应任务的地址映射、缓冲区大小和访问权限。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_DLA_SMMU_ERROR",
+      "sheet": "Xids",
+      "row": 153,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "153": {
-      "title": "DLA 执行超时",
-      "description": "深度学习加速器（DLA）未在规定时间内完成任务。",
-      "symbol": "ROBUST_CHANNEL_DLA_TIMEOUT",
+      "title": "深度学习加速器（DLA）超时错误",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "任务状态",
-          "text": "检查输入数据是否就绪及前序任务是否完成。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "相关错误",
-          "text": "检查队列中是否有任务阻塞，核对同期的 Xid 152。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_DLA_TIMEOUT",
+      "sheet": "Xids",
+      "row": 154,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "否",
         "GB200": "否"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "154": {
-      "title": "GPU 恢复操作变更",
-      "description": "驱动更新了 GPU 所需的恢复操作。Xid 154 本身不计为一次独立故障。",
-      "symbol": "GPU_RECOVERY_ACTION_CHANGED",
+      "title": "GPU 恢复操作已变更",
+      "description": "Xid 154 会与其他 Xid 一同出现，用于汇总这些 Xid 所需的恢复操作。\n\n日志字符串类似于：\nXid 154 GPU recovery action changed from 0x0 (None) to 0x2 (Node Reboot Required)\n即：GPU 恢复操作从 0x0（无需操作）变为 0x2（需要重启节点）。\n\n可能出现的文本值如下：\nNone：无需操作\nDrain P2P：排空点对点（P2P）活动\nDrain and Reset：排空任务后复位\nGPU Reset Required：需要复位 GPU\nNode Reboot Required：需要重启节点",
       "actions": [
         {
-          "key": "policy",
-          "label": "当前恢复操作",
-          "text": "查看日志中变更后的操作，使用 nvidia-smi -q 核对当前的 GPU Recovery Action。"
+          "key": "XID_154",
+          "label": "XID_154\n（按 Xid 154 指引处理）",
+          "text": "按 Xid 154 报告的指引处理。"
         },
         {
-          "key": "previous",
-          "label": "触发原因",
-          "text": "检查同一 GPU 此前报告的 Xid，确认触发恢复操作的错误。"
+          "key": "不适用；仅提供与另一条 Xid 相关的信息",
+          "label": "不适用；仅提供与另一条 Xid 相关的信息",
+          "text": "需要处理其他问题。此 Xid 仅提供信息，预计始终会伴随另一条需要恢复操作的 Xid 出现。"
         }
       ],
+      "symbol": "GPU_RECOVERY_ACTION_CHANGED",
+      "sheet": "Xids",
+      "row": 155,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "155": {
-      "title": "软件触发的 NVLink 状态变更",
-      "description": "软件请求关闭链路或切换到休眠状态时，驱动可能记录此事件。",
-      "symbol": "NVLINK_SW_DEFINED_ERROR",
+      "title": "NVLink：软件定义的错误",
+      "description": "被标记为“有意发生”的链路断开事件（包括进入 SLEEP 状态）会触发此 Xid",
       "actions": [
         {
-          "key": "reset",
-          "label": "状态检查",
-          "text": "核对链路下线时间和设备恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "stack",
-          "label": "后续处理",
-          "text": "检查电源管理或维护操作记录，确认链路状态变化是否符合预期。"
+          "key": "INVESTIGATE_SW_USER",
+          "label": "INVESTIGATE_SW_USER\n（调查软件或用户操作）",
+          "text": "如果事件并非预期行为，应调查软件或用户发起的操作。"
         }
       ],
+      "symbol": "NVLINK_SW_DEFINED_ERROR",
+      "sheet": "Xids",
+      "row": 156,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "156": {
-      "title": "GPU 资源退役",
-      "description": "驱动记录了停用部分 GPU 资源的事件。",
-      "symbol": "RESOURCE_RETIREMENT_EVENT",
+      "title": "资源退役事件",
+      "description": "",
       "actions": [
         {
-          "key": "reset",
-          "label": "状态检查",
-          "text": "从原始记录确认资源类型和是否需要复位。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "retire",
-          "label": "后续处理",
-          "text": "维护后检查可用资源数量。资源退役与显存行重映射应分别统计。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         }
       ],
+      "symbol": "RESOURCE_RETIREMENT_EVENT",
+      "sheet": "Xids",
+      "row": 157,
+      "association154": "CUDA 12.7；GPU 驱动 R565",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.7 / R565",
-      "sheet": "",
-      "row": null
+      }
     },
     "157": {
-      "title": "GPU 资源退役失败",
-      "description": "驱动未能停用指定的 GPU 资源。",
-      "symbol": "RESOURCE_RETIREMENT_FAILURE",
+      "title": "资源退役失败",
+      "description": "由于缺少资源，已无法进行修复。仍可运行工作负载或应用程序，但可能再次遇到相同的 Xid。",
       "actions": [
         {
-          "key": "observe",
-          "label": "状态检查",
-          "text": "检查故障资源的类型和设备健康状态。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "ticket",
-          "label": "后续处理",
-          "text": "核对此前的 Xid 156。若故障持续，提交设备供应商分析。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "RESOURCE_RETIREMENT_FAILURE",
+      "sheet": "Xids",
+      "row": 158,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "158": {
-      "title": "GPU 严重超时",
-      "description": "GPU 操作超时，设备可能已停止响应。",
-      "symbol": "GPU_FATAL_TIMEOUT",
+      "title": "GPU 致命超时",
+      "description": "",
       "actions": [
         {
-          "key": "reset",
-          "label": "处理建议",
-          "text": "暂停分配新作业，保存最近一次有效的设备状态和恢复要求。"
+          "key": "RESET_GPU",
+          "label": "RESET_GPU\n（复位 GPU）",
+          "text": "有关 GPU 复位的能力与限制，请参阅：\nhttps://docs.nvidia.com/deploy/gpu-debug-guidelines/index.html\n\n无需重启物理主机（RESTART_BM）。"
         },
         {
-          "key": "ticket",
-          "label": "相关日志",
-          "text": "检查同一时段的 PCIe、固件和主机超时记录。"
+          "key": "CONTACT_SUPPORT",
+          "label": "CONTACT_SUPPORT\n（联系支持）",
+          "text": "请联系为您提供支持的组织，进一步调查。"
         }
       ],
+      "symbol": "GPU_FATAL_TIMEOUT",
+      "sheet": "Xids",
+      "row": 159,
+      "association154": "是；随该 Xid 引入而支持",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "自该编号启用起",
-      "sheet": "",
-      "row": null
+      }
     },
     "159": {
-      "title": "CHI 非数据传输异常",
-      "description": "通过 C2C 互连的 GPU 报告 CHI 非数据类错误。",
-      "symbol": "ROBUST_CHANNEL_CHI_NON_DATA_ERROR",
+      "title": "CHI 非数据错误",
+      "description": "任何通过 C2C 链路连接的 GPU 都可能出现此事件。",
       "actions": [
         {
-          "key": "previous",
-          "label": "故障信息",
-          "text": "检查统一虚拟内存（UVM）的地址映射及 CPU 侧互连日志。"
+          "key": "CHECK_UVM",
+          "label": "CHECK_UVM\n（检查是否使用 UVM／vGPU）",
+          "text": "如果正在使用统一虚拟内存（UVM）或 vGPU，则执行 RESET_GPU（复位 GPU）；否则 IGNORE（忽略）。"
         },
         {
-          "key": "ticket",
-          "label": "排查方法",
-          "text": "若未发现其他关联错误，保留原始状态码并提交设备供应商分析。"
+          "key": "SYMPATHETIC_REPORT_SOLO",
+          "label": "SYMPATHETIC_REPORT_SOLO\n（伴随错误；单独出现时报告）",
+          "text": "这是预计会伴随其他异常出现的伴随错误。应先按其他错误的指引处理；如果此错误单独出现，或其他所有处理措施仍不足以解决问题，则执行 REPORT_ISSUE（报告问题）。"
         }
       ],
+      "symbol": "ROBUST_CHANNEL_CHI_NON_DATA_ERROR",
+      "sheet": "Xids",
+      "row": 160,
+      "association154": "是；随该 Xid 引入而支持",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "自该编号启用起",
-      "sheet": "",
-      "row": null
+      }
     },
     "160": {
-      "title": "GPU 通道退役",
-      "description": "驱动记录了通道退役事件。",
-      "symbol": "CHANNEL_RETIREMENT_EVENT",
+      "title": "通道退役事件",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "状态检查",
-          "text": "根据通道号确定所属进程及退出状态。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "stack",
-          "label": "后续处理",
-          "text": "检查同一应用是否反复发生通道退役，核对软件版本和此前的异常。"
+          "key": "INVESTIGATE_SW",
+          "label": "INVESTIGATE_SW\n（调查软件问题）",
+          "text": "用户软件或 NVIDIA 软件存在需要进一步调查的问题。很多情况下，用户软件可能访问了非法区域、发送了结构不当的命令，或存在其他问题。\n\n问题也可能源于 NVIDIA 软件；此时应报告问题。\n\n很多情况下，可以根据进程标识符（PID）追溯到最初引发问题的进程或实体。"
         }
       ],
+      "symbol": "CHANNEL_RETIREMENT_EVENT",
+      "sheet": "Xids",
+      "row": 161,
+      "association154": "CUDA 12.9；GPU 驱动 R575",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.9 / R575",
-      "sheet": "",
-      "row": null
+      }
     },
     "161": {
-      "title": "GPU 通道退役失败",
-      "description": "驱动未能完成指定通道的退役操作。",
-      "symbol": "CHANNEL_RETIREMENT_FAILURE",
+      "title": "通道退役失败",
+      "description": "",
       "actions": [
         {
-          "key": "observe",
-          "label": "状态检查",
-          "text": "检查该通道是否仍有活动上下文。"
+          "key": "IGNORE",
+          "label": "IGNORE\n（无需操作）",
+          "text": "无需操作"
         },
         {
-          "key": "stack",
-          "label": "后续处理",
-          "text": "核对同一进程的 Xid 160 和驱动日志，确认是否反复出现。"
+          "key": "INVESTIGATE_SW",
+          "label": "INVESTIGATE_SW\n（调查软件问题）",
+          "text": "用户软件或 NVIDIA 软件存在需要进一步调查的问题。很多情况下，用户软件可能访问了非法区域、发送了结构不当的命令，或存在其他问题。\n\n问题也可能源于 NVIDIA 软件；此时应报告问题。\n\n很多情况下，可以根据进程标识符（PID）追溯到最初引发问题的进程或实体。"
         }
       ],
+      "symbol": "CHANNEL_RETIREMENT_FAILURE",
+      "sheet": "Xids",
+      "row": 162,
+      "association154": "CUDA 12.9；GPU 驱动 R575",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "CUDA 12.9 / R575",
-      "sheet": "",
-      "row": null
+      }
     },
     "162": {
-      "title": "功率平滑功能恢复",
-      "description": "GPU 已重新启用功率平滑电路。",
+      "title": "功率平滑硬件电路的功能已重新启用",
+      "description": "",
+      "actions": [],
       "symbol": "PSHC_REENGAGED",
-      "actions": [
-        {
-          "key": "observe",
-          "label": "检查方法",
-          "text": "核对上一次 Xid 163 的时间，检查温度和功率波动是否恢复正常。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 163,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "163": {
-      "title": "功率平滑功能停用",
-      "description": "GPU 已停用功率平滑电路。温度过高或操作超时均可能触发此事件。",
+      "title": "功率平滑硬件电路的功能已停用",
+      "description": "无需复位 GPU。如果需要功率平滑功能，客户应解决过热事件；如果该功能因超时而停用，应重新加载驱动或复位 GPU。",
+      "actions": [],
       "symbol": "PSHC_DISENGAGED",
-      "actions": [
-        {
-          "key": "observe",
-          "label": "状态检查",
-          "text": "检查温度和功率峰值。仅出现此事件时无需复位 GPU。"
-        },
-        {
-          "key": "power",
-          "label": "后续处理",
-          "text": "根据日志中的停用原因检查散热条件或驱动超时记录。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 164,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "164": {
-      "title": "功率平滑电路寿命不足",
-      "description": "功率平滑电路的剩余使用寿命已低于阈值。",
+      "title": "功率平滑硬件电路的剩余寿命已降至低水平",
+      "description": "监测功率波动；如果需要功率平滑功能，应预期需要更换 GPU。\n\n功率平滑功能即将停用。评估功率波动是否可接受；如果不可接受，应采取措施。",
+      "actions": [],
       "symbol": "PSHC_LOW_LIFETIME",
-      "actions": [
-        {
-          "key": "power",
-          "label": "供电检查",
-          "text": "检查负载变化期间的功率峰值和供电余量。"
-        },
-        {
-          "key": "ticket",
-          "label": "维护建议",
-          "text": "若设备运行依赖功率平滑功能，联系供应商安排维护。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 165,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "165": {
-      "title": "功率平滑电路寿命耗尽",
-      "description": "功率平滑电路已达到使用寿命上限，GPU 将无法继续使用该功能。",
+      "title": "功率平滑硬件电路的寿命已耗尽",
+      "description": "如果功率波动不可接受，并且需要功率平滑功能，应更换 GPU。驱动会停用功率平滑功能，随后会出现功率波动。应评估数据中心基础设施，确保其能够承受这些功率波动。",
+      "actions": [],
       "symbol": "PSHC_ZERO_LIFETIME",
-      "actions": [
-        {
-          "key": "power",
-          "label": "供电检查",
-          "text": "检查功率峰值是否超过系统供电能力。"
-        },
-        {
-          "key": "ticket",
-          "label": "设备维护",
-          "text": "若业务要求启用功率平滑功能，与设备供应商确认更换方案。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 166,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "166": {
-      "title": "NVLink 加密配置未完成",
-      "description": "在机密计算（CC）模式下，链路完成加密配置前已收到受保护流量。",
+      "title": "链路尚未正确配置为加密传输时，检测到机密计算（CC）流量",
+      "description": "仅适用于机密计算（Confidential Computing，CC）模式。",
+      "actions": [],
       "symbol": "NVLINK_SECURE_CRYPTO_ERR",
-      "actions": [
-        {
-          "key": "cc",
-          "label": "状态检查",
-          "text": "核对两端的 CC 配置及链路初始化顺序。"
-        },
-        {
-          "key": "ticket",
-          "label": "初始化顺序",
-          "text": "比较首次传输时间和加密配置完成时间。提交状态码时移除敏感信息。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 167,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "167": {
-      "title": "PCIe 严重超时",
-      "description": "GPU 报告 PCIe 操作超时，设备通信可能中断。",
+      "title": "PCIe 致命超时",
+      "description": "",
+      "actions": [],
       "symbol": "PCIE_FATAL_TIMEOUT",
-      "actions": [
-        {
-          "key": "previous",
-          "label": "状态检查",
-          "text": "检查超时前的 PCIe AER 和链路重新训练记录。"
-        },
-        {
-          "key": "host",
-          "label": "上游链路",
-          "text": "沿上游端口检查交换芯片和根端口的状态。若设备失联，参照 Xid 79 处理。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 168,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "168": {
-      "title": "GPU 可用显存减少",
-      "description": "写保护区域（WPR）发生错误，GPU 可用显存可能减少。",
+      "title": "在写保护区域（WPR）中发现错误",
+      "description": "此事件应仅在 ECC 已禁用时出现。\n应启用 ECC，以启用行重映射；或者调整写保护区域（WPR）的位置后，重新尝试启动。",
+      "actions": [],
       "symbol": "REDUCED_GPU_MEMORY_CAPACITY",
-      "actions": [
-        {
-          "key": "observe",
-          "label": "状态检查",
-          "text": "记录 ECC 模式、WPR 错误和启动后可用的显存容量。"
-        },
-        {
-          "key": "ticket",
-          "label": "显存修复",
-          "text": "核对该型号支持的显存修复方式。调整 ECC 设置前，确认维护要求。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 169,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "169": {
-      "title": "SEC2 控制器停止运行",
-      "description": "GPU 内部的 SEC2 控制器已停止执行固件任务。",
+      "title": "内部微控制器停止运行",
+      "description": "",
+      "actions": [],
       "symbol": "SEC2_HALT_ERROR",
-      "actions": [
-        {
-          "key": "stack",
-          "label": "错误记录",
-          "text": "保存首次异常时的固件状态和驱动日志。"
-        },
-        {
-          "key": "ticket",
-          "label": "驱动与固件",
-          "text": "检查故障是否发生在固件加载或设备初始化期间。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 170,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "170": {
-      "title": "NVLink 安全中断",
-      "description": "机密计算（CC）模式下，NVLink 报告安全相关中断。",
+      "title": "在机密计算（CC）模式下检测到中断",
+      "description": "仅适用于机密计算（Confidential Computing，CC）模式。",
+      "actions": [],
       "symbol": "NVLINK_SECURE_OTHER",
-      "actions": [
-        {
-          "key": "cc",
-          "label": "状态检查",
-          "text": "检查链路两端的 CC 模式和安全状态。"
-        },
-        {
-          "key": "ticket",
-          "label": "后续处理",
-          "text": "若伴随 Xid 166，核对加密配置与首次数据传输的先后顺序。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 171,
+      "association154": "",
       "architectures": {
         "A100": "否",
         "H100": "否",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "171": {
-      "title": "DRAM 不可纠正错误",
-      "description": "此事件将不可纠正的 ECC 错误定位到 DRAM，可作为 Xid 48 的补充信息。",
+      "title": "作为 Xid 48 的补充，提供故障的更多细节，用于区分 DRAM 与 SRAM 错误。",
+      "description": "",
+      "actions": [],
       "symbol": "UNCORRECTABLE_DRAM_ERROR",
-      "actions": [
-        {
-          "key": "mem",
-          "label": "影响范围",
-          "text": "检查同一 GPU 的 Xid 48、DRAM 错误计数和错误隔离状态。"
-        },
-        {
-          "key": "retire",
-          "label": "存储器检查",
-          "text": "核对行重映射状态。若与 Xid 48 对应同一次错误，仅统计一次。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 172,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     },
     "172": {
-      "title": "SRAM 不可纠正错误",
-      "description": "此事件将不可纠正的 ECC 错误定位到片上 SRAM，可作为 Xid 48 的补充信息。",
+      "title": "作为 Xid 48 的补充，提供故障的更多细节，用于区分 DRAM 与 SRAM 错误。",
+      "description": "",
+      "actions": [],
       "symbol": "UNCORRECTABLE_SRAM_ERROR",
-      "actions": [
-        {
-          "key": "mem",
-          "label": "影响范围",
-          "text": "检查同一 GPU 的 Xid 48 及 SRAM 各项错误计数。"
-        },
-        {
-          "key": "ticket",
-          "label": "存储器检查",
-          "text": "查看 SRAM 错误阈值标志。显存行重映射状态不反映 SRAM 的修复情况。"
-        }
-      ],
+      "sheet": "Xids",
+      "row": 173,
+      "association154": "",
       "architectures": {
         "A100": "是",
         "H100": "是",
         "B100": "是",
         "GB200": "是"
-      },
-      "association154": "",
-      "sheet": "",
-      "row": null
+      }
     }
-  }
+  },
+  "importFile": "NVIDIA_Xid_Catalog_2026-09-09_中文译本.xlsx"
 }
