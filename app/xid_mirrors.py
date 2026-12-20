@@ -12,6 +12,7 @@ from log_reader import copy_original, MAX_LINE
 from boot_mirrors import BootEvidence
 from crash_mirrors import CrashEvidence
 from drop_mirrors import DropEvidence
+from source_mirrors import SourceEvidence
 
 
 _HEADER = re.compile(rb'(?:\*\*\* )?(/var/log/(?:dmesg|kern\.log|messages|syslog)|dmesg|journalctl(?: -b -?0)?):?$')
@@ -628,6 +629,10 @@ def _collectors(report, linked):
         counts[section][e['code'] if e['kind'] == 'xid' else 'init'] += 1
     primary = system.intersection(counts)
     others = [s for s in counts if s in ('dmesg', '/var/log/dmesg') or s.startswith('journalctl -b ')]
+    journal = {code for s in others if s.startswith('journalctl -b ') for code in counts[s] if code != 'init'}
+    if journal and (any(journal.intersection(counts[s]) for s in primary)
+                    or journal.intersection(counts.get('dmesg', {}))):
+        yield SourceEvidence(report)
     if not primary or not others:
         return
     loads = {e['section'] for e in report.get('lifecycleEvents', ()) if e['kind'] == 'driver_load'}
@@ -653,9 +658,12 @@ def _extend(verified, collectors, report):
     sections = defaultdict(set)
     for m in verified:
         sections[m['line']].update((m['section'], m['otherSection']))
-    events = {e['line']: e for e in report['events'] if e['kind'] in ('xid', 'init')}
-    for collector in collectors:
-        matches = collector.matches(verified) if isinstance(collector, BootEvidence) else collector.matches()
+    events = {e['line']: e for e in report['events'] if e['kind'] in ('xid', 'init', 'fallen')}
+    for collector in sorted(collectors, key=lambda item: isinstance(item, SourceEvidence)):
+        if isinstance(collector, SourceEvidence):
+            matches = _additional(collector, owners, sections, events)
+        else:
+            matches = collector.matches(verified) if isinstance(collector, BootEvidence) else collector.matches()
         for m in matches:
             a, b = m['line'], m['otherLine']
             if a == b or b in owners or b in sections or a in owners:
@@ -672,6 +680,37 @@ def _extend(verified, collectors, report):
             sections[a].update((m['section'], m['otherSection']))
             result.append(m)
     return result
+
+
+def _additional(collector, owners, sections, events):
+    # Two streams may already be paired in either direction. Resolve both
+    # endpoints to the existing owner before adding a third source.
+    drops = defaultdict(set)
+    for left, right, method, count in collector.matches():
+        if method == 'sources' and events[left.line]['code'] == '79':
+            drops[left.line].add(right.line)
+        a = owners.get(left.line, left.line)
+        b = owners.get(right.line, right.line)
+        if a == b or (a in sections and b in sections):
+            continue
+        if b in sections:
+            a, b = b, a
+        yield dict(line=a, otherLine=b, section=events[a]['section'], otherSection=events[b]['section'],
+                   matchingLines=count, method=method, sequence=True)
+    # Only attach companion notices after all three parent Xids have
+    # actually joined. An ambiguous notice never changes the Xid result.
+    for start, others in drops.items():
+        lines = [start, *sorted(others)]
+        if len(lines) != 3 or len({owners.get(n, n) for n in lines}) != 1:
+            continue
+        rows = [collector.companion(n, events) for n in lines]
+        if (not all(rows) or len({r.digest for r in rows}) != 1
+                or len({r.tick for r in rows if r.tick is not None}) != 1
+                or len({r.wall for r in rows if r.wall is not None}) != 1):
+            continue
+        for other in rows[1:]:
+            yield dict(line=rows[0].line, otherLine=other.line, section=rows[0].section,
+                       otherSection=other.section, matchingLines=3, method='companion', sequence=True)
 
 
 def find_mirrors(report, path, cancel=None):

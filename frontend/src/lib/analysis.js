@@ -205,10 +205,12 @@ export function eventView(report) {
   for (const { line, section, otherLine, otherSection, matchingLines, sequence, method, occurrences = 1 } of report.xidMirrors) {
     const e = byLine.get(line);
     const other = byLine.get(otherLine);
-    if (line === otherLine || !['xid', 'init'].includes(e?.kind) || other?.kind !== e.kind ||
+    if (line === otherLine || !['xid', 'init', 'fallen'].includes(e?.kind) || other?.kind !== e.kind ||
         (e.occurrenceCount ?? 1) !== occurrences || (other.occurrenceCount ?? 1) !== occurrences ||
         (occurrences !== 1 && (e.kind !== 'init' || method !== 'clock' || !Number.isSafeInteger(occurrences) ||
           occurrences < 2 || !(e.lastLine > line && other.lastLine > otherLine))) ||
+        (e.kind === 'fallen' && (method !== 'companion' || !e.address || e.boot !== other.boot ||
+          !section || !otherSection || section === otherSection || e.section !== section || other.section !== otherSection)) ||
         (e.kind === 'init' && (!e.address || !section || !otherSection || section === otherSection ||
           !['boot', 'ticks', 'init', 'clock', 'startup', 'archive'].includes(method))) ||
         e.gpu !== other.gpu || e.address !== other.address || e.code !== other.code ||
@@ -233,16 +235,17 @@ export function eventView(report) {
 
 // A single stored row may stand for several physical initialization failures.
 export function mirrorCounts(events) {
-  let total = 0, init = 0;
+  let total = 0, init = 0, fallen = 0;
   for (const e of events) {
     if (!e.mirrors) continue;
     for (const copy of e.mirrors) {
       const count = copy.occurrenceCount ?? 1;
       total += count;
       if (e.kind === 'init') init += count;
+      if (e.kind === 'fallen') fallen += count;
     }
   }
-  return { total, init };
+  return { total, init, fallen };
 }
 
 export function groupEvents(events = []) {

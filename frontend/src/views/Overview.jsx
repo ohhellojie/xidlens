@@ -305,7 +305,7 @@ export default function Overview({ report, fabricGroups, incidents, gpuId, onSel
   // Keep primary Xids visible even when retries and channel cleanup fill the list.
   const rank = ({ first }) => first.kind === 'init' ? 1 : ['45', '154'].includes(first.code) ? 2 : 0;
   const distribution = mixedInit ? [...groups].sort((a, b) => rank(a) - rank(b)) : focusXid ? [...xidGroups, ...groups.filter(({ first }) => first.kind !== 'xid')] : groups;
-  const { total: merged, init: mergedInit } = useMemo(() => mirrorCounts(report.events), [report]);
+  const { total: merged, init: mergedInit, fallen } = useMemo(() => mirrorCounts(report.events), [report]);
   const xidLabel = merged ? ' Xid 事件' : ' Xid 记录';
   const type = xidCount === total ? xidLabel : '事件记录';
   const showIncidents = incidents.length > 0 && !byType;
@@ -351,9 +351,10 @@ export default function Overview({ report, fabricGroups, incidents, gpuId, onSel
         <section>
           <div className="incident-heading">
             <h2>{showIncidents ? (incidents.some(i => i.kind) ? '异常过程' : '故障经过') : '事件分布'}
-              {!showIncidents && merged > 0 && <small className="mirror-summary">{mergedInit
-                ? '已合并重复记录 · ' + [merged > mergedInit && 'Xid ' + formatNumber(merged - mergedInit) + ' 条',
-                  '初始化失败 ' + formatNumber(mergedInit) + ' 条'].filter(Boolean).join('、')
+              {!showIncidents && merged > 0 && <small className="mirror-summary">{mergedInit || fallen
+                ? '已合并重复记录 · ' + [merged > mergedInit + fallen && 'Xid ' + formatNumber(merged - mergedInit - fallen) + ' 条',
+                  fallen > 0 && '总线掉线 ' + formatNumber(fallen) + ' 条',
+                  mergedInit > 0 && '初始化失败 ' + formatNumber(mergedInit) + ' 条'].filter(Boolean).join('、')
                 : '已合并 ' + formatNumber(merged) + ' 条跨来源重复记录'}</small>}
             </h2>
             {incidents.length > 0 && <div className="segmented" role="group" aria-label="概览视图">

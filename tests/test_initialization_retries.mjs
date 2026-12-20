@@ -86,7 +86,7 @@ test('压缩记录按完整次数去重，冲突或缺少末行时全部保留',
   const view = eventView(report);
   assert.equal(view.events.length, 1);
   assert.equal(view.events[0].mirrors[0].lastLine, 34);
-  assert.deepEqual(mirrorCounts(view.events), { total: 3, init: 3 });
+  assert.deepEqual(mirrorCounts(view.events), { total: 3, init: 3, fallen: 0 });
   assert.equal(view.gpus[0].errors, 3);
   assert.equal(report.gpus[0].errors, 6);
   for (const patch of [{ occurrenceCount: 2 }, { lastLine: undefined }]) {
@@ -95,4 +95,21 @@ test('压缩记录按完整次数去重，冲突或缺少末行时全部保留',
   for (const patch of [{ method: 'ticks' }, { occurrences: 2 }, { occurrences: undefined }]) {
     assert.equal(eventView({ ...report, xidMirrors: [{ ...link, ...patch }] }).events.length, 2);
   }
+});
+
+test('bus notices keep their own count and all original lines', () => {
+  const row = { ...device, line: 2, kind: 'fallen' };
+  const copy = { ...row, line: 8, section: 'dmesg' };
+  const link = { line: 2, otherLine: 8, section, otherSection: 'dmesg', method: 'companion' };
+  const input = { gpus: [{ id: 0, errors: 2 }], events: [row, copy], xidMirrors: [link] };
+  const view = eventView(input);
+  assert.equal(view.events.length, 1);
+  assert.equal(view.gpus[0].errors, 1);
+  assert.equal(view.rawReport.events.length, 2);
+  assert.equal(view.events[0].mirrors[0].line, 8);
+  assert.deepEqual(mirrorCounts(view.events), { total: 1, init: 0, fallen: 1 });
+  for (const patch of [{ section }, { address: null }, { boot: 'another' }]) {
+    assert.equal(eventView({ ...input, events: [row, { ...copy, ...patch }] }).events.length, 2);
+  }
+  assert.equal(eventView({ ...input, xidMirrors: [{ ...link, method: 'sources' }] }).events.length, 2);
 });

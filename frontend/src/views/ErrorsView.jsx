@@ -57,6 +57,11 @@ function mirrorBasis(copy) {
     case 'clock': return '已核对主机名、设备身份和时钟回拨后的消息间隔';
     case 'startup': return '已核对启动时的 FSP 转储与后续重试顺序';
     case 'archive': return '启动存档与当前内核的时间和消息逐行一致';
+    case 'companion': return '三份来源的掉线消息均与同一条 Xid 79 对应';
+    case 'sources': return '已核对系统日志、journal 和 dmesg 三份来源';
+    case 'elapsed': return '已核对同次启动的设备身份、消息顺序和相对时间';
+    case 'watchdog': return '看门狗消息、设备身份和进程信息一致';
+    case 'recovery': return '恢复动作前后有 ' + formatNumber(copy.matchingLines) + ' 条独立消息按顺序吻合';
     case 'ticks': return '内核时间与消息正文一致';
     case 'rpc': return '已核对 GSP 请求序号、超时间隔和恢复动作';
     case 'gsp': return formatNumber(copy.matchingLines) + ' 行 GSP 异常转储一致';
@@ -122,8 +127,8 @@ function EventLines({ report, retryIndex, group, event, onOpen, context, onConte
     <div className={'events-log' + (nearby ? ' with-context' : '')} key={start + ':' + context + ':' + event.line}
       style={{ '--line-digits': lineDigits + 'ch' }} aria-label={eventCodeLabel(event) + ' 原文'} role="group">
       {lines.map(({ line, raw }, i) => (
-        <button key={i} data-gap={nearby > 0 && i > 0 && line > lines[i - 1].line + 1 || undefined}
-          className={hits.has(line) ? 'matched' : ''} disabled={!line}
+        <button key={line || i} data-gap={nearby > 0 && i > 0 && line > lines[i - 1].line + 1 || undefined}
+          className={hits.has(line) ? 'matched' : ''} disabled={!line || (context && !ready)}
           title={line ? '在原始日志中查看第 ' + line + ' 行' : undefined} onClick={() => onOpen(line)}>
           <span>{line || '—'}</span><code>{raw}</code>
         </button>
