@@ -45,7 +45,7 @@ class StructuredImportTests(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.s.KNOWLEDGE.close();cls.s.READER.close();cls.s.EXECUTOR.shutdown(wait=True,cancel_futures=True)
+        cls.s.READER.close();cls.s.EXECUTOR.shutdown(wait=True,cancel_futures=True)
         cls.temp.cleanup()
 
     def readback(self,report):

@@ -75,37 +75,15 @@ class BuiltinKnowledgeTests(unittest.TestCase):
                     path.write_text(json.dumps(pack),encoding='utf8')
                     with self.assertRaises(ValueError):release_package(path,kind)
 
-    def test_old_builtin_selection_tracks_current_defaults(self):
-        with tempfile.TemporaryDirectory() as folder:
-            store=catalog.CatalogStore(folder)
-            store.apply(rule('Obsolete'),origin='builtin')
-            self.assertEqual(catalog.CatalogStore(folder).snapshot()['codes'],catalog.DEFAULT['codes'])
-
-    def test_older_cached_packages_cannot_override_bundled_content(self):
-        with tempfile.TemporaryDirectory() as folder:
-            original=knowledge.KnowledgeStore(folder)
-            for kind,pack in original.data.items():
-                old=dict(pack,version='0.9.0')
-                for key in ('license','notice'):old.pop(key,None)
-                body=json.dumps(old,ensure_ascii=False,sort_keys=True).encode()
-                saved=dict(package=old,sha256=hashlib.sha256(body).hexdigest())
-                path=original.root/kind/'active.json'
-                path.parent.mkdir(parents=True)
-                path.write_text(json.dumps(saved),encoding='utf8')
-            loaded=knowledge.KnowledgeStore(folder)
-            self.assertEqual(loaded.data,original.data)
-            self.assertFalse(any(loaded.warning.values()))
-
-    def test_bundled_edition_ignores_newer_cache_without_rewriting_it(self):
-        with tempfile.TemporaryDirectory() as folder:
-            store=knowledge.KnowledgeStore(folder)
-            for kind in knowledge.KINDS:
-                store.save(kind,dict(store.data[kind],version='2.0.1'))
-            local=knowledge.KnowledgeStore(folder,bundled_only=True)
-            for kind,version in [('xid','1.0.0'),('manual','1.2.0')]:
-                self.assertEqual(local.data[kind]['version'],version)
-                with self.assertRaises(ValueError):local.start(kind,'check')
-                self.assertEqual(knowledge.KnowledgeStore(folder).data[kind]['version'],'2.0.1')
+    def test_bundled_edition_only_exposes_read_only_references(self):
+        store=knowledge.KnowledgeStore()
+        result=store.content()
+        for kind,version in [('xid','1.0.0'),('manual','1.2.0')]:
+            self.assertEqual(result['status'][kind]['version'],version)
+            self.assertNotIn('candidate',result['status'][kind])
+            result['packages'][kind]['version']='99.0.0'
+            self.assertEqual(store.content()['packages'][kind]['version'],version)
+        self.assertEqual(len(store.data['manual']['content']['topics']),15)
 
     def test_builtin_manual_validates_and_cross_references_xid_catalog(self):
         root=Path(__file__).resolve().parents[1]
@@ -133,21 +111,3 @@ class BuiltinKnowledgeTests(unittest.TestCase):
             pack['content']['topics'][2]['figures']=bad_figures
             with self.assertRaises(ValueError):
                 knowledge.checked(json.dumps(pack).encode('utf-8'),'manual')
-
-    def test_empty_legacy_rules_upgrade_without_overwriting_file(self):
-        with tempfile.TemporaryDirectory() as folder:
-            path=Path(folder)/'rules/active.json';path.parent.mkdir()
-            old=json.dumps({'catalog':{'file':'official-reference-links','sha256':'','codes':{}},'importedAt':''})
-            path.write_text(old,encoding='utf-8')
-            store=catalog.CatalogStore(folder)
-            self.assertEqual(store.snapshot()['codes'],catalog.DEFAULT['codes'])
-            self.assertEqual(path.read_text(encoding='utf-8'),old)
-
-    def test_custom_rules_survive_upgrade_and_reset_restores_chinese(self):
-        with tempfile.TemporaryDirectory() as folder:
-            store=catalog.CatalogStore(folder)
-            store.import_file(json.dumps(rule('Custom')).encode(),'custom.json')
-            loaded=catalog.CatalogStore(folder)
-            self.assertEqual(loaded.snapshot()['codes']['79']['title'],'Custom')
-            loaded.reset()
-            self.assertEqual(catalog.CatalogStore(folder).snapshot()['codes'],catalog.DEFAULT['codes'])

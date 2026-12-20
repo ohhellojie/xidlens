@@ -18,9 +18,8 @@ from bridge_candidates import bridge_candidates
 import structured_events
 from report_data import PCI_CONFLICT, has_device_conflict, pci_description
 BaseParser = core.Parser
-APP_HOME = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else ROOT
-from catalog import initial_catalog
-CATALOG, CATALOG_WARNING = initial_catalog(ROOT, APP_HOME)
+from catalog import DEFAULT, BUNDLED_SHA256
+CATALOG = {**DEFAULT, 'origin': 'builtin', 'sha256': BUNDLED_SHA256, 'sourceSha256': DEFAULT['sha256']}
 PCI_HEADER = re.compile(r'^((?:[\da-fA-F]{4,8}:)?[\da-fA-F]{2}:[\da-fA-F]{2}\.[0-7])\s+(.+)')
 STRUCTURED_TEXT = re.compile(r'nvidia-nvswitch|nvidia-smi\s+event-log|GPU Operational Events?',re.I)
 FM_PORT = re.compile(

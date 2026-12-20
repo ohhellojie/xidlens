@@ -1,4 +1,4 @@
-XidLens · Windows x64 v2.1.0
+XidLens · Windows x64 v2.1.1
 
 解压后双击 XidLens.exe 启动，点击导入日志选择文件。
 手动升级时先退出软件，用新版 EXE 替换原文件，保留同目录 runtime 文件夹。
@@ -7,7 +7,7 @@ XidLens · Windows x64 v2.1.0
 支持 nvidia-bug-report、dmesg、journalctl、nvidia-smi 和 lspci 文本，以及 GZ、ZIP 和 TAR 压缩包。
 从排障概览进入事件分析、设备清单、连接拓扑、报告对比和原始日志。内置 Xid 目录和排查手册。
 可导出设备清单（CSV）、完整报告（JSON）和原始日志（TXT）。分享前请核对文件中的设备标识和日志内容。
-左下角「偏好设置 → 软件与资料版本」可检查软件、规则和资料更新，也可开关软件自动检查。
+左下角「偏好设置 → 软件与资料版本」只检查软件更新，可关闭自动检查。双语目录、手册和解析规则随软件更新。
 
 日志在本机解析，报告、原日志副本和设置保存在 runtime。
 启动失败时查看 runtime/startup-error.log。
@@ -16,7 +16,7 @@ XidLens · Windows x64 v2.1.0
 在「偏好设置 → 软件与资料版本 → 许可与源码」查看许可、源码地址及第三方声明。
 便携包同时提供 LICENSE、NOTICE.md 和 licenses 目录。
 
-使用说明：https://github.com/ohhellojie/xidlens/blob/main/docs/usage.md
+使用说明：https://github.com/ohhellojie/xidlens/blob/v2.1.1/docs/usage.md
 问题反馈：https://github.com/ohhellojie/xidlens/issues
 
 运行环境：Windows 10 或 Windows 11 x64，Microsoft Edge WebView2 Runtime。

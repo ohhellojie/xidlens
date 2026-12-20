@@ -25,22 +25,20 @@ def main():
     if tuple(map(int, importlib.metadata.version('certifi').split('.'))) < (2026, 10, 19):
         raise SystemExit('certifi 2026.10.19 or newer is required; reinstall requirements-build.txt.')
     ap = argparse.ArgumentParser()
-    ap.add_argument('--catalog', type=Path, default=root/'app/xid_catalog.json')
     ap.add_argument('--preview', action='store_true',
                     help='Build in dist/preview, leaving the release executable and receipt intact.')
     ap.add_argument('--local-bilingual', action='store_true',
                     help='Build the pinned historical bilingual edition for local use only.')
+    ap.add_argument('--bundled-bilingual', action='store_true',
+                    help='Build with the exact bilingual references shipped in v2.1.0. See NOTICE.md for separate terms.')
     args = ap.parse_args()
-    if args.local_bilingual and args.preview:
+    if sum((args.local_bilingual, args.bundled_bilingual, args.preview)) > 1:
         ap.error('Choose one build target.')
     dist = root / ('dist/preview' if args.preview else 'dist')
     if args.local_bilingual:
         dist = root/'dist/bilingual'
-    if not args.catalog.is_file():
-        ap.error('Catalog file not found')
-    if not args.preview and args.catalog.resolve() != (root/'app/xid_catalog.json').resolve():
-        ap.error('Use --preview for local rule files. Release builds use the bundled catalog.')
-    if args.local_bilingual:
+    catalog = root/'app/xid_catalog.json'
+    if args.local_bilingual or args.bundled_bilingual:
         from knowledge import checked
         for kind, digest in (
             ('xid', 'f0dc8007f40a047c8c43dd0d4013f7651b6934b219f080921d635885e72fed57'),
@@ -55,7 +53,7 @@ def main():
     else:
         bundled = release_package(root/'app/knowledge/xid.json', 'xid')
         release_package(root/'app/knowledge/manual.json', 'manual')
-    if not args.preview and json.loads(args.catalog.read_bytes()) != bundled['content']['cn']:
+    if json.loads(catalog.read_bytes()) != bundled['content']['cn']:
         ap.error('The release parser catalog must match the bundled XidLens index.')
     env = os.environ.copy()
     env['PYINSTALLER_CONFIG_DIR'] = str(root/'build/pyinstaller-cache')
@@ -76,14 +74,11 @@ def main():
     command += ['--add-data', f'{root/"app/logo.png"}:.']
     command += ['--add-data', f'{root/"app/web"}:web', '--add-data', f'{root/"app/knowledge/xid.json"}:knowledge',
                 '--add-data', f'{root/"app/knowledge/manual.json"}:knowledge']
-    # A stage preserves the expected filename for optional local catalogs.
-    import shutil
     stage = root/'build/catalog'
     stage.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(args.catalog, stage/'xid_catalog.json')
     legal = stage/'THIRD-PARTY-LICENSES.txt'
     legal.write_bytes(bundled_text(root, notices(root)))
-    command += ['--add-data', f'{legal}:.', '--add-data', f'{stage/"xid_catalog.json"}:.',
+    command += ['--add-data', f'{legal}:.', '--add-data', f'{catalog}:.',
                 '--add-data', f'{root/"LICENSE"}:.', str(root/'app/main.py')]
     subprocess.run(command, cwd=root, env=env, check=True)
     privacy.asset((dist/'XidLens.exe').read_bytes(), 'XidLens.exe')

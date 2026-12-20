@@ -1,8 +1,8 @@
 import hashlib,json,ssl,tempfile,threading,time,unittest
 from pathlib import Path
 from unittest.mock import patch
-from test_catalog import rule,xlsx_bytes
-import catalog,online,update_install
+from test_catalog import rule
+import online,update_install
 
 
 def release(tag='v0.9.0',raw=b'MZtest',draft=False):
@@ -44,29 +44,24 @@ class OnlineTests(unittest.TestCase):
   bad=release();bad['assets'][0]['digest']=''
   self.assertIsNone(online.select_release([bad],current='0.8.0'))
  def test_https_redirect_allowlist(self):
-  for url in ['http://docs.nvidia.com/x','https://evil.test/x','https://github.com@evil.test/x','https://github.com:8080/x']:
+  for url in ['https://docs.nvidia.com/x','http://github.com/x','https://evil.test/x','https://github.com@evil.test/x','https://github.com:8080/x']:
    with self.assertRaises(ValueError):online.safe_url(url)
   self.assertEqual(online.safe_url('https://release-assets.githubusercontent.com/x'),'https://release-assets.githubusercontent.com/x')
- def test_official_catalog_validates_link_and_retains_source(self):
-  with patch('online.download',side_effect=[b'<a href="_downloads/a/Xid-Catalog.xlsx">Download</a>',xlsx_bytes()]):
-   result=online.official_catalog()
-  self.assertEqual(result['provider'],'NVIDIA');self.assertEqual(result['language'],'en')
-  self.assertEqual(catalog.validate(result)['sourceUrl'],online.CATALOG_PAGE)
-  with patch('online.download',return_value=b'<a href="https://evil.test/Xid-Catalog.xlsx">x</a>'):
-   with self.assertRaises(ValueError):online.official_catalog()
- def test_rules_check_never_replaces_custom_rules(self):
+ def test_only_software_is_checked_and_custom_rules_are_preserved(self):
   with tempfile.TemporaryDirectory() as folder:
-   store=catalog.CatalogStore(folder);store.import_file(json.dumps(rule()).encode(),'chinese.json');before=store.path.read_bytes()
-   updates=online.OnlineUpdates(folder,store)
-   with patch('online.official_catalog',return_value=catalog.parse_upload(xlsx_bytes(),'official.xlsx')):updates.run('check-rules','rules')
-   self.assertEqual(store.path.read_bytes(),before);self.assertEqual(updates.snapshot()['rules']['state'],'available')
-   with patch.object(store,'apply',side_effect=OSError('full')):updates.run('apply-rules','rules')
-   self.assertEqual(store.path.read_bytes(),before);self.assertEqual(updates.snapshot()['rules']['state'],'error')
-   updates.run('apply-rules','rules');self.assertEqual(store.info()['file'],'official.xlsx')
-   self.assertEqual(catalog.CatalogStore(folder).info(),store.info())
+   path=Path(folder)/'rules/active.json';path.parent.mkdir()
+   before=json.dumps(rule()).encode();path.write_bytes(before)
+   updates=online.OnlineUpdates(folder)
+   with patch('online.download',return_value=b'[]') as fetch:
+    for action in ('check-rules','apply-rules'):
+     with self.assertRaises(ValueError):updates.start(action)
+    updates.run('check-app','app')
+    fetch.assert_called_once_with(online.RELEASES,4*1024*1024)
+   self.assertNotIn('rules',updates.snapshot())
+   self.assertEqual(path.read_bytes(),before)
  def test_download_verification_cancellation_and_retry(self):
   with tempfile.TemporaryDirectory() as folder:
-   updates=online.OnlineUpdates(folder,catalog.CatalogStore(folder));updates.release=online.select_release([release()],current='0.8.0')
+   updates=online.OnlineUpdates(folder);updates.release=online.select_release([release()],current='0.8.0')
    for raw in (b'MZwrong',b'garbage'):
     with patch('online.download',return_value=raw):updates.run('download-app','app')
     self.assertIsNone(updates.ready);self.assertEqual(updates.snapshot()['app']['state'],'error')
@@ -78,15 +73,15 @@ class OnlineTests(unittest.TestCase):
    self.assertEqual(updates.snapshot()['app']['state'],'ready');self.assertEqual(Path(updates.ready['path']).read_bytes(),b'MZtest')
  def test_settings_default_on_persist_and_failed_save(self):
   with tempfile.TemporaryDirectory() as folder:
-   updates=online.OnlineUpdates(folder,catalog.CatalogStore(folder))
+   updates=online.OnlineUpdates(folder)
    self.assertTrue(updates.snapshot()['settings']['automatic'])
-   updates.settings_save(False);self.assertFalse(online.OnlineUpdates(folder,updates.catalog).settings['automatic'])
+   updates.settings_save(False);self.assertFalse(online.OnlineUpdates(folder).settings['automatic'])
    with patch.object(Path,'replace',side_effect=OSError('full')):
     with self.assertRaises(OSError):updates.settings_save(True)
    self.assertFalse(updates.settings['automatic'])
  def test_automatic_checks_are_daily_software_only_and_never_install(self):
   with tempfile.TemporaryDirectory() as folder:
-   updates=online.OnlineUpdates(folder,catalog.CatalogStore(folder))
+   updates=online.OnlineUpdates(folder)
    with patch.object(updates,'start') as start:
     updates.check_due();self.assertEqual([c.args[0] for c in start.call_args_list],['check-app'])
     updates.check_due();self.assertEqual(start.call_count,1)
@@ -94,17 +89,17 @@ class OnlineTests(unittest.TestCase):
     updates.check_due();self.assertEqual(start.call_count,1)
  def test_update_notification_choices_persist_and_expire(self):
   with tempfile.TemporaryDirectory() as folder:
-   updates=online.OnlineUpdates(folder,catalog.CatalogStore(folder))
+   updates=online.OnlineUpdates(folder)
    candidate=online.select_release([release('v9.0.0')])
    updates.release=candidate;updates.change('app',state='available',release=candidate)
    self.assertTrue(updates.snapshot()['app']['notify'])
    with patch('online.time.time',return_value=1000):updates.settings_save(dismissal='later',expected_version='v9.0.0')
-   restored=online.OnlineUpdates(folder,updates.catalog);restored.release=candidate;restored.change('app',state='available',release=candidate)
+   restored=online.OnlineUpdates(folder);restored.release=candidate;restored.change('app',state='available',release=candidate)
    with patch('online.time.time',return_value=2000):self.assertFalse(restored.snapshot()['app']['notify'])
    with patch('online.time.time',return_value=90000):self.assertTrue(restored.snapshot()['app']['notify'])
    restored.settings_save(dismissal='ignore',expected_version='v9.0.0')
    self.assertFalse(restored.snapshot()['app']['notify'])
-   self.assertEqual(online.OnlineUpdates(folder,updates.catalog).settings['ignoredVersion'],'v9.0.0')
+   self.assertEqual(online.OnlineUpdates(folder).settings['ignoredVersion'],'v9.0.0')
    candidate=online.select_release([release('v9.0.1')]);restored.release=candidate;restored.change('app',state='available',release=candidate)
    self.assertTrue(restored.snapshot()['app']['notify'])
    with self.assertRaises(ValueError):restored.settings_save(dismissal='ignore',expected_version='v9.0.0')
@@ -112,7 +107,7 @@ class OnlineTests(unittest.TestCase):
    restored.settings_save(notify=False);self.assertFalse(restored.snapshot()['app']['notify'])
  def test_background_failure_and_unwritable_settings_do_not_repeat_or_notify(self):
   with tempfile.TemporaryDirectory() as folder:
-   updates=online.OnlineUpdates(folder,catalog.CatalogStore(folder))
+   updates=online.OnlineUpdates(folder)
    with patch.object(updates,'settings_save',side_effect=PermissionError('readonly')),patch.object(updates,'start') as start:
     updates.check_due();updates.check_due();start.assert_called_once_with('check-app')
    with patch('online.download',side_effect=OSError('offline')):updates.run('check-app','app')
@@ -122,7 +117,7 @@ class OnlineTests(unittest.TestCase):
    with patch.object(updates,'start') as start:updates.check_due();start.assert_not_called()
  def test_duplicate_operation_rejected(self):
   with tempfile.TemporaryDirectory() as folder:
-   updates=online.OnlineUpdates(folder,catalog.CatalogStore(folder));updates.active.add('app')
+   updates=online.OnlineUpdates(folder);updates.active.add('app')
    with self.assertRaises(ValueError):updates.start('check-app')
  def test_checked_update_keeps_reports_and_backups(self):
   with tempfile.TemporaryDirectory() as folder:

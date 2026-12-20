@@ -8,16 +8,13 @@ import ssl
 import threading
 import time
 import urllib.request
-from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlparse
 from pathlib import Path
-from catalog import MAX_UPLOAD, parse_upload
 from version import VERSION
 import certifi
 
 RELEASES = 'https://api.github.com/repos/ohhellojie/xidlens/releases?per_page=100'
-CATALOG_PAGE = 'https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html'
-HOSTS = {'api.github.com', 'github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'docs.nvidia.com'}
+HOSTS = {'api.github.com', 'github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'}
 
 
 def tls_context():
@@ -90,29 +87,11 @@ def select_release(rows, current=VERSION):
     return max(candidates, key=lambda r:r[0])[1] if candidates else None
 
 
-class Links(HTMLParser):
-    def __init__(self): super().__init__(); self.links=[]
-    def handle_starttag(self, tag, attrs):
-        if tag == 'a': self.links.extend(v for k,v in attrs if k == 'href' and v)
-
-
-def official_catalog():
-    page = download(CATALOG_PAGE, 4*1024*1024).decode('utf-8')
-    links = Links(); links.feed(page)
-    urls = [urljoin(CATALOG_PAGE, v) for v in links.links if v.split('?')[0].endswith('/Xid-Catalog.xlsx')]
-    urls = [u for u in urls if u.startswith('https://docs.nvidia.com/deploy/xid-errors/_downloads/')]
-    if not urls: raise ValueError('官方规则下载地址已变化，请查看原文')
-    raw = download(urls[0], MAX_UPLOAD)
-    data = parse_upload(raw, 'NVIDIA-Xid-Catalog.xlsx')
-    data.update(sourceUrl=CATALOG_PAGE, language='en', provider='NVIDIA')
-    return data
-
-
 class OnlineUpdates:
-    def __init__(self, runtime, catalog):
-        self.root=Path(runtime)/'updates'; self.catalog=catalog
+    def __init__(self, runtime):
+        self.root=Path(runtime)/'updates'
         self.lock=threading.RLock(); self.stop=threading.Event(); self.cancel=threading.Event()
-        self.candidate=None; self.release=None; self.ready=None; self.active=set()
+        self.release=None; self.ready=None; self.active=set()
         self.settings={'automatic':True, 'notify':True, 'lastCheck':0, 'ignoredVersion':'', 'snoozedVersion':'', 'snoozeUntil':0}
         try:
             saved=json.loads((self.root/'settings.json').read_text(encoding='utf-8'))
@@ -127,14 +106,11 @@ class OnlineUpdates:
                     try:version_key(value);self.settings[key]=value
                     except ValueError:pass
         except (OSError,ValueError,AttributeError):pass
-        self.state={'app':{'state':'idle'},'rules':{'state':'idle'}}
+        self.state={'app':{'state':'idle'}}
 
     def snapshot(self):
         with self.lock:
             result=copy.deepcopy(self.state)
-            if self.candidate and result['rules']['state'] in ('current','available'):
-                same=self.candidate['sha256']==self.catalog.info()['sha256']
-                result['rules'].update(state='current' if same else 'available',message='官方规则已是最新' if same else '可获取官方规则')
             version=(result['app'].get('release') or {}).get('version','')
             result['app']['notify']=bool(version and result['app']['state']=='available' and self.settings['notify']
                 and version!=self.settings['ignoredVersion']
@@ -165,15 +141,14 @@ class OnlineUpdates:
         with self.lock:self.state[kind].update(values)
 
     def start(self, action):
-        kind='rules' if action in ('check-rules','apply-rules') else 'app'
+        kind='app'
         with self.lock:
             if kind in self.active:raise ValueError('正在处理，请稍候')
             if action=='download-app' and not self.release:raise ValueError('请先检查更新')
-            if action=='apply-rules' and not self.candidate:raise ValueError('请先检查规则')
-            if action not in ('check-app','check-rules','download-app','apply-rules'):raise ValueError('无效操作')
+            if action not in ('check-app','download-app'):raise ValueError('无效操作')
             self.active.add(kind)
             if action=='download-app':self.cancel.clear()
-            self.state[kind]={'state':'working','action':action,'message':{'check-app':'正在检查…','check-rules':'正在检查…','download-app':'正在下载…','apply-rules':'正在应用…'}[action]}
+            self.state[kind]={'state':'working','action':action,'message':{'check-app':'正在检查…','download-app':'正在下载…'}[action]}
         threading.Thread(target=self.run,args=(action,kind),daemon=True).start()
 
     def run(self, action, kind):
@@ -182,15 +157,7 @@ class OnlineUpdates:
                 release=select_release(json.loads(download(RELEASES,4*1024*1024)))
                 with self.lock:self.release=release;self.ready=None
                 self.change(kind,state='available' if release else 'current',message='发现新版本' if release else '暂无更新',release=release)
-            elif action=='check-rules':
-                candidate=official_catalog()
-                with self.lock:self.candidate=candidate
-                same=candidate['sha256']==self.catalog.info()['sha256']
-                self.change(kind,state='current' if same else 'available',message='官方规则已是最新' if same else '可获取官方规则',count=len(candidate['codes']),sha256=candidate['sha256'])
-            elif action=='apply-rules':
-                self.catalog.apply(copy.deepcopy(self.candidate),origin='official')
-                self.change(kind,state='current',message='已应用官方规则',count=len(self.candidate['codes']))
-            else:
+            elif action=='download-app':
                 release=dict(self.release)
                 raw=download(release['asset'],128*1024*1024,lambda n,t:self.change(kind,bytes=n,total=t),self.cancel)
                 if self.cancel.is_set():raise ValueError('已取消下载')

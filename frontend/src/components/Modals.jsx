@@ -353,7 +353,7 @@ function LicenseInfo() {
   return (
     <details className="license-info" onToggle={load}>
       <summary>许可与源码 · AGPL-3.0-only</summary>
-      <p>© 2026 ohhellojie · 本程序不提供保证。你可以依照下列许可修改和再分发程序。</p>
+      <p>© 2026 ohhellojie · 本程序不提供保证。项目代码采用 AGPL，第三方资料适用各自的条款。</p>
       <p>源码与构建说明 · <a href="https://github.com/ohhellojie/xidlens" target="_blank" rel="noopener noreferrer">github.com/ohhellojie/xidlens</a></p>
       {texts ? (
         <>
@@ -368,20 +368,18 @@ function LicenseInfo() {
   );
 }
 
-export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onCheck, onOnlineAction, onKnowledgeAction, onClose }) {
+export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onCheck, onOnlineAction, onClose }) {
   const app = online?.app;
-  const rules = online?.rules;
   const automatic = online?.settings?.automatic;
-  const busy = [app, rules, knowledgeStatus?.xid?.state, knowledgeStatus?.manual?.state]
-    .some((item) => item?.state === 'working');
+  const busy = app?.state === 'working';
   const appStatus = app?.state === 'available' ? `可更新至 v${app.release.version}` : app?.message;
   const downloading = app?.state === 'working' && app.action === 'download-app';
 
   return (
     <ModalFrame title="软件与资料版本" onClose={onClose}>
       <div className="update-actions">
-        <button className="btn primary" disabled={checking || busy || !online || !knowledgeStatus} onClick={onCheck}>
-          {checking ? '正在检查…' : '检查更新'}
+        <button className="btn primary" disabled={checking || busy || !online || app?.state === 'ready'} onClick={onCheck}>
+          {checking || (busy && app.action === 'check-app') ? '正在检查…' : '检查软件更新'}
         </button>
         <label className="update-automatic">
           <input
@@ -406,32 +404,7 @@ export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onC
         {app?.state === 'available' && app.release.notes && (
           <pre className="code-box update-notes">{app.release.notes}</pre>
         )}
-        <UpdateRow name="NVIDIA 外部规则" status={rules?.message || '按需从 NVIDIA 下载，仅在本机使用'}>
-          {rules?.state !== 'available' && (
-            <button className="btn sm" disabled={checking || busy || !online}
-              onClick={() => onOnlineAction('check-rules')}>单独检查</button>
-          )}
-          {rules?.state === 'available' && (
-            <button className="btn sm" onClick={() => onOnlineAction('apply-rules')}>应用规则</button>
-          )}
-        </UpdateRow>
-        {[['xid', 'Xid 双语目录'], ['manual', 'GPU 排查手册']].map(([kind, name]) => {
-          const item = knowledgeStatus?.[kind];
-          return (
-            <UpdateRow
-              key={kind}
-              name={name}
-              version={item?.version && `v${item.version}`}
-              status={item?.state?.message}
-            >
-              {item?.candidate && item.state.state !== 'working' && (
-                <button className="btn sm" onClick={() => onKnowledgeAction(kind, 'apply')}>
-                  更新至 v{item.candidate.version}
-                </button>
-              )}
-            </UpdateRow>
-          );
-        })}
+        <UpdateRow name="Xid 双语目录与排查手册" status={knowledgeStatus ? '已内置，随软件更新' : '本地资料尚未加载'} />
       </div>
       <LicenseInfo />
     </ModalFrame>

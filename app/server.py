@@ -6,8 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryFile
 from urllib.parse import urlparse, parse_qs
 sys.dont_write_bytecode=True
-from parser import analyze, core, CATALOG, CATALOG_WARNING
-from catalog import CatalogStore, MAX_UPLOAD
+from parser import analyze, core, CATALOG
 from online import OnlineUpdates
 from knowledge import KnowledgeStore
 from version import VERSION
@@ -33,9 +32,8 @@ RESULTS_LOCK=threading.RLock()
 CASE_CACHE={}
 RECOVERY={'recovered':0,'interrupted':0,'pending':0}
 INVALID_REPORTS=[]
-CATALOG_STORE=CatalogStore(RUNTIME,CATALOG,CATALOG_WARNING)
-ONLINE=OnlineUpdates(RUNTIME,CATALOG_STORE)
-KNOWLEDGE=KnowledgeStore(RUNTIME, bundled_only=True)
+ONLINE=OnlineUpdates(RUNTIME)
+KNOWLEDGE=KnowledgeStore()
 
 UI_DEFAULTS = {'theme': 'light', 'dense': False, 'wrap': True}
 
@@ -91,7 +89,7 @@ class ImportJob:
         self.result={'state':'ready','phase':'uploading','bytes':0,'lines':0,'totalBytes':None}
         self.future=None
         self.path=None
-        self.catalog=CATALOG_STORE.snapshot()
+        self.catalog=CATALOG
         self.target=None
         self.input_ref=None
         self.new_source=None
@@ -507,9 +505,10 @@ class Handler(BaseHTTPRequestHandler):
         if url.path=='/api/knowledge/content':return self.respond(KNOWLEDGE.content())
         if url.path=='/api/knowledge/status':return self.respond(KNOWLEDGE.status())
         if url.path=='/api/online':return self.respond(ONLINE.snapshot())
-        if url.path=='/api/catalog':return self.respond(CATALOG_STORE.info())
+        if url.path=='/api/catalog':
+            return self.respond({k:v for k,v in CATALOG.items() if k!='codes'} | {'count':len(CATALOG['codes'])})
         if url.path=='/api/catalog/rules':
-            catalog=CATALOG_STORE.snapshot()
+            catalog=CATALOG
             return self.respond({'rules':[dict(code=key,**value) for key,value in sorted(catalog['codes'].items(),key=lambda item:int(item[0]))],'catalog':{k:v for k,v in catalog.items() if k!='codes'}})
         if url.path=='/api/cases':return self.respond({'cases':case_list(),'recovery':RECOVERY,'unreadable':len(INVALID_REPORTS)})
         if url.path=='/api/reparse/source':
@@ -574,12 +573,8 @@ class Handler(BaseHTTPRequestHandler):
                     pending.replace(RUNTIME/'ui-settings.json')
                 return self.respond({'ok':True})
             except OSError:return self.respond({'error':'菜单设置保存失败，请重试'},500)
-        if url.path.startswith('/api/knowledge/'):
-            parts=url.path.split('/')
-            try:
-                if len(parts)!=5:raise ValueError('无效资料操作')
-                KNOWLEDGE.start(parts[3],parts[4]);return self.respond(KNOWLEDGE.status())
-            except ValueError as exc:return self.respond({'error':str(exc)},400)
+        if url.path.startswith(('/api/knowledge/','/api/catalog/')):
+            return self.respond({'error':'内置资料随软件更新'},400)
         if RECOVERY['pending'] and (url.path.startswith(('/api/import','/api/reparse')) or url.path=='/api/cases/delete'):
             return self.respond({'error':'报告恢复未完成，请检查目录权限后重启'},503)
         if url.path=='/api/log/position':
@@ -604,27 +599,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(ONLINE.snapshot())
             except ValueError as exc:return self.respond({'error':str(exc)},400)
             except OSError:return self.respond({'error':'设置保存失败'},500)
-        if url.path in ('/api/catalog/reset','/api/catalog/import'):
-            with ONLINE.lock:
-                if 'rules' in ONLINE.active:return self.respond({'error':'请等待规则操作结束'},409)
-        if url.path=='/api/catalog/reset':
-            try:return self.respond(CATALOG_STORE.reset())
-            except OSError:return self.respond({'error':'规则保存失败，请重试'},500)
-        if url.path=='/api/catalog/import':
-            try:
-                length=int(self.headers.get('Content-Length','0'))
-                if not 0<length<=MAX_UPLOAD:return self.respond({'error':'请选择 10 MB 以内的规则文件'},413)
-                self.connection.settimeout(20)
-                chunks=[];left=length
-                while left:
-                    chunk=self.rfile.read(min(left,1024*1024))
-                    if not chunk:raise ValueError('文件读取未完成')
-                    chunks.append(chunk);left-=len(chunk)
-                name=parse_qs(url.query).get('name',[''])[0]
-                return self.respond(CATALOG_STORE.import_file(b''.join(chunks),name))
-            except ValueError as exc:return self.respond({'error':str(exc)},400)
-            except OSError:return self.respond({'error':'规则读取或保存失败，请重试'},500)
-            finally:self.connection.settimeout(None)
         if url.path=='/api/cases/delete':
             try:
                 length=int(self.headers.get('Content-Length','0'))
@@ -740,7 +714,6 @@ class LocalService:
             if self.closed.is_set():return
             self.closed.set()
             ONLINE.stop.set();ONLINE.cancel.set()
-            KNOWLEDGE.close()
             READER.close()
             STOP_EVENT.set()
             with LOCK:jobs=list(JOBS.values())

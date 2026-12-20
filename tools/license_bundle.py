@@ -13,7 +13,7 @@ STATIC = (
 )
 PYTHON_PACKAGES = (
     'pyinstaller', 'pywebview', 'pythonnet', 'clr_loader', 'cffi', 'pycparser',
-    'typing_extensions', 'bottle', 'openpyxl', 'et_xmlfile', 'Pillow', 'certifi',
+    'typing_extensions', 'bottle', 'Pillow', 'certifi',
     'setuptools', 'packaging',
 )
 # The runtime imports selected vendored modules through setuptools.

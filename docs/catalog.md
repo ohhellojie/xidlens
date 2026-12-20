@@ -1,14 +1,12 @@
-# 离线与在线 Xid 规则
+# 内置 Xid 规则
 
 默认解析规则和「Xid 目录」使用同一份历史中文译文。目录也提供当时收录的 NVIDIA 英文资料。手册从现象出发，提供排查步骤、交互图和参考命令。
 
-如需在本机使用外部规则，在「偏好设置 → 软件与资料版本 → NVIDIA 外部规则」点「单独检查」。程序会从 NVIDIA 获取工作簿，仍需点击「应用规则」才会切换。普通「检查更新」不会获取工作簿。新规则用于之后导入和重新解析的报告，每份报告会记录解析时使用的说明与来源；规则配置保存在 `runtime/rules`，重启后继续生效。
-
-如需使用自有或离线准备的 XLSX 表格（需包含 `Xids` 和 `Resolution Buckets` 工作表，沿用官方表格列次序），可通过下方命令行生成本地规则文件。
+更新检查只查询 XidLens。内置规则随软件升级，程序不会联网下载 NVIDIA 工作簿。从 v2.1.1 起，程序不再加载以前保存的外部规则、同目录规则文件或环境变量指定的目录。旧文件保留。已有报告保留解析时使用的说明与来源，重新解析后才会采用当前规则。
 
 ### Xid 组合规则
 
-本版按 [NVIDIA Xid 目录](https://docs.nvidia.com/deploy/xid-errors/latest/analyzing-xid-catalog.html) 2026-12-04 版的 **XID Parsing Policy** 实现了 61 个优先级的分类条件，另参考 [Fleet Intelligence 的 XID Bursts](https://docs.nvidia.com/fleet-intel/latest/user-guide/analysis/#xid-bursts) 划分候选范围。组合逻辑随软件发布，更新单码说明或导入 XLSX 不会替换这套逻辑。
+本版按 [NVIDIA Xid 目录](https://docs.nvidia.com/deploy/xid-errors/latest/analyzing-xid-catalog.html) 2026-12-04 版的 **XID Parsing Policy** 实现了 61 个优先级的分类条件，另参考 [Fleet Intelligence 的 XID Bursts](https://docs.nvidia.com/fleet-intel/latest/user-guide/analysis/#xid-bursts) 划分候选范围。组合逻辑与单码说明均随软件发布。
 
 | 优先级 | 判断内容 | 核对重点 |
 | --- | --- | --- |
@@ -53,34 +51,6 @@
 **端口证据。** 仅采用 Fabric Manager 明确写出完整 GPU PCI 地址的 NVLink 致命端口告警。按地址、月日和秒与 Xid 74、45 或 79 核对，有年份、时区、主机或启动标记冲突时保留区分。无年份的时间不能据此补全年份。内联记录或与 Xid 互证的同批记录可在概览查看。端口证据不会新增 Xid 或直接合并故障。
 
 **核查交换机。** [Fabric Manager 用户指南](https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/#runtime-nvswitch-and-gpu-errors)区分 GPU 接入端口和连接底板的干线端口。核对 FM 记录中的交换机、端口、GPU 索引和 PCI 地址。GPU 与交换机上的 Link 编号不能直接等同。
-
-### 从命令行生成规则
-
-如果已有兼容的 Xid 工作簿，可在本机生成规则：
-
-```sh
-python -m pip install openpyxl==3.1.5
-python tools/import_catalog.py your-catalog.xlsx --output app/xid_catalog.local.json
-```
-
-将生成的文件放在源码的 `app` 目录中，或放在 `XidLens.exe` 旁。启动时优先使用界面保存的规则配置，其次加载该文件。
-
-需要指定其他位置时，在 PowerShell 中启动：
-
-```powershell
-$env:XIDLENS_CATALOG = (Resolve-Path app/xid_catalog.local.json).Path
-python app/main.py
-```
-
-带自有规则的构建仅供本地预览。正式构建使用已核对的内置规则。
-
-```sh
-python tools/build_windows.py --preview --catalog app/xid_catalog.local.json
-```
-
-生成器检查工作表及编号，保留来源文件名、SHA-256、行号和架构字段。
-
-生成的 `*.local.json` 已加入 Git 忽略规则。分发自有规则前，请确认所含资料的授权；第三方手册和译本遵循各自许可，详见 [NOTICE](../NOTICE.md)。
 
 ### 节点异常过程
 

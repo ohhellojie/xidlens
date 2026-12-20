@@ -1,19 +1,13 @@
-"""Versioned reference packages, independent of parser rules and application updates."""
+"""Validate and serve the read-only bilingual references bundled with XidLens."""
 import copy
 from datetime import date
-import hashlib
-import json
 from pathlib import Path
 import re
-import threading
 from urllib.parse import urlparse
 from catalog import read_json, validate as validate_catalog, text
-from online import download, RELEASES, version_key
-from recovery import write_json
 
 KINDS=('xid','manual')
 MAX_PACKAGE=10*1024*1024
-REPOSITORY='https://github.com/ohhellojie/xidlens'
 
 
 def source_url(value):
@@ -137,107 +131,16 @@ def checked(raw,kind):
         raise ValueError('资料包格式无效或不兼容') from exc
 
 
-def candidate(rows,kind,current):
-    if not isinstance(rows,list):raise ValueError('更新信息无效')
-    found=[]
-    for row in rows:
-        if not isinstance(row,dict) or row.get('draft') or row.get('prerelease'):continue
-        tag=row.get('tag_name','');match=re.fullmatch(r'knowledge-'+kind+r'-v(\d{1,4}\.\d{1,4}\.\d{1,4})',tag) if isinstance(tag,str) else None
-        if not match or version_key(match[1])<=version_key(current):continue
-        name=f'XidLens-{kind}.json';url=f'{REPOSITORY}/releases/download/{tag}/{name}'
-        for asset in row.get('assets') or []:
-            if not isinstance(asset,dict):continue
-            digest=asset.get('digest') or '';size=asset.get('size')
-            if asset.get('name')!=name or asset.get('browser_download_url')!=url:continue
-            if not isinstance(digest,str) or not re.fullmatch(r'sha256:[0-9a-f]{64}',digest):continue
-            if type(size) is not int or not 0<size<=MAX_PACKAGE:continue
-            found.append({'version':match[1],'url':url,'sha256':digest[7:],'size':size})
-    return max(found,key=lambda c:version_key(c['version'])) if found else None
-
-
 class KnowledgeStore:
-    def __init__(self,runtime,bundled=None,*,bundled_only=False):
-        self.bundled_only = bundled_only
-        self.root=Path(runtime)/'knowledge';self.bundled=Path(bundled or Path(__file__).parent/'knowledge')
-        self.lock=threading.RLock();self.data={};self.origin={};self.warning={};self.state={};self.candidates={}
-        self.cancel={k:threading.Event() for k in KINDS};self.threads={}
-        for kind in KINDS:
-            data=checked((self.bundled/(kind+'.json')).read_bytes(),kind)
-            self.origin[kind]='内置';self.warning[kind]=''
-            if self.bundled_only:
-                self.data[kind]=data
-                self.state[kind]={'state':'current','message':'内置 · 随软件更新'}
-                continue
-            for filename in ('active.json','previous.json'):
-                path=self.root/kind/filename
-                if not path.exists():continue
-                try:
-                    raw=path.read_bytes()
-                    saved=read_json(raw)
-                    serialized=json.dumps(saved['package'],ensure_ascii=False,sort_keys=True).encode('utf-8')
-                    if hashlib.sha256(serialized).hexdigest()!=saved['sha256']:raise ValueError('资料校验失败')
-                    pack=checked(serialized,kind)
-                    if version_key(pack['version'])>=version_key(data['version']):data=pack;self.origin[kind]='已更新' if filename=='active.json' else '已恢复'
-                    break
-                except (OSError,ValueError,KeyError,TypeError):self.warning[kind]='保存的资料无法读取，已使用可用版本'
-            self.data[kind]=data;self.state[kind]={'state':'idle'}
+    def __init__(self):
+        folder = Path(__file__).resolve().parent / 'knowledge'
+        self.data = {kind: checked((folder / (kind + '.json')).read_bytes(), kind) for kind in KINDS}
 
     def status(self):
-        with self.lock:
-            return copy.deepcopy({k:{'version':v['version'],'updatedAt':v['updatedAt'],'sources':v['sources'],'origin':self.origin[k],
-                       'warning':self.warning[k],'state':self.state[k],
-                       'candidate':self.candidates.get(k),'updateSource':REPOSITORY+'/releases'} for k,v in self.data.items()})
+        return {kind: {'version': pack['version'], 'updatedAt': pack['updatedAt'],
+                       'sources': copy.deepcopy(pack['sources']), 'origin': '内置',
+                       'state': {'state': 'current', 'message': '内置 · 随软件更新'}}
+                for kind, pack in self.data.items()}
 
     def content(self):
-        with self.lock:return {'packages':copy.deepcopy(self.data),'status':copy.deepcopy(self.status())}
-
-    def save(self,kind,pack):
-        if self.bundled_only:raise ValueError('内置资料随软件更新')
-        with self.lock:
-            if self.cancel[kind].is_set():raise ValueError('已取消更新')
-            if version_key(pack['version'])<=version_key(self.data[kind]['version']):raise ValueError('资料版本没有更新')
-            folder=self.root/kind;folder.mkdir(parents=True,exist_ok=True)
-            def wrapped(value):
-                raw=json.dumps(value,ensure_ascii=False,sort_keys=True).encode('utf-8')
-                return {'sha256':hashlib.sha256(raw).hexdigest(),'package':value}
-            write_json(folder/'previous.json',wrapped(self.data[kind]))
-            if self.cancel[kind].is_set():raise ValueError('已取消更新')
-            write_json(folder/'active.json',wrapped(pack))
-            self.data[kind]=copy.deepcopy(pack);self.origin[kind]='已更新';self.warning[kind]=''
-
-    def start(self,kind,action):
-        if self.bundled_only:raise ValueError('内置资料随软件更新')
-        if kind not in KINDS or action not in ('check','apply','cancel'):raise ValueError('无效资料操作')
-        with self.lock:
-            if action=='cancel':self.cancel[kind].set();return
-            if self.state[kind]['state']=='working':raise ValueError('正在处理，请稍候')
-            if action=='apply' and kind not in self.candidates:raise ValueError('请先检查更新')
-            self.cancel[kind].clear();self.state[kind]={'state':'working','action':action,'message':'正在检查…' if action=='check' else '正在更新…'}
-            thread=threading.Thread(target=self.run,args=(kind,action),daemon=True);self.threads[kind]=thread;thread.start()
-
-    def run(self,kind,action):
-        if self.bundled_only:raise ValueError('内置资料随软件更新')
-        try:
-            if action=='check':
-                rows=read_json(download(RELEASES,4*1024*1024,cancelled=self.cancel[kind]))
-                with self.lock:
-                    next_version=candidate(rows,kind,self.data[kind]['version'])
-                    if self.cancel[kind].is_set():raise ValueError('已取消检查')
-                    if next_version:self.candidates[kind]=next_version
-                    else:self.candidates.pop(kind,None)
-                    self.state[kind]={'state':'available' if next_version else 'current','message':'发现新版本' if next_version else '暂无资料更新'}
-            else:
-                with self.lock:entry=dict(self.candidates[kind])
-                raw=download(entry['url'],MAX_PACKAGE,cancelled=self.cancel[kind])
-                if len(raw)!=entry['size'] or hashlib.sha256(raw).hexdigest()!=entry['sha256']:raise ValueError('资料校验失败')
-                pack=checked(raw,kind)
-                if pack['version']!=entry['version']:raise ValueError('资料版本不一致')
-                self.save(kind,pack)
-                with self.lock:
-                    self.candidates.pop(kind,None);self.state[kind]={'state':'current','message':'资料已更新'}
-        except Exception as exc:
-            message=str(exc) if isinstance(exc,ValueError) else ('保存失败' if isinstance(exc,PermissionError) else '更新失败')
-            with self.lock:self.state[kind]={'state':'error','message':message+('，已保留原资料' if action=='apply' else '，请重试')}
-
-    def close(self):
-        for event in self.cancel.values():event.set()
+        return {'packages': copy.deepcopy(self.data), 'status': self.status()}

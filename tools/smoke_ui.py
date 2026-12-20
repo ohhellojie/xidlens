@@ -17,10 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @contextmanager
-def service(preview, bilingual=False):
+def service(preview, bilingual=False, executable=None):
     command = [ROOT / 'dist/preview/XidLens.exe'] if preview else [sys.executable, ROOT / 'app/main.py']
     if bilingual:
         command = [ROOT / 'dist/bilingual/XidLens.exe']
+    if executable:
+        command = [executable.resolve(strict=True)]
     with tempfile.TemporaryDirectory() as directory:
         runtime = Path(directory)
         (runtime / 'updates').mkdir()
@@ -241,7 +243,20 @@ def exercise(page, url):
     page.set_viewport_size({'width': 860, 'height': 600})
     button('偏好设置').click()
     button('软件与资料版本').click()
-    expect(button('单独检查')).to_be_visible()
+    expect(button('单独检查')).to_have_count(0)
+    expect(page.get_by_text('已内置，随软件更新', exact=True)).to_be_visible()
+    checks = []
+    def capture_check(route):
+        checks.append(route.request.url.removeprefix(url))
+        route.fulfill(json={'app': {'state': 'current'}, 'settings': {'automatic': False}})
+    page.route('**/api/online/check-*', capture_check)
+    page.route('**/api/knowledge/**', capture_check)
+    with page.expect_request('**/api/online/check-app'):
+        button('检查软件更新').click()
+    expect(button('检查软件更新')).to_be_enabled()
+    assert checks == ['api/online/check-app'], checks
+    page.unroute('**/api/online/check-*')
+    page.unroute('**/api/knowledge/**')
     page.locator('.license-info > summary').click()
     expect(page.get_by_label('AGPL 许可全文')).to_contain_text('GNU AFFERO GENERAL PUBLIC LICENSE')
     page.locator('.license-info details summary').click()
@@ -602,10 +617,12 @@ def exercise(page, url):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--preview', action='store_true', help='Exercise the local preview executable')
-    parser.add_argument('--local-bilingual', action='store_true', help='Exercise the local bilingual executable')
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument('--exe', type=Path, help='Exercise an extracted portable executable')
+    target.add_argument('--preview', action='store_true', help='Exercise the local preview executable')
+    target.add_argument('--local-bilingual', action='store_true', help='Exercise the local bilingual executable')
     args = parser.parse_args()
-    with service(args.preview, args.local_bilingual) as url, sync_playwright() as playwright:
+    with service(args.preview, args.local_bilingual, args.exe) as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='msedge')
         try:
             exercise(browser.new_page(viewport={'width': 1280, 'height': 800}), url)

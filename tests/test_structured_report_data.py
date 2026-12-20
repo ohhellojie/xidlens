@@ -148,7 +148,7 @@ class OptionalReportDataTests(unittest.TestCase):
                 self.assertNotIn('lifecycleEvents', loaded)
                 self.assertFalse(loaded['complete'])
             finally:
-                server.KNOWLEDGE.close();server.READER.close();server.EXECUTOR.shutdown(wait=True,cancel_futures=True)
+                server.READER.close();server.EXECUTOR.shutdown(wait=True,cancel_futures=True)
 
 
 if __name__ == '__main__': unittest.main()

@@ -204,12 +204,6 @@ export default function App() {
     } catch (err) { setKnowledgeError(err.message || '本地资料读取失败'); }
   }, []);
 
-  const refreshKnowledgeStatus = useCallback(async () => {
-    try {
-      setKnowledgeStatus(await apiRequest('/api/knowledge/status'));
-    } catch {}
-  }, []);
-
   const refreshOnline = useCallback(async () => {
     try {
       const snap = await apiRequest('/api/online');
@@ -227,23 +221,12 @@ export default function App() {
     return () => window.removeEventListener('pywebviewready', ready);
   }, []);
 
-  // Poll online/knowledge status when modal is open and working
   useEffect(() => {
     if (modal !== 'update') return;
     refreshOnline();
-    refreshKnowledgeStatus();
-    const id = setInterval(() => {
-      refreshOnline();
-      refreshKnowledgeStatus();
-    }, 1000);
+    const id = setInterval(refreshOnline, 1000);
     return () => clearInterval(id);
-  }, [modal, refreshOnline, refreshKnowledgeStatus]);
-
-  useEffect(() => {
-    if (knowledgeStatus && ['xid', 'manual'].some((kind) => knowledge?.[kind]?.version !== knowledgeStatus[kind]?.version)) {
-      refreshKnowledge();
-    }
-  }, [knowledge, knowledgeStatus, refreshKnowledge]);
+  }, [modal, refreshOnline]);
 
   // Global keyboard shortcuts: Ctrl+K -> Xid catalog, Esc -> close overlays
   useEffect(() => {
@@ -315,12 +298,7 @@ export default function App() {
   async function checkUpdates() {
     setCheckingUpdates(true);
     try {
-      const paths = [];
-      if (online?.app?.state !== 'ready') paths.push('/api/online/check-app');
-      const results = await Promise.allSettled(paths.map((path) => postJson(path)));
-      await Promise.all([refreshOnline(), refreshKnowledgeStatus()]);
-      const failed = results.find((result) => result.status === 'rejected');
-      if (failed) notify(failed.reason.message || '更新检查未能全部启动');
+      if (online?.app?.state !== 'ready') await handleOnlineAction('check-app');
     } finally {
       setCheckingUpdates(false);
     }
@@ -337,15 +315,6 @@ export default function App() {
       }
     } catch (err) {
       notify(err.message || '操作失败');
-    }
-  }
-
-  async function handleKnowledgeAction(kind, action) {
-    try {
-      const status = await postJson(`/api/knowledge/${kind}/${action}`);
-      setKnowledgeStatus(status);
-    } catch (err) {
-      notify(err.message || '资料更新操作失败');
     }
   }
 
@@ -691,7 +660,6 @@ export default function App() {
           checking={checkingUpdates}
           onCheck={checkUpdates}
           onOnlineAction={handleOnlineAction}
-          onKnowledgeAction={handleKnowledgeAction}
           onClose={() => setModal('prefs')}
         />
       )}
