@@ -19,18 +19,16 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ohhellojie/xidlens" alt="License"></a>
 </p>
 
-**Two Xid 79 events appear in a log. Did two GPUs report one event each, or did the same GPU report both?**
+**Development build · Incident overview**　For v2.0.3, see the [stable release guide](https://github.com/ohhellojie/xidlens/blob/main/README.en.md). The interface is in Simplified Chinese. The screenshot and steps below use synthetic data from this branch.
 
-XidLens connects NVIDIA driver events to PCI addresses and GPU identities. Follow a line number back to the source, inspect the surrounding messages, then compare the same GPU across two reports. Log analysis runs locally on Windows.
+Choose **导入八卡示例** (Import eight-GPU sample) and inspect the seven Xid records on GPU 5. Select **按过程** (By incident) to see how Xid 48 and Xid 63 pair up over time. Switch to **按类型** (By type) to check the counts and source lines.
 
-[![Device inventory with GPU identity, PCIe link details and error records for the selected GPU](docs/images/devices.jpg)](docs/images/devices.jpg)
-
-*The interface is in Simplified Chinese. Screenshots use synthetic data from a different system than the three-GPU sample below.*
+[![Development view with three possible incidents on the left and GPU 5 identifiers and event counts on the right](docs/images/status.png)](docs/images/status.png)
 
 ## Try a 47-line log
 
-1. Under **Assets** on the [release page](https://github.com/ohhellojie/xidlens/releases/latest), download `XidLens_v<version>_Windows_x64.zip`. The separate `Source code (zip)` archive contains the source files. Extract the portable ZIP to a writable folder and run `XidLens.exe`. You need Windows 10 or 11 and the Microsoft Edge WebView2 Runtime.
-2. Choose **导入三卡示例** (Import sample) on the welcome screen. On older builds, download the raw [demo.txt](app/demo.txt) file and open it with **导入日志** (Import logs).
+1. Run this branch using the [development instructions](docs/development.md) (in Chinese).
+2. Choose **导入三卡示例** on the welcome screen or **三卡示例** under **导入日志**. You can also import [demo.txt](app/demo.txt).
 3. Open **事件分析** (Events) and select **按时间顺序** (Timeline). Select each Xid 79 event and follow its line number to [lines 45 and 46](app/demo.txt#L45-L46).
 
 Both events point to `0000:c1:00.0`, which maps to **GPU 2** in this report. The model names on [line 32](app/demo.txt#L32) and [line 42](app/demo.txt#L42) disagree. Open **原始日志** (Full log) and press `Ctrl+G` to inspect each source.

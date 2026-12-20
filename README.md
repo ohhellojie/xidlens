@@ -19,18 +19,16 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ohhellojie/xidlens" alt="License"></a>
 </p>
 
-**日志里出现了两次 Xid 79。是两张卡各报了一次，还是同一张卡报了两次？**
+**开发版 · 排障概览**　[正式版使用说明](https://github.com/ohhellojie/xidlens/blob/main/README.md)适用于下载页的 v2.0.3。下图及操作步骤使用当前分支的合成数据。
 
-XidLens 把 NVIDIA 驱动日志里的错误、PCI 地址和 GPU 清单关联起来。选中一条记录，就能沿着行号回到原文，查看前后发生了什么。拿到第二份报告后，还可以核对同一张卡的状态变化。
+导入「八卡示例」，先看 GPU 5 的 7 条 Xid。选择「按过程」，可以逐组查看 Xid 48 和 Xid 63 的先后顺序。切到「按类型」，可以核对每类事件的数量和原文。
 
-[![设备清单页，左侧是 GPU 清单，右侧列出所选设备的身份、链路和错误记录](docs/images/devices.jpg)](docs/images/devices.jpg)
-
-*界面截图使用合成数据。下方练习使用独立的三卡样例。*
+[![开发版排障概览，左侧按时间列出三组疑似故障，右侧显示 GPU 5 的身份和事件计数](docs/images/status.png)](docs/images/status.png)
 
 ## 试一份 47 行的日志
 
-1. 在 [下载页](https://github.com/ohhellojie/xidlens/releases/latest) 的 Assets 中选择 `XidLens_v<版本号>_Windows_x64.zip`。`Source code (zip)` 是源码包。将便携包解压到可写目录，运行 `XidLens.exe`。需要 Windows 10 或 11 和 Microsoft Edge WebView2 Runtime。
-2. 首次使用时点击「导入三卡示例」。如果所用版本没有这个按钮，可以下载 [demo.txt](app/demo.txt) 原始文件，点击「导入日志」选择它。
+1. 按[开发说明](docs/development.md)从当前分支启动应用。
+2. 在欢迎页点击「导入三卡示例」，或在「导入日志」中选择「三卡示例」。也可以直接导入 [demo.txt](app/demo.txt)。
 3. 打开「事件分析」，切换到「按时间顺序」。依次选中两条记录，点击下方的原文行，查看第 [45、46 行](app/demo.txt#L45-L46)，核对两条 Xid 79 的 PCI 地址。
 
 两条记录都指向 `0000:c1:00.0`，在这份报告中对应 **GPU 2**。不过，同一设备在[第 32 行](app/demo.txt#L32)和[第 42 行](app/demo.txt#L42)的型号并不一致。[继续核对型号和 ECC 计数 →](docs/usage.md#核对样例中的三张卡)
