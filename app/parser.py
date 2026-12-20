@@ -7,13 +7,64 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 import gpu_summary_core as core
 import diagnostics
+from fabric_topology import FabricTopology
+from identity_history import IdentityHistory, valid_id
+from nvlsm import Subnet
+import module_slots
+import host_topology
+import slot_calibration
+from subnet_history import SlotHistory, bind_history
+from bridge_candidates import bridge_candidates
 import structured_events
+from report_data import PCI_CONFLICT, has_device_conflict, pci_description
 BaseParser = core.Parser
 APP_HOME = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else ROOT
 from catalog import initial_catalog
 CATALOG, CATALOG_WARNING = initial_catalog(ROOT, APP_HOME)
 PCI_HEADER = re.compile(r'^((?:[\da-fA-F]{4,8}:)?[\da-fA-F]{2}:[\da-fA-F]{2}\.[0-7])\s+(.+)')
 STRUCTURED_TEXT = re.compile(r'nvidia-nvswitch|nvidia-smi\s+event-log|GPU Operational Events?',re.I)
+FM_PORT = re.compile(
+    r'NVSwitch port connected to GPU (?:fid \d+|\d+ on NodeId \d+) index \d+ '
+    r'pci bus id\s+([\da-f]{4,8}:[\da-f]{2}:[\da-f]{2}\.[0-7]) (?:target )?'
+    r'experienced an NVLink fatal error\b', re.I)
+FM_SWITCH = re.compile(
+    r'detected NVSwitch fatal error (\d{1,8}) on (?:fid|NodeId) \d+ on NVSwitch pci bus id '
+    r'([\da-f]{4,8}:[\da-f]{2}:[\da-f]{2}\.[0-7]) physical id \d+ port (\d{1,5})\b', re.I)
+FM_DATE = re.compile(r'^\[([A-Z][a-z]{2})\s+(\d{1,2}) (\d{4}) (\d\d:\d\d:\d\d)\] \[ERROR\]')
+MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+
+
+def fabric_port(line, number, section, boot, *, switch=False):
+    """Keep switch-side port numbers separate from explicit GPU PCI addresses."""
+    match = (FM_SWITCH if switch else FM_PORT).search(line)
+    if not match:
+        return None
+    date = FM_DATE.match(line)
+    host = None
+    if date and date[1] in MONTHS:
+        time = f'{date[3]}-{MONTHS.index(date[1])+1:02}-{int(date[2]):02}T{date[4]}'
+    else:
+        prefix = re.search(r'\d\d:\d\d:\d\d\S*\s+(\S+?)\s*nv-fabricmanager(?:\[\d+\])?:\s*$', line[:match.start()])
+        if not prefix:
+            return None
+        host = prefix[1]
+        time = core.timestamp(line)['raw']
+    if time:
+        row = dict(line=number, time=time, host=host, section=section, boot=boot)
+        if switch:
+            return dict(row, address=core.bdf(match[2]), code=match[1], link=int(match[3]))
+        return dict(row, address=core.bdf(match[1]))
+
+# Only unambiguous message prefixes. In particular, [12] can be a PCI tree
+# root, and a timestamp followed by " - INFO - " can wrap a topology table.
+LOG_MESSAGE = re.compile(
+    r'^(?:\[\s*\d+\.\d+\] |[A-Z][a-z]{2}\s+\d{1,2} \d\d:\d\d:\d\d |'
+    r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\d+Z:-]* \w[\w.:-]* kernel: |kernel: )'
+)
+# Unanchored rules in the core, structured imports and topology collector
+# must always see candidate lines, even when embedded in ordinary messages.
+MESSAGE_HINTS = ('nvrm', 'nvidia', 'gpu', 'aer:', 'pcie bus error:', 'soft lockup', 'dmi:',
+                 'nvswitch', 'nv-fabricmanager', 'device handle', 'no devices', 'cpu', '\x1b', ',', '$', '#')
 UNAVAILABLE = {'', '—', 'n/a', 'na', 'none', 'unknown', 'not specified', 'not available', 'not supported', 'to be filled by o.e.m.', 'default string', '0'}
 
 def digest(path):
@@ -28,25 +79,47 @@ class Parser(BaseParser):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         self.r.update(server_fields={}, pci_nodes={}, metrics={}, gpu_indices={}, event_records=[])
+        self.r['fabricPorts'] = []
+        self.r['fabricSwitches'] = []
         self.dmi_type=None;self.pci_node=None;self.os_block=False;self.smi_scope='';self.in_sysfs=None;self.dmi_slot={}
         self.r['dmi_slots']=[]
+        self.r['host_firmware']={}
+        self.kernel_ports=host_topology.KernelPorts()
         self.csv_columns=None
         self.smi_path=[]
         self.r['scoped_metrics']={}
         self.r['health_fields']={}
         self.diagnostics=diagnostics.Collector(self)
+        self.fabric_topology = FabricTopology()
+        self.remote_links = diagnostics.RemoteLinks()
+        self.link_status = diagnostics.LinkStatus()
+        self.identities = IdentityHistory()
+        self.subnet = Subnet()
+        self.slot_history = SlotHistory()
+        self.module_evidence = module_slots.ModuleEvidence()
+        self.filtered_smi = module_slots.FilteredSmi()
+        self.r['nvlinkPorts'] = self.remote_links.rows
         self.structured=structured_events.Collector(self.r['source'])
         self.structured_prefix_lines=self.structured_prefix_bytes=0
         self.structured_json_source=bool(re.search(r'\.json(?:\.gz)?$',self.r['source'],re.I))
 
     def field(self,address,key,value,n,line,origin):
         if not valid(value):return
+        # The core also sees identity-like keys inside nested sections.
+        # Only first-level fields can identify the physical GPU.
+        if origin == 'nvidia_smi_snapshot' and self.smi_path:
+            indent = len(line) - len(line.lstrip())
+            if indent > self.smi_path[0][0]:
+                return
+        if key in ('uuid', 'serial'):
+            self.identities.field(address, key, str(value).strip(), origin, self.evidence(n, line))
         super().field(address,key,str(value).strip(),n,line,origin)
 
     def recover_line_error(self):
         super().recover_line_error()
         self.dmi_type=self.pci_node=self.in_sysfs=self.csv_columns=None
         self.os_block=False;self.smi_path=[];self.dmi_slot={}
+        self.filtered_smi = module_slots.FilteredSmi()
         self.diagnostics.snapshot=self.diagnostics.matrix=self.diagnostics.pci=None
         self.diagnostics.hierarchy=[];self.diagnostics.cpu_columns=None
 
@@ -93,7 +166,48 @@ class Parser(BaseParser):
             return False
         return collector.consume(line,n,self.section,self.boot)
 
+    def _background_message(self, line, n):
+        """A no-op only when no active section needs a row or a state reset."""
+        if (n <= 200 or self.structured.json_mode is not False or self.structured.goe_enabled
+                or self.current_gpu or self.pci_node or self.csv_columns or self.in_sysfs):
+            return False
+        diag = self.diagnostics
+        if (diag.snapshot or diag.tree_stack or diag.pci or diag.cpu_columns or diag.count >= 50000
+                or len(line) > 4096 or not line.isascii() or not LOG_MESSAGE.match(line)):
+            return False
+        lower = line.lower()
+        return not any(hint in lower for hint in MESSAGE_HINTS)
+
     def consume(self,line,n):
+        if (self.structured.json_mode is False and not self.structured.goe_enabled
+                and (self.slot_history.pending or self.slot_history.in_lids or
+                     line.startswith(('fmMajorVer ', '*** nvlsm-bug-report: ')) or
+                     'received general port info response message:' in line or
+                     'Missing GPU node guid' in line or 'Removed port with GUID:' in line or
+                     'changed state from ACTIVE to DOWN' in line)):
+            self.slot_history.observe(line, n)
+        # NetIR dumps may contain millions of address/value pairs. Preserve
+        # line numbers and the content digest, but skip diagnostic regexes.
+        if (self.structured.json_mode is False and not self.structured.goe_enabled
+                and not self.subnet.block and not self.remote_links.active and not self.link_status.active):
+            if line.startswith('0x') and re.fullmatch(r'0x[0-9a-fA-F]{8}(?: +0x[0-9a-fA-F]{8}){1,3} *', line):
+                return
+            if (line.startswith(('entries[', 'fmMajorVer ', 'baseVer ')) or
+                    (line.startswith('[') and '] [INFO]' in line and
+                     ('sent Hello Message' in line or 'general port info' in line or 'general info response' in line))
+                    or ' -> mcmr_rcv_join_mgrp:' in line or ' -> do_sweep:' in line
+                    or 'NVRM: _intrServiceStallCommonCheckBegin: Failed GPU reg read' in line
+                    or 'NVRM: nvAssertOkFailedNoLog: Assertion failed: GPU lost from the bus' in line
+                    or 'NVRM: _issueRpcAndWait: rpcSendMessage failed' in line):
+                if not any(t in line for t in ('Xid', 'Probe', 'Missing ', 'Updated links', 'nvidia-smi',
+                                               'GPU at PCI', 'GPU Board Serial', 'AER:', 'PCIe Bus Error',
+                                               'NVSwitch', 'NVRM: GPU', '*** ', 'nvlsm-bug-report:')):
+                    return
+        if (line.startswith('[') and ('PCI bridge to [bus ' in line or 'pciehp: Slot #' in line or
+                ' type 0' in line and ' class 0x' in line) and not self.structured.json_mode):
+            self.kernel_ports.consume(line, n)
+        if not self.remote_links.active and self._background_message(line, n):
+            return
         was_goe=self.structured.goe_enabled
         consumed=self.consume_structured(line,n)
         if self.structured.json_mode:
@@ -105,18 +219,62 @@ class Parser(BaseParser):
         if consumed:
             self.r['recognized']|=self.structured.result['recognized']
             return
+        if (self.subnet.block or 'nvlsm-bug-report:' in line or 'GPU Fabric GUID' in line or
+                'received GPU Probe Request' in line or 'Updated links for switch' in line or 'Missing ' in line):
+            self.subnet.observe(line, n, self.current_gpu)
+            if 'received GPU Probe Request' in line:
+                self.module_evidence.probe(line, n)
+        if line.startswith('Skipping nvidia-smi') and 'due to --safe-mode argument' in line:
+            self.r['nvlinkCollection'] = dict(kind='safeMode', line=n)
+        elif self.remote_links.active and line.strip().startswith('Unable to determine the device handle for GPU'):
+            self.r['nvlinkCollection'] = dict(kind='handleError', line=n)
+        if self.link_status.active or ('nvlink' in line and 'nvidia-smi' in line):
+            self.link_status.consume(line, n)
+        if (not self.remote_links.overflow and
+                (self.remote_links.active or ('nvlink' in line and 'nvidia-smi' in line))):
+            self.remote_links.consume(line, n)
+            if self.remote_links.overflow:
+                self.r['complete'] = False
+                self.warn('NVLink 端口记录超过上限，已跳过端口映射。')
+        if ('topology file ' in line or 'Physical I' in line or 'Fabric Manager ' in line
+                or 'Module Id:' in line or 'Compute NodeId:' in line):
+            self.fabric_topology.observe(line, n, (self.section, self.boot))
+            self.identities.observe(line, n, (self.section, self.boot))
+        if 'a fatal error occurred on NVSwitch port(s)' in line:
+            self.fabric_topology.reset_list(line, n)
+        if 'NVSwitch port connected to GPU' in line or 'detected NVSwitch fatal error' in line:
+            switch = 'detected NVSwitch fatal error' in line
+            records = self.r['fabricSwitches' if switch else 'fabricPorts']
+            port = fabric_port(line, n, self.section, self.boot, switch=switch)
+            if port and len(records) < 10000:
+                if switch:
+                    self.fabric_topology.alarm(port, line)
+                else:
+                    self.fabric_topology.member(port, line)
+                records.append(port)
+                self.r['recognized'] = True
         s=line.strip()
         boundary=core.section_boundary(line)
         if boundary:
+            self.fabric_topology.save(self.r)
+            self.fabric_topology = FabricTopology()
             self.flush_slot()
             self.dmi_type=None;self.pci_node=None;self.os_block=False;self.smi_scope='';self.in_sysfs=None
             self.csv_columns=None
         if boundary or core.SMI_GPU_RE.match(line) or re.match(r'Attached GPUs\s*:',s):self.smi_path=[]
+        if boundary or core.SMI_GPU_RE.match(line) or s.startswith('Attached GPUs'):
+            self.filtered_smi.active = False
+        if not self.current_gpu and not self.diagnostics.snapshot and (self.filtered_smi.active or s.startswith('---')):
+            self.filtered_smi.consume(s, n, self)
         health_start=len(self.r['health_counters'])
         super().consume(line,n)
         self.diagnostics.consume(line,n)
+        # A copied nvidia-smi -q block may start at the GPU address. The
+        # diagnostic collector scopes this case without inventing a GPU count.
+        snapshot=self.diagnostics.snapshot
+        metric_gpu=snapshot['address'] if snapshot else None
         # The adapter retains the full hierarchy, including MIG instance scope.
-        if self.current_gpu and self.smi is not None and s and not core.SMI_GPU_RE.match(line):
+        if metric_gpu and s and not core.SMI_GPU_RE.match(line):
             indent=len(line)-len(line.lstrip())
             while self.smi_path and self.smi_path[-1][0]>=indent:self.smi_path.pop()
             if ':' not in s:self.smi_path.append((indent,s))
@@ -126,16 +284,22 @@ class Parser(BaseParser):
             path=[name for _,name in self.smi_path]
             for counter in self.r['health_counters'][health_start:]:
                 counter['path']='/'.join(path+[s.split(':',1)[0].strip()])
+            if s.startswith('Virtualization Mode') and ':' in s and s.split(':', 1)[1].strip() != 'None':
+                self.r['virtualized_gpu'] = True
+            if s.startswith('Module Id') and path in ([], ['Platform Info']):
+                self.module_evidence.module(metric_gpu, s, n)
             if path and path[0] in {'ECC Errors','Remapped Rows','Retired Pages'} and ':' in s:
                 key,value=(v.strip() for v in s.split(':',1))
                 if re.fullmatch(r'\d+|yes|no',value,re.I):
-                    self.put(self.r['health_fields'].setdefault(self.current_gpu,{}),'/'.join(path+[key]),value,n,line,'nvidia-smi')
+                    self.put(self.r['health_fields'].setdefault(metric_gpu,{}),'/'.join(path+[key]),value,n,line,'nvidia-smi')
         driver=core.nvidia_driver_version(line)
         if driver:
             self.put(self.r['server_fields'],'driver',driver,n,line,'NVIDIA driver')
         address_match=core.SMI_GPU_RE.match(line)
         if address_match:self.field(core.bdf(address_match[1]),'pci',core.bdf(address_match[1]),n,line,'nvidia-smi GPU')
         if line.startswith('*** ') and self.proc_gpu:self.field(self.proc_gpu,'pci',self.proc_gpu,n,line,'proc GPU path')
+        if 'DMI: ' in line:
+            host_topology.kernel_dmi(self.r['host_firmware'], line, n)
         if 'NVRM:' in line or line.startswith('['):return
         # Explicit nvidia-smi CSV headers establish the BDF/identity mapping.
         if ',' in s:
@@ -173,6 +337,8 @@ class Parser(BaseParser):
         if m:self.flush_slot();self.dmi_type=int(m[1])
         if s=='System Information' and ('dmidecode' in self.section.lower() or self.dmi_type==1):self.dmi_type=1
         if s=='System Slot Information':self.dmi_type=9
+        if self.dmi_type == 0 and s.startswith('Version:'):
+            host_topology.observe(self.r['host_firmware'], 'bios', s.partition(':')[2].strip(), n)
         if self.dmi_type==1:
             m=re.match(r'(Manufacturer|Product Name|Serial Number|UUID):\s*(.*)',s)
             if m:self.put(self.r['server_fields'],{'Manufacturer':'manufacturer','Product Name':'model','Serial Number':'sn','UUID':'uuid'}[m[1]],m[2],n,line,'dmidecode Type 1')
@@ -183,14 +349,19 @@ class Parser(BaseParser):
             if m:self.dmi_slot.update(address=core.bdf(m[1]),bus_evidence=self.evidence(n,line))
         # 主板、机箱和 Type 9 记录不冒充服务器 SN；未知总线关联不生成槽位。
         m=PCI_HEADER.match(line)
+        if m and re.fullmatch(r'class=0x[\da-fA-F]{6}\s+numa=-?\d{1,5}', m[2].strip()):
+            self.pci_node=None
+            m=None
         if m:
             address=core.bdf(m[1]);self.pci_node=address
             node=self.r['pci_nodes'].setdefault(address,{'address':address,'fields':{},'bridge':'PCI bridge' in m[2],'gpu':bool(core.LSPCI_RE.match(line))})
-            if node['gpu']:self.put(node['fields'],'pci_model',m[2],n,line,'lspci')
+            if node['gpu']:self.put(node['fields'],'pci_model',pci_description(m[2]),n,line,'lspci')
             node['evidence']=self.evidence(n,line)
         elif s and not line[:1].isspace():self.pci_node=None
         if self.pci_node:
             fields=self.r['pci_nodes'][self.pci_node]['fields']
+            if s.startswith('DeviceName:'):
+                self.put(fields,'deviceName',s.partition(':')[2],n,line,'lspci DeviceName')
             m=re.match(r'Physical Slot:\s*(.+)',s)
             if m:self.put(fields,'slot',m[1],n,line,'lspci Physical Slot')
             m=re.match(r'Bus:\s*primary=([\da-f]+),\s*secondary=([\da-f]+),\s*subordinate=([\da-f]+)',s,re.I)
@@ -211,19 +382,19 @@ class Parser(BaseParser):
         if (('hostname' in self.section.lower() and not 'hostnamectl' in self.section.lower()) and re.match(r'^[\w.-]+$',s) and not s.startswith(('_','-'))):
             self.put(self.r['server_fields'],'host',s,n,line,'hostname')
         # NVIDIA-SMI 表格中的 GPU 索引和 BDF 在同一行时才关联。
-        m=re.search(r'^\|\s*(\d+)\s+[^|]+\|\s*('+core.BDF+r')\s+',line)
+        m=re.search(r'^\|\s*(\d+)\s+[^|]+\|\s*('+core.BDF+r')\s+',s)
         if m:
             address=core.bdf(m[2])
             self.put(self.r['gpu_indices'].setdefault(address,{}),'index',m[1],n,line,'nvidia-smi table')
             self.field(address,'pci',address,n,line,'nvidia-smi table')
             self.r['recognized']=True
-        if self.current_gpu and self.smi is not None:
+        if metric_gpu:
             scopes=[name for _,name in self.smi_path]
             self.smi_scope=scopes[-1] if scopes else ''
             is_mig=any(name.startswith('MIG Device') for name in scopes)
             if is_mig:
                 m=re.match(r'(Index|GPU Instance ID|Compute Instance ID)\s*:\s*(\d+)',s)
-                if m:self.put(self.r['scoped_metrics'].setdefault(self.current_gpu,{}),'/'.join(scopes+[m[1]]),m[2],n,line,'nvidia-smi snapshot')
+                if m:self.put(self.r['scoped_metrics'].setdefault(metric_gpu,{}),'/'.join(scopes+[m[1]]),m[2],n,line,'nvidia-smi snapshot')
             m=re.match(r'(GPU Current Temp|GPU Power Draw|Power Draw|Instantaneous Power Draw|Average Power Draw|DRAM Uncorrectable|Used|Total|Volatile Uncorr\. ECC)\s*:\s*(.*)',s)
             if m:
                 key={'GPU Current Temp':'temp','Volatile Uncorr. ECC':'ecc'}.get(m[1])
@@ -233,13 +404,25 @@ class Parser(BaseParser):
                 if m[1] in {'Used','Total'} and self.smi_scope=='FB Memory Usage':key='memory_'+m[1].lower()
                 if key:
                     target=self.r['scoped_metrics'] if is_mig else self.r['metrics']
-                    self.put(target.setdefault(self.current_gpu,{}),'/'.join(scopes+[key]) if is_mig else key,m[2],n,line,'nvidia-smi snapshot')
+                    self.put(target.setdefault(metric_gpu,{}),'/'.join(scopes+[key]) if is_mig else key,m[2],n,line,'nvidia-smi snapshot')
             if scopes[-3:]==['ECC Errors','Volatile','Double Bit']:
                 m=re.match(r'Device Memory\s*:\s*(.*)',s)
-                if m and not is_mig:self.put(self.r['metrics'].setdefault(self.current_gpu,{}),'ecc_dram_volatile',m[1],n,line,'nvidia-smi snapshot')
+                if m and not is_mig:self.put(self.r['metrics'].setdefault(metric_gpu,{}),'ecc_dram_volatile',m[1],n,line,'nvidia-smi snapshot')
 
     def parse(self,stream):
         result=super().parse(stream);self.flush_slot()
+        result['kernel_positions'] = self.kernel_ports.positions()
+        self.fabric_topology.save(result)
+        result['identities'] = self.identities.finish(result)
+        result['module_evidence'] = self.module_evidence.finish(self.slot_history, self.subnet)
+        subnet = self.subnet.routes(result)
+        if subnet:
+            result['subnetRoutes'] = subnet
+            if subnet[0].get('nodeGuid'):
+                result['slot_history'] = self.slot_history.resolve(subnet)
+        result['linkStatus'] = self.link_status.rows
+        if result.get('fabricRoutes') and not result.get('nvlinkPorts'):
+            result['fabricRoutes'] = self.link_status.inventory(result['fabricRoutes'])
         result['diagnostic_collector']={key:getattr(self.diagnostics,key) for key in ('snapshots','matrices','paths','tree_paths','tree_roots','cpu_rows','nic_paths')}
         core.check_cancel(self.cancel_event)
         result['structured_import']=self.structured.finish()
@@ -285,6 +468,29 @@ def lifecycle_events(r,gpus,cancel_event=None):
     return rows
 
 
+def inventory_addresses(r, addresses):
+    """Retain the event at its recorded address without inventing another live GPU."""
+    nodes, inventory = r['pci_nodes'], r['gpu_inventory']
+    physical = set(r['pci_gpu_addresses']) | {a for a, node in nodes.items() if node.get('gpu')}
+    def uuid(p):
+        return one(inventory.get(p, {}).get('fields', {}), 'uuid').lower()
+    enumerated = {uuid(a) for a in physical}
+    for address in addresses:
+        node = nodes.get(address, {})
+        if node.get('physicalFunction'):
+            continue
+        if address not in physical:
+            fields = inventory.get(address, {}).get('fields', {})
+            historical = all(row['origin'].startswith('kernel_history')
+                             for values in fields.values() for row in values)
+            uid = uuid(address)
+            if historical and (node.get('kind') in {'nvme', 'nic', 'bridge'} or
+                               (valid_id(uid) and not uid.startswith('gpu-00000000-')
+                                and uid in enumerated and not node)):
+                continue
+        yield address
+
+
 def convert(r,container_warnings=(),cancel_event=None,catalog=None):
     catalog = CATALOG if catalog is None else catalog
     inventory=r['gpu_inventory'];nodes=r['pci_nodes']
@@ -294,7 +500,7 @@ def convert(r,container_warnings=(),cancel_event=None,catalog=None):
         for snapshot in collector['snapshots']:
             inventory.setdefault(snapshot['address'],{'fields':{}})
     addresses=sorted(set(inventory)|set(r['pci_gpu_addresses'])|{p for p,node in nodes.items() if node.get('gpu')}|{e['address'] for e in r['event_records'] if e['address'] and e['kind'] in {'xid','init','fallen','channel','ecc','smi_error'}})
-    addresses=[p for p in addresses if not nodes.get(p,{}).get('physicalFunction')]
+    addresses=list(inventory_addresses(r, addresses))
     gpus=[]
     parent_index={}
     for p,node in nodes.items():
@@ -315,7 +521,27 @@ def convert(r,container_warnings=(),cancel_event=None,catalog=None):
         slot_refs=refs(nf,'slot')+refs(nf,'slotDesignation')
         parents=[p for p in parent_index.get(tuple(address.split(':')[:2]),[]) if p!=address]
         parent=parents[0] if len(parents)==1 else ''
-        gpus.append({'id':i,'index':index,'label':f'GPU {index}' if index not in ('','冲突') else f'GPU · {address[5:]}','pci':address,'model':one(fields,'model') or one(nf,'pci_model'),'sn':sn,'uuid':one(fields,'uuid'),'slot':slot,'slotSource':'; '.join(x['origin'] for x in slot_refs),'slotRaw':'\n\n'.join(f"{r['source']} · 第 {v['evidence']['line']} 行\n{v['evidence']['text']}" for v in slot_refs),'status':'有冲突' if '冲突' in [sn,slot,one(fields,'uuid')] else ('已读取' if inventory.get(address) else '仅 PCI / 错误记录'),'temp':sampled(mf,'temp'),'power':sampled(mf,'power') or (sampled(mf,'power_average')+'（平均）' if sampled(mf,'power_average') else ''),'memory':' / '.join(filter(None,[sampled(mf,'memory_used'),sampled(mf,'memory_total')])),'ecc':sampled(mf,'ecc_dram_volatile'),'numa':one(nf,'numa'),'cpuAffinity':one(nf,'cpu_affinity'),'parent':parent,'link':one(nf,'link'),'linkMax':one(nf,'link_max'),'healthFields':r['health_fields'].get(address,{}),'pciEvidence':nodes.get(address,{}).get('evidence'),'fields':fields,'pciFields':nf,'metrics':mf,'scopedMetrics':r['scoped_metrics'].get(address,{}),'healthCounters':[c for c in r['health_counters'] if c['address']==address],'errors':0})
+        if index:
+            fields={**fields, 'index':refs(r['gpu_indices'][address],'index')}
+        model=one(fields,'model') or one(nf,'pci_model')
+        uuid=one(fields,'uuid')
+        status='已读取' if inventory.get(address) else '仅 PCI / 错误记录'
+        if '冲突' in (index,model,sn,uuid,slot):
+            status='有冲突'
+        gpus.append({
+            'id':i, 'index':index, 'label':f'GPU {index}' if index not in ('','冲突') else f'GPU · {address[5:]}',
+            'pci':address, 'model':model, 'sn':sn, 'uuid':uuid, 'slot':slot, 'status':status,
+            'slotSource':'; '.join(x['origin'] for x in slot_refs),
+            'slotRaw':'\n\n'.join(f"{r['source']} · 第 {v['evidence']['line']} 行\n{v['evidence']['text']}" for v in slot_refs),
+            'temp':sampled(mf,'temp'),
+            'power':sampled(mf,'power') or (sampled(mf,'power_average')+'（平均）' if sampled(mf,'power_average') else ''),
+            'memory':' / '.join(filter(None,[sampled(mf,'memory_used'),sampled(mf,'memory_total')])),
+            'ecc':sampled(mf,'ecc_dram_volatile'), 'numa':one(nf,'numa'), 'cpuAffinity':one(nf,'cpu_affinity'),
+            'parent':parent, 'link':one(nf,'link'), 'linkMax':one(nf,'link_max'),
+            'healthFields':r['health_fields'].get(address,{}), 'pciEvidence':nodes.get(address,{}).get('evidence'),
+            'fields':fields, 'pciFields':nf, 'metrics':mf, 'scopedMetrics':r['scoped_metrics'].get(address,{}),
+            'healthCounters':[c for c in r['health_counters'] if c['address']==address], 'errors':0,
+        })
     ids={g['pci']:g['id'] for g in gpus};events=[]
     for i,e in enumerate(r['event_records']):
         core.check_cancel(cancel_event)
@@ -335,18 +561,68 @@ def convert(r,container_warnings=(),cancel_event=None,catalog=None):
     server.update(driver=' / '.join(r['driver_versions']),time=' / '.join(x['raw'] for x in r['collection_time']),fields=sf)
     raw='\n\n'.join(f"{p}\n"+'\n'.join(f"{k}: {v['value']} [第 {v['evidence']['line']} 行]" for k,vs in node['fields'].items() for v in vs) for p,node in nodes.items() if node.get('bridge') or p in ids)
     warnings=list(dict.fromkeys(list(container_warnings)+r['warnings']))
-    if any(g['status']=='有冲突' for g in gpus):warnings.append('设备字段存在冲突，可在来源中核对。')
+    if has_device_conflict(gpus):
+        warnings.append(PCI_CONFLICT)
     result={'source':r['source'],'server':server,'gpus':gpus,'events':events,'nodes':nodes,'topologyRaw':raw,'warnings':warnings,'complete':r['complete'],'recognized':r['recognized'],'lines':r['lines_read'],'bytes':r['bytes_read'],'smiCounts':[s['attached'] for s in r['smi_snapshots']],'catalog':{k:catalog[k] for k in ('file','sha256','importFile','sourceSha256','origin') if k in catalog},'contentSha256':r['sha256_content']}
     result['lifecycleEvents']=lifecycle_events(r,gpus,cancel_event)
+    if r.get('nvlinkCollection') and not r.get('nvlinkPorts'):
+        result['nvlinkCollection'] = r['nvlinkCollection']
+    if r.get('fabricRoutes') and result['complete'] and not r.get('nvlinkPorts'):
+        models = {(g['pci'], str(g.get('uuid')).lower()): str(g.get('model')) for g in gpus}
+        routes = [w for w in r['fabricRoutes'] if w['profile'] != 'A800'
+                  or 'A800' in models.get((w['address'], w['uuid']), '')]
+        if routes:
+            result['fabricRoutes'] = routes
+    for key in ('fabricPorts', 'fabricSwitches', 'nvlinkPorts'):
+        if r.get(key):
+            result[key] = r[key]
+    for gpu in gpus:
+        history = r.get('identities', {}).get(gpu['pci'])
+        if history and result['complete']:
+            gpu['identityHistory'] = history
+    archive = {a: h for a, h in r.get('identities', {}).items() if a not in ids}
+    if archive and result['complete']:
+        result['identityArchive'] = archive
+    positions = module_slots.resolve(result, r.get('module_evidence'))
+    for gpu in gpus:
+        if gpu['pci'] in positions:
+            gpu['modulePosition'] = positions[gpu['pci']]
+    if r.get('subnetRoutes') and result['complete']:
+        routes = [row for row in r['subnetRoutes'] if 'moduleGuid' not in row or
+                  positions.get(row['address'], {}).get('nodeGuid') == row['moduleGuid']]
+        if routes:
+            result['subnetRoutes'] = routes
+        if r.get('slot_history'):
+            evidence = r.get('module_evidence')
+            # Never let a board template override a rejected module/probe association.
+            has_bindings = evidence and any(evidence[key] for key in ('smi', 'probes', 'guids'))
+            history = (bind_history(result, r['slot_history'])
+                       if evidence and (positions or not has_bindings) else [])
+            if history:
+                result['slotHistory'] = history
+                for card in history:
+                    if card['source'] == 'board':
+                        gpu = gpus[ids[card['address']]]
+                        gpu['modulePosition'] = dict(slot=card['slot'], kind='board', nodeGuid=card['nodeGuid'],
+                            refs=dict(board=card['slotLine'], pci=card['busLine'], module=card['moduleLine']))
+    bridges = [] if result.get('subnetRoutes') else bridge_candidates(result, r.get('linkStatus'))
+    if bridges:
+        result['bridgeRoutes'] = bridges
     if 'source_member' in r:result['sourceMember']=r['source_member']
     if collector:result['diagnostics']=diagnostics.finish(r,collector,gpus,events,cancel_event)
     if r.get('structured_import'):
         structured_events.merge_into_report(result,r['structured_import'])
+    host_topology.attach(result, r)
+    if not r.get('virtualized_gpu'):
+        slot_calibration.prepare(result, r.get('module_evidence'), r['smi_snapshots'])
     return result
 
 def analyze(path,cancel_event=None,progress=None,catalog=None):
     catalog = CATALOG if catalog is None else catalog
-    result=core.analyze_path(path,cancel_event=cancel_event,progress=progress)
+    limits = {}
+    if str(path).lower().endswith('.gz') and not str(path).lower().endswith('.tar.gz'):
+        limits = dict(max_bytes=core.GZIP_REPORT_LIMIT, max_total_bytes=core.GZIP_REPORT_LIMIT)
+    result=core.analyze_path(path,cancel_event=cancel_event,progress=progress,**limits)
     if progress:progress({'phase':'organizing'})
     cases=[convert(r,result['warnings'],cancel_event,catalog) for r in result['reports']]
     for case in cases:

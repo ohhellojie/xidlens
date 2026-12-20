@@ -1,9 +1,21 @@
+import { keepFocus } from './dialogFocus';
+import ChoiceMenu from './ChoiceMenu';
 import React, { useEffect, useRef, useState } from 'react';
+import { collectionTime } from '../lib/collectionTime';
+import { samples, sampleFile } from '../lib/samples';
 import { Icon } from '../lib/icons';
 import { comparisonSourceLine, formatBytes } from '../lib/analysis';
 import { apiRequest, postJson, uploadWithProgress, waitForLog } from '../lib/api';
 
-export function ModalFrame({ title, wide = false, className = '', onClose, closeLabel = '关闭', closeOnBackdrop = true, children }) {
+export function ModalFrame({ title, wide = false, className = '', onClose, closeLabel = '关闭', showClose = true, closeOnBackdrop = true, children }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    const box = dialog.current;
+    (box.querySelector('input[type=search]') || box).focus();
+    return () => previous?.focus?.({ preventScroll: true });
+  }, []);
+
   useEffect(() => {
     const onKey = (event) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -16,12 +28,12 @@ export function ModalFrame({ title, wide = false, className = '', onClose, close
 
   return (
     <div className="modal-overlay" onClick={(event) => { if (closeOnBackdrop && event.target === event.currentTarget) onClose(); }}>
-      <div className={`modal-box ${wide ? 'wide' : ''} ${className}`.trim()} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`modal-box ${wide ? 'wide' : ''} ${className}`.trim()} ref={dialog} tabIndex={-1} onKeyDown={keepFocus} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <span>{title}</span>
-          <button className="icon-btn" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
+          {showClose && <button className="icon-btn" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
             <Icon name="close" />
-          </button>
+          </button>}
         </div>
         <div className="modal-body">{children}</div>
       </div>
@@ -29,14 +41,24 @@ export function ModalFrame({ title, wide = false, className = '', onClose, close
   );
 }
 
-export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
+export function ImportModal({ initialFiles, onClose, onImported, onInterrupted, onNotify }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(Boolean(initialFiles?.length));
+  const [fileLabel, setFileLabel] = useState('');
   const [statusText, setStatusText] = useState('');
   const [percent, setPercent] = useState(null);
   const [error, setError] = useState('');
   const activeJob = useRef(null);
+  const progress = useRef(null);
+
+  useEffect(() => {
+    if (busy) progress.current?.focus();
+  }, [busy]);
+
+  useEffect(() => {
+    if (initialFiles?.length) importFiles(initialFiles);
+  }, [initialFiles]);
 
   async function importFiles(fileList) {
     const files = Array.from(fileList || []);
@@ -52,7 +74,8 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         const name = files.length > 1 ? `${file.name}（${i + 1}/${files.length}）` : file.name;
-        setStatusText(`${name} · 正在读取文件`);
+        setFileLabel(name);
+        setStatusText('正在读取文件');
         setPercent(0);
         ({ job: jobId } = await postJson('/api/import/start'));
         signal.throwIfAborted();
@@ -63,7 +86,7 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
           signal,
         );
         setPercent(null);
-        setStatusText(`${name} · 正在解析`);
+        setStatusText('正在解析');
         while (true) {
           await new Promise((r) => setTimeout(r, 250));
           const job = await apiRequest(`/api/job/${jobId}`, { signal });
@@ -76,8 +99,10 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
             jobId = '';
             throw new Error(job.message || (job.state === 'cancelled' ? '已取消' : '解析失败'));
           }
-          const stage = job.phase === 'organizing' ? '正在整理报告' : '正在解析';
-          setStatusText(`${name} · ${stage}${job.lines > 0 ? `（${job.lines.toLocaleString()} 行）` : ''}`);
+          const stage = ({
+            queued: '等待解析', organizing: '正在整理报告', saving: '正在保存报告', cleaning: '正在清理临时文件',
+          })[job.phase] || '正在解析';
+          setStatusText(`${stage}${job.lines > 0 ? `（${job.lines.toLocaleString()} 行）` : ''}`);
         }
       }
       signal.throwIfAborted();
@@ -93,7 +118,7 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
         }
       }
       if (lastId || signal.aborted) onInterrupted(lastId);
-      if (!signal.aborted) setError(err.message || '导入失败');
+      if (!signal.aborted) setError((lastId ? '已完成的报告已保留。' : '') + (err.message || '导入失败，请重新选择文件。'));
     } finally {
       if (!signal.aborted) setBusy(false);
       activeJob.current = null;
@@ -106,7 +131,7 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
   }
 
   return (
-    <ModalFrame title="导入日志" onClose={close} closeLabel={busy ? '取消导入' : '关闭'} closeOnBackdrop={!busy}>
+    <ModalFrame title="导入日志" onClose={close} showClose={!busy} className="import-dialog" closeOnBackdrop={!busy}>
       <input
         ref={inputRef}
         type="file"
@@ -118,12 +143,14 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
         }}
       />
       {busy ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '12px 0' }}>
-          <div role="status" style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}>
-            <span className="trunc">{statusText}</span>
-            {percent !== null && <span className="mono muted">{percent}%</span>}
+        <div className="import-task" ref={progress} tabIndex={-1}>
+          <div className="import-name" title={fileLabel}><Icon name="file" size={21} /><span className="trunc">{fileLabel}</span></div>
+          <div className="import-stage" role="status">
+            <span>{statusText}</span>
+            {percent !== null && <span>{percent}%</span>}
           </div>
           <progress className="import-progress" aria-label="导入进度" value={percent ?? undefined} max={100} />
+          <button className="btn" onClick={close}>取消导入</button>
         </div>
       ) : (
         <>
@@ -135,12 +162,18 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => { e.preventDefault(); setDragging(false); importFiles(e.dataTransfer.files); }}
           >
-            <Icon name="upload" size={22} className="muted" />
-            <strong style={{ color: 'var(--accent)', fontSize: 13 }}>选择文件或拖放至此</strong>
-            <span className="mono muted" style={{ fontSize: 12 }}>
-              nvidia-bug-report · dmesg · nvidia-smi · lspci · .gz / .zip / .tar
+            <Icon name="upload" size={27} />
+            <strong>选择文件，或拖放到这里</strong>
+            <span className="muted">
+              支持多选，可直接导入 .gz、.zip、.tar、.tar.gz 和 .tgz
             </span>
           </button>
+          <p className="muted">日志仅在本机解析。程序会保存一份副本，供查看原文和重新解析。</p>
+          <div className="sample-options">
+            <span className="muted">示例日志</span>
+            {Object.entries(samples).map(([key, [label]]) =>
+              <button key={key} className="link-btn" onClick={() => importFiles([sampleFile(key)])}>{label}</button>)}
+          </div>
           {error && <div className="fault-text" role="alert" style={{ fontSize: 12 }}>{error}</div>}
         </>
       )}
@@ -148,9 +181,12 @@ export function ImportModal({ onClose, onImported, onInterrupted, onNotify }) {
   );
 }
 
-export function ReportsModal({ cases, currentId, onSelect, onDelete, onReparse, onClose }) {
+export function ReportsModal({ cases, currentId, onSelect, onCompare, onDelete, onReparse, onClose }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(new Set());
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState('');
+  const [workingId, setWorkingId] = useState('');
   const [busy, setBusy] = useState(false);
 
   const filtered = (cases || []).filter((c) => {
@@ -169,10 +205,16 @@ export function ReportsModal({ cases, currentId, onSelect, onDelete, onReparse, 
 
   async function handleDelete() {
     if (!selected.size) return;
+    setError('');
+    if (!confirming) { setConfirming(true); return; }
+    setConfirming(false);
     setBusy(true);
     try {
       await onDelete([...selected]);
       setSelected(new Set());
+    } catch (err) {
+      setSelected(new Set());
+      setError(err.message || '删除失败，请重试。');
     } finally {
       setBusy(false);
     }
@@ -181,8 +223,13 @@ export function ReportsModal({ cases, currentId, onSelect, onDelete, onReparse, 
   async function handleReparse(id) {
     setBusy(true);
     try {
+      setError('');
+      setWorkingId(id);
       await onReparse(id);
+    } catch (err) {
+      setError(err.message || '重新解析失败，请重试。');
     } finally {
+      setWorkingId('');
       setBusy(false);
     }
   }
@@ -196,17 +243,25 @@ export function ReportsModal({ cases, currentId, onSelect, onDelete, onReparse, 
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="搜索文件名、服务器 SN、GPU SN 或 UUID"
+          disabled={confirming || busy}
+          aria-label="搜索报告"
+          placeholder="搜索文件名、型号、SN 或 UUID"
         />
         <div className="toolbar-group">
+          {confirming && <button className="btn sm" onClick={() => setConfirming(false)}>放弃删除</button>}
           {selected.size > 0 && (
             <button className="btn danger sm" disabled={busy} onClick={handleDelete}>
-              删除所选 ({selected.size})
+              {confirming ? '确认删除' : '删除所选'} ({selected.size})
             </button>
           )}
         </div>
       </div>
 
+      {error && <div className="overview-alert" role="alert">{error}</div>}
+      {confirming && <div className="overview-alert" role="alert">
+        将删除 {selected.size} 份报告和不再使用的日志副本，保留原始文件。此操作无法撤销。
+        <div className="delete-list">{cases.filter(c => selected.has(c.id)).map(c => c.source).join('、')}</div>
+      </div>}
       <div className="table-box" style={{ maxHeight: 420 }}>
         <table className="data-table">
           <thead>
@@ -215,7 +270,7 @@ export function ReportsModal({ cases, currentId, onSelect, onDelete, onReparse, 
               <th>文件名</th>
               <th>服务器 SN</th>
               <th className="num-col">GPU</th>
-              <th className="num-col">错误</th>
+              <th className="num-col">原始记录</th>
               <th className="num-col">操作</th>
             </tr>
           </thead>
@@ -225,15 +280,16 @@ export function ReportsModal({ cases, currentId, onSelect, onDelete, onReparse, 
                 <td>
                   <input
                     type="checkbox"
+                    disabled={confirming || busy}
+                    aria-label={`选择 ${c.source}`}
                     checked={selected.has(c.id)}
                     onChange={() => toggle(c.id)}
-                    style={{ accentColor: 'var(--accent)' }}
                   />
                 </td>
                 <td>
-                  <div style={{ fontWeight: 500 }}>{c.source}</div>
+                  <div style={{ fontWeight: 500 }}>{c.source}{!c.complete && <span className="fault-text"> · 读取不完整</span>}</div>
                   <span className="cell-sub mono">
-                    {[c.collected, formatBytes(c.bytes)].filter((x) => x && x !== '—').join(' · ')}
+                    {[collectionTime(c.collected), formatBytes(c.bytes)].filter((x) => x && x !== '—').join(' · ')}
                   </span>
                 </td>
                 <td className="mono muted">{c.server?.sn || '—'}</td>
@@ -242,16 +298,17 @@ export function ReportsModal({ cases, currentId, onSelect, onDelete, onReparse, 
                 <td className="num-col">
                   <div style={{ display: 'inline-flex', gap: 8 }}>
                     {c.id === currentId ? <span className="muted current-report">当前</span> : (
-                      <button className="btn sm" onClick={() => { onSelect(c.id); onClose(); }}>打开</button>
+                      <button className="btn sm" disabled={busy || confirming} onClick={() => { onSelect(c.id); onClose(); }}>打开</button>
                     )}
-                    <button className="btn sm" disabled={busy} onClick={() => handleReparse(c.id)}>
-                      重解析
+                    {currentId && c.id !== currentId && <button className="btn sm" disabled={busy || confirming} onClick={() => onCompare(c.id)}>对比</button>}
+                    <button className="btn sm" disabled={busy || confirming} onClick={() => handleReparse(c.id)}>
+                      {workingId === c.id ? '正在解析…' : '重新解析'}
                     </button>
                   </div>
                 </td>
               </tr>
             )) : (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 30 }} className="muted">暂无报告</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 30 }} className="muted">{search ? '未找到匹配的报告，请尝试其他文件名或设备标识。' : '导入日志后，可在这里打开、重新解析或删除报告。'}</td></tr>
             )}
           </tbody>
         </table>
@@ -283,14 +340,14 @@ export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onC
   const downloading = app?.state === 'working' && app.action === 'download-app';
 
   return (
-    <ModalFrame title="软件与资料更新" onClose={onClose}>
+    <ModalFrame title="软件与资料版本" onClose={onClose}>
       <div className="update-actions">
         <button className="btn primary" disabled={checking || busy || !online || !knowledgeStatus} onClick={onCheck}>
-          {checking ? '正在启动检查…' : '检查更新'}
+          {checking ? '正在检查…' : '检查更新'}
         </button>
         <label className="update-automatic">
           <input
-            type="checkbox"
+            type="checkbox" role="switch"
             checked={automatic === true}
             disabled={automatic === undefined}
             onChange={(event) => onOnlineAction(event.target.checked ? 'enable' : 'disable')}
@@ -316,7 +373,7 @@ export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onC
             <button className="btn sm" onClick={() => onOnlineAction('apply-rules')}>应用规则</button>
           )}
         </UpdateRow>
-        {[['xid', 'Xid 目录中文资料'], ['manual', 'GPU 排查手册']].map(([kind, name]) => {
+        {[['xid', 'Xid 中文目录'], ['manual', 'GPU 排查手册']].map(([kind, name]) => {
           const item = knowledgeStatus?.[kind];
           return (
             <UpdateRow
@@ -339,15 +396,20 @@ export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onC
 }
 
 export function CompareSourceModal({ data, onClose }) {
-  const [fieldKey, setFieldKey] = useState(data.row.diffs[0].key);
+  const { baseReport, currentReport, row, fields = row.diffs } = data;
+  const [context, setContext] = useState(false);
+  const identity = row.matchBy === 'UUID' ? row.after.uuid : row.identity;
+  const [fieldKey, setFieldKey] = useState(data.fieldKey || fields[0].key);
   const [snippets, setSnippets] = useState(null);
-  const { baseReport, currentReport, row } = data;
+  const field = fields.find((item) => item.key === fieldKey);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    async function loadSide(report, gpu) {
-      if (!report?.id || !gpu) return '该报告无此设备';
+    async function loadSide(report, gpu, value) {
+      if (!report?.id || !gpu) return '该侧没有可配对的设备';
+      if (value === '—') return '该侧没有可用读数';
+      if (value === '0' && (fieldKey === 'errors' || fieldKey.startsWith('xid:'))) return '本报告中没有相应错误记录';
       const line = comparisonSourceLine(report, gpu, fieldKey);
       if (!Number.isInteger(line) || line < 1) return '该字段未记录原文行号';
       try {
@@ -357,37 +419,45 @@ export function CompareSourceModal({ data, onClose }) {
         const query = new URLSearchParams({ id: report.id, revision: meta.revision, start, count: 7 });
         const chunk = await apiRequest(`/api/log/lines?${query}`, { signal });
         if (chunk.start + chunk.lines.length <= line) return '该行超出本次可读范围';
-        return chunk.lines.map((text, index) => `${chunk.start + index}: ${text}`).join('\n');
+        return chunk.lines.map((text, index) => {
+          const n = chunk.start + index;
+          return <span key={n} className={n === line ? 'compare-highlight' : ''}>{n}: {text}{'\n'}</span>;
+        });
       } catch (error) {
         return error.message || '原文读取失败';
       }
     }
     Promise.all([
-      loadSide(baseReport, row.before),
-      loadSide(currentReport, row.after),
+      loadSide(baseReport, row.before, field.before),
+      loadSide(currentReport, row.after, field.after),
     ]).then(([base, cur]) => {
       if (!signal.aborted) setSnippets({ fieldKey, base, cur });
     });
     return () => controller.abort();
-  }, [baseReport, currentReport, row, fieldKey]);
+  }, [baseReport, currentReport, row, fieldKey, field]);
 
   return (
-    <ModalFrame title={`${row.label} 原文对照`} wide onClose={onClose}>
-      {row.diffs.length > 1 && (
-        <select className="select" aria-label="选择原文对照字段" value={fieldKey} onChange={(event) => setFieldKey(event.target.value)}>
-          {row.diffs.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
-        </select>
-      )}
+    <ModalFrame title={`${row.label} · ${fields.length > 1 ? '原文对照' : field.label}`} className={context ? 'comparison-modal with-context' : 'comparison-modal'} onClose={onClose}>
+      <div className="comparison-tools">
+        <span className="muted">{row.before && row.after ? '按 ' + row.matchBy + ' 配对' : row.matchBy}　{identity}</span>
+        <button className="link-btn" onClick={() => setContext(!context)}>{context ? '仅看匹配' : '查看前后文'}</button>
+        {fields.length > 1 && (
+          <ChoiceMenu label="选择原文对照字段" value={fieldKey} onChange={setFieldKey}
+            options={fields.map(item => ({ value: item.key, label: item.label }))} />
+        )}
+      </div>
+      {(field.review || fieldKey === 'errors' || fieldKey.startsWith('xid:') || fieldKey === 'slot') &&
+        <p className="muted">有多条来源时，每侧仅定位首条可用记录。</p>}
       {snippets?.fieldKey !== fieldKey ? (
         <div className="empty-state" role="status">读取原文…</div>
       ) : (
         <div className="compare-source-grid">
           <section className="compare-source-side" aria-label="基准报告原文">
-            <div className="compare-source-label muted">基准 · {baseReport.source}</div>
+            <div className="compare-source-label">基准　{baseReport.source}　·　<strong>{field.before}</strong></div>
             <pre className="code-box" tabIndex={0}>{snippets.base}</pre>
           </section>
           <section className="compare-source-side" aria-label="当前报告原文">
-            <div className="compare-source-label fault-text">当前 · {currentReport.source}</div>
+            <div className="compare-source-label">当前　{currentReport.source}　·　<strong>{field.after}</strong></div>
             <pre className="code-box" tabIndex={0}>{snippets.cur}</pre>
           </section>
         </div>

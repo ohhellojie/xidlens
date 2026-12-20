@@ -65,12 +65,7 @@ export function uploadWithProgress(url, blobOrFile, onProgress, signal) {
   });
 }
 
-export async function saveTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
-  if (window.pywebview) {
-    if (!window.pywebview.api?.save_text) throw new Error('保存窗口尚未就绪，请重试');
-    return window.pywebview.api.save_text(filename, content);
-  }
-  const blob = new Blob([content], { type: mime });
+function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -80,6 +75,60 @@ export async function saveTextFile(filename, content, mime = 'text/plain;charset
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
+}
+
+export async function saveTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+  if (window.pywebview) {
+    if (!window.pywebview.api?.save_text) throw new Error('保存窗口尚未就绪，请重试');
+    return window.pywebview.api.save_text(filename, content);
+  }
+  // The desktop writer adds the BOM itself. Excel needs it for UTF-8 CSV.
+  const parts = filename.endsWith('.csv') ? ['\uFEFF', content] : [content];
+  return downloadBlob(filename, new Blob(parts, { type: mime }));
+}
+
+export async function saveOriginalLog(report) {
+  if (!report?.id) throw new Error('请选择报告后再导出');
+  const filename = 'GPU原始日志.txt';
+  const expected = report.contentSha256 || '';
+  if (window.pywebview) {
+    if (!window.pywebview.api?.save_original) throw new Error('保存窗口尚未就绪，请重试');
+    return window.pywebview.api.save_original(report.id, expected);
+  }
+  let handle;
+  if (window.showSaveFilePicker) {
+    try {
+      handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: '原始日志', accept: { 'text/plain': ['.txt'] } }],
+      });
+    } catch (err) {
+      if (err.name === 'AbortError') return false;
+      throw err;
+    }
+  }
+  const params = new URLSearchParams({ id: report.id, sha256: expected });
+  const response = await fetch('/api/log/export?' + params, {
+    headers: { 'X-Local-Token': LOCAL_TOKEN },
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.error || '读取原始日志失败');
+  }
+  if (handle) {
+    const writer = await handle.createWritable();
+    // pipeTo closes on success and aborts rather than committing partial output.
+    await response.body.pipeTo(writer);
+    return true;
+  }
+  // Browsers without writable streams can still download small logs, but never
+  // buffer the entire source of an unbounded or large report in the web view.
+  const size = response.headers.get('Content-Length');
+  if (!size || !/^\d+$/.test(size) || Number(size) > 16 * 1024 * 1024) {
+    await response.body.cancel();
+    throw new Error('当前浏览器不支持大文件流式保存，请用桌面版、Edge 或 Chrome 导出原始日志');
+  }
+  return downloadBlob(filename, await response.blob());
 }
 
 export async function copyToClipboard(text) {

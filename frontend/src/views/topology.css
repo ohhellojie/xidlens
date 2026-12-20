@@ -1,0 +1,95 @@
+.topo-group { margin-bottom: 13px; }
+.topo-group h3 {
+  display: flex; align-items: center; gap: 14px; background: var(--subtle); border-radius: 8px;
+  padding: 9px 12px; margin: 0; font-size: var(--base); font-weight: 620;
+}
+.topo-group h3 .xl-icon { color: var(--muted); }
+.topo-branch {
+  display: grid; margin-left: 20px; grid-template-columns: 94px minmax(0,1fr);
+  gap: 12px; align-items: center; border-left: 1px solid var(--line-strong); padding: 4px 0;
+}
+.topo-branch > b {
+  font: 600 13px var(--mono); border-bottom: 1px solid var(--line-strong);
+  padding: 4px 12px; color: var(--muted); overflow-wrap: anywhere;
+}
+.topo-branch:has([aria-pressed=true]) > b { color: var(--accent); border-color: var(--accent); }
+.topo-leaf {
+  width: 100%; display: grid; grid-template-columns: 1fr 1.8fr .65fr;
+  gap: 10px; align-items: center; padding: 6px 14px; margin: 4px 0;
+  min-height: calc(var(--hw-row) + 6px); border-radius: 8px; border: 1px solid var(--rule, var(--line));
+  text-align: left; font-size: var(--hw-size); overflow-wrap: anywhere;
+}
+.topo-leaf:hover { background: var(--hover); }
+.topo-leaf b { font-weight: 560; }
+.topo-leaf code { font-size: .96em; }
+.topo-leaf span { text-align: right; }
+.topology-view .topo-notice {
+  padding: 10px 12px; border-radius: 8px; color: var(--amber); background: var(--amber-bg);
+  margin: 0 0 14px;
+}
+.topo-proof { color: var(--muted); font-size: .94em; }
+.topo-proof button { margin-right: 12px; }
+.topo-explorer { height: calc(100% - 82px); min-height: 340px; display: flex; }
+.topo-explorer > .split { gap: calc(32 * var(--u)); }
+.topo-explorer .inspector { width: calc(350 * var(--u)); padding-left: calc(26 * var(--u)); overflow-wrap: anywhere; }
+.topo-explorer .topo-panel { border-radius: 9px; padding: 10px; }
+.topo-explorer .toolbar-group { flex-wrap: wrap; max-width: 100%; }
+.topo-explorer .matrix-table, .topo-explorer .tree-row { font-size: calc(.94 * var(--base)); }
+.topo-explorer .matrix-cell { padding: 0; }
+.topo-explorer .matrix-cell button { width: 100%; padding: 8px 10px; font: inherit; }
+.topo-explorer .tree-row { width: 100%; text-align: left; white-space: nowrap; }
+.topo-explorer .matrix-table th { position: sticky; top: 0; z-index: 1; background: var(--subtle); }
+.topo-explorer .matrix-table :is(td, th):first-child { position: sticky; left: 0; background: var(--subtle); }
+.topo-explorer .matrix-table th:first-child { z-index: 2; }
+@media(max-width:1160px) {
+  .topo-leaf { padding: 6px; }
+  .topo-explorer > .split { gap: 14px; }
+  .topo-explorer .inspector { width: 243px; padding-left: 15px; }
+}
+@media(max-width:980px) {
+  .topo-branch { margin-left: 0; grid-template-columns: 76px minmax(0, 1fr); gap: 6px; }
+  .topo-branch > b { padding-inline: 6px; font-size: 12px; }
+}
+@media(max-width:830px) {
+  .topo-explorer, .topo-explorer > .split { display: block; height: auto; }
+  .topo-explorer .inspector { width: 100%; padding: 15px 0; border: 0; }
+  .topo-explorer .topo-panel { flex: none; max-height: 50vh; }
+  .topo-explorer .matrix-table { width: max-content; }
+  .topo-leaf { grid-template-columns: 1fr 1.6fr .7fr; gap: 4px; font-size: 12px; }
+}
+
+.nv-map {
+  display: grid; gap: 30px; grid-template-columns: minmax(290px, 30%) minmax(0,1fr);
+}
+.nv-map .topo-leaf { grid-template-columns: 1fr auto auto; padding: 9px 12px; margin: 6px 0; }
+.nv-map .topo-leaf[aria-pressed=true] { color: var(--accent); border-color: currentColor; background: var(--subtle); }
+.nv-map .topo-leaf span { color: var(--muted); font-size: .9em; }
+.nv-map section { min-width: 0; }
+.nv-scroll { margin-top: 14px; overflow: auto; border-radius: 8px; }
+.nv-map table { width: 100%; text-align: left; white-space: nowrap; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nv-map th { color: var(--muted); font-weight: 500; background: var(--subtle); padding: 11px 14px; }
+.nv-map td { padding: 7px 14px; border-bottom: 1px solid var(--line); }
+.nv-map tbody tr:hover { background: var(--hover); }
+@media(max-width: 970px) {
+  .nv-map { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .nv-map .topo-group { display: flex; gap: 8px; overflow: auto; }
+  .nv-map .topo-group h3 { display: none; }
+  .nv-map .topo-leaf { flex: none; width: max-content; }
+}
+
+.subnet-map .topo-leaf { grid-template-columns: 1fr auto; }
+.subnet-proof { padding: 16px 18px; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.subnet-proof p { color: var(--muted); margin: 6px 0; }
+.subnet-proof .hw-actions { margin-top: 10px; flex-wrap: wrap; }
+.subnet-map tr.is-active { background: var(--subtle); }
+.subnet-map > section:last-child > .hw-actions { flex-wrap: wrap; color: var(--muted); }
+
+.subnet-map h2, .subnet-map code { overflow-wrap: anywhere; }
+
+.slot-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
+.slot-identity strong { font-size: .94em; font-weight: 600; }
+.slot-identity code, .slot-identity p { color: var(--muted); }
+.slot-identity p { line-height: 1.7; margin: 8px 0; }
+.slot-identity .hw-actions { flex-wrap: wrap; }
+.subnet-map summary { cursor: pointer; color: var(--accent); font-size: .94em; }
+.subnet-proof details { margin-top: 12px; }

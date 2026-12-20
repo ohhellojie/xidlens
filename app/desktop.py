@@ -3,7 +3,7 @@ import argparse
 import webview
 import server
 from window_layout import fitted_bounds
-from file_export import save_export
+from file_export import export_target, save_export
 
 
 def position_window(window):
@@ -41,14 +41,29 @@ class DesktopActions:
         self._window.destroy()
         return True
 
-    def save_text(self,name,text):
-        if name not in {'GPU设备清单.tsv','GPU日志摘要.txt','GPU日志证据.json'}:
-            raise ValueError('无效文件名')
+    def _save_path(self,name):
         extension=name.rsplit('.',1)[-1]
         selected=self._window.create_file_dialog(webview.FileDialog.SAVE,save_filename=name,
                                                  file_types=(f'{extension.upper()} (*.{extension})',))
-        if not selected:return False
-        save_export(selected[0],text)
+        return selected[0] if selected else None
+
+    def save_text(self,name,text):
+        if name not in {'GPU设备清单.csv','GPU设备清单.tsv','GPU日志摘要.txt','GPU日志证据.json',
+                        'GPU完整报告.json','GPU事件简报.txt'}:
+            raise ValueError('无效文件名')
+        target=self._save_path(name)
+        if not target:return False
+        save_export(target,text)
+        return True
+
+    def save_original(self,key,expected):
+        target=self._save_path('GPU原始日志.txt')
+        if not target:return False
+        try:
+            with export_target(target) as stream:
+                server.export_original(key,expected,stream)
+        except OSError as exc:
+            raise ValueError(server.import_error(exc)) from exc
         return True
 
 

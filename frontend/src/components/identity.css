@@ -1,0 +1,60 @@
+.identity-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.identity-value code {
+  color: var(--text);
+  font: max(12px, .94em)/1.45 var(--mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.identity-value button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.identity-value button:hover { color: var(--accent); background: var(--hover); }
+.device-identity > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  min-height: var(--h);
+  border-bottom: 1px solid var(--rule);
+}
+.device-identity > div > span:first-child { color: var(--muted); white-space: nowrap; }
+.hw-unit .device-identity > div:last-child, .events-split .device-identity > div:last-child { border-bottom: 0; }
+.device-identity .identity-value code { text-align: right; }
+.intro .server-serial { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-right: 16px; vertical-align: middle; }
+
+.gpu-history { margin: 14px 0 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+.gpu-history summary { color: var(--accent); font-weight: 550; }
+.gpu-history summary small { margin-left: 10px; color: var(--muted); font-weight: 400; }
+.gpu-history h3 { margin: 16px 0 6px; font-size: var(--base); }
+.history-entry { position: relative; padding: 5px 0 12px 15px; margin-left: 4px; border-left: 1px solid var(--line-strong); }
+.history-entry::before { content: ''; position: absolute; width: 7px; height: 7px; border-radius: 50%; left: -4px; top: 19px; background: var(--accent); }
+.history-entry small { color: var(--muted); }
+.gpu-past, .history-entry { overflow-wrap: anywhere; font-size: .92em; }
+.history-entry .identity-value, .gpu-past .identity-value { display: flex; margin-top: 5px; text-align: left; justify-content: space-between; }
+.gpu-past .hw-line { margin: 10px 0; }
+
+.host-location > div { justify-content: space-between; align-items: baseline; }
+.host-location > div > span { color: var(--muted); }
+.host-location .link-btn { white-space: normal; overflow-wrap: anywhere; text-align: right; }
+.host-location summary { overflow-wrap: anywhere; }
+.module-position { margin: 8px 0; font-size: 13px; }
+.module-position summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+.module-position summary::marker { color: var(--muted); }
+.module-position summary span { color: var(--muted); font-weight: 400; margin-left: 10px; }
+.host-location .port-number { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.module-position code { display: block; overflow-wrap: anywhere; padding: 4px 0; font-family: var(--mono); }
+.module-position > div { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 0; }

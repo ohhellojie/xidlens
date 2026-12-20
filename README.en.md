@@ -29,11 +29,11 @@ XidLens connects NVIDIA driver events to PCI addresses and GPU identities. Follo
 
 ## Try a 47-line log
 
-1. Download the [portable Windows x64 ZIP](https://github.com/ohhellojie/xidlens/releases/latest), extract it to a writable folder and run `XidLens.exe`. You need Windows 10 or 11 and the Microsoft Edge WebView2 Runtime.
-2. Download the raw [demo.txt](app/demo.txt) file from GitHub. Choose **导入日志** (Import logs) and select the file.
-3. Open **错误记录** (Errors) and select **按时间顺序** (Timeline). Select each Xid 79 event and follow its line number to [lines 45 and 46](app/demo.txt#L45-L46).
+1. Under **Assets** on the [release page](https://github.com/ohhellojie/xidlens/releases/latest), download `XidLens_v<version>_Windows_x64.zip`. The separate `Source code (zip)` archive contains the source files. Extract the portable ZIP to a writable folder and run `XidLens.exe`. You need Windows 10 or 11 and the Microsoft Edge WebView2 Runtime.
+2. Choose **导入三卡示例** (Import sample) on the welcome screen. On older builds, download the raw [demo.txt](app/demo.txt) file and open it with **导入日志** (Import logs).
+3. Open **事件分析** (Events) and select **按时间顺序** (Timeline). Select each Xid 79 event and follow its line number to [lines 45 and 46](app/demo.txt#L45-L46).
 
-Both events point to `0000:c1:00.0`, which maps to **GPU 2** in this report. The model names on [line 32](app/demo.txt#L32) and [line 42](app/demo.txt#L42) disagree. Open **完整日志** (Full log) and press `Ctrl+G` to inspect each source.
+Both events point to `0000:c1:00.0`, which maps to **GPU 2** in this report. The model names on [line 32](app/demo.txt#L32) and [line 42](app/demo.txt#L42) disagree. Open **原始日志** (Full log) and press `Ctrl+G` to inspect each source.
 
 ## Trace an event back to the log
 
@@ -45,7 +45,7 @@ Press `Ctrl+K` to search the Xid catalog. It includes English and Chinese entrie
 
 ## Do two devices share a PCIe bridge?
 
-In **机器拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace both paths upstream. Check the matrix source before interpreting the connection.
+In **连接拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace both paths upstream. Check the matrix source before interpreting the connection.
 
 | Source | What the matrix shows |
 | --- | --- |
@@ -56,16 +56,16 @@ In **机器拓扑** (Topology), select a GPU–GPU or GPU–NIC cell to trace bo
 
 ## What changed between captures?
 
-**日志对比** (Compare) matches GPUs by unique serial number or UUID and initially shows only changed fields. Choose **对比两侧原文** to inspect both values and their original line numbers side by side. Before interpreting a change in aggregate ECC counts, check that both captures cover the same counting period.
+**报告对比** (Compare) matches GPUs by unique serial number or UUID and hides unchanged fields by default. Missing or conflicting readings are flagged for review and excluded from the change count. Choose **对照原文** to inspect both values and their original line numbers in one window. Before interpreting a change in aggregate ECC counts, check that both captures cover the same counting period.
 
 [![Aggregate uncorrectable ECC counts in the baseline and current logs](docs/images/compare.jpg)](docs/images/compare.jpg)
 
 ## Files and privacy
 
 - **Input** — Import `nvidia-bug-report`, `dmesg`, `journalctl`, `nvidia-smi`, `lspci` and DCGM diagnostic JSON. Supported archives include `.gz`, `.zip`, `.tar`, `.tar.gz` and `.tgz`.
-- **Export** — Copy the inventory to Excel or export it as TSV. Save a troubleshooting summary as TXT or the full record as JSON. Review identifiers and log excerpts before sharing.
+- **Export** — Copy the inventory to Excel or save it as CSV. Export the full report as JSON or the original log as TXT. Check identifiers and raw log content before sharing.
 - **Storage** — The portable app keeps log copies, reports, rules and settings in `runtime/` beside the executable by default. Keep this folder when upgrading manually.
-- **Network access** — Open **软件更新** (Updates) to check for app, parser rule, Chinese catalog and guide updates. Automatic app update checks are enabled by default and can be turned off here.
+- **Network access** — Open **偏好设置 → 软件与资料版本** (Updates) to check for app, parser rule, Chinese catalog and guide updates. Automatic app update checks are enabled by default and can be turned off here.
 
 ## Documentation and feedback
 

@@ -18,7 +18,7 @@ function ReaderHost({ children }) {
   );
 }
 
-export default function FullReaderView({ report, initialLine, backLabel, onBack }) {
+export default function FullReaderView({ report, initialLine, wrap, onWrap, onBack }) {
   const reportId = report?.id;
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState('');
@@ -71,11 +71,11 @@ export default function FullReaderView({ report, initialLine, backLabel, onBack 
       <Reader
         key={`${reportId}:${revision}:${initialLine}`}
         meta={meta}
-        initial={initial}
+        initial={{ ...initial, wrap }}
         options={{
           caseId: reportId,
           source: report.source || '',
-          backLabel,
+          onWrap,
           onBack,
           onFocus: () => {},
           onReload: () => setReloadTick((n) => n + 1),

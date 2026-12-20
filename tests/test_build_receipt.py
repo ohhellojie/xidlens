@@ -38,6 +38,18 @@ class BuildReceiptTests(unittest.TestCase):
         self.addCleanup(self.modules.stop)
         receipt.write(self.root)
 
+    def test_preview_receipt_does_not_replace_release(self):
+        preview = self.root / 'dist/preview'
+        preview.mkdir()
+        (preview / 'XidLens.exe').write_bytes(b'preview')
+        receipt.write(self.root, preview)
+        receipt.verify(self.root, preview)
+        receipt.verify(self.root)
+        (preview / 'XidLens.exe').write_bytes(b'replaced')
+        with self.assertRaisesRegex(ValueError, 'rebuild before packaging'):
+            receipt.verify(self.root, preview)
+        receipt.verify(self.root)
+
     def test_accepts_current_build_and_windows_archive_path(self):
         receipt.verify(self.root)
         self.archive.toc = {'certifi/cacert.pem': None}

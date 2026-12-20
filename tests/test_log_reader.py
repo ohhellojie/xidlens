@@ -10,7 +10,7 @@ import zipfile
 from unittest.mock import patch
 
 from test_parser import parser, SAMPLE
-from log_reader import LogStore, Outline
+from log_reader import LogStore, Outline, copy_original
 
 
 class LogReaderTests(unittest.TestCase):
@@ -52,6 +52,20 @@ class LogReaderTests(unittest.TestCase):
         for event in self.reports[key][1]['events']:
             self.assertEqual(self.store.lines(key,key,event['line'],1)['lines'],[event['raw']])
 
+    def test_original_export_preserves_raw_bytes_and_uses_bounded_chunks(self):
+        raw = b'\xef\xbb\xbf' + SAMPLE.encode() + (('中文日志'*100+'\r\n') * 900).encode('gb18030') + b'no LF\0'
+        key = self.add(raw)[0]
+        path, report, _ = self.reports[key]
+        output = io.BytesIO()
+        with patch.object(output, 'write', wraps=output.write) as write:
+            self.assertEqual(copy_original(path, report, output), len(raw))
+            self.assertGreater(write.call_count, 1)
+            self.assertLessEqual(max(len(c.args[0]) for c in write.call_args_list), 256 * 1024)
+        self.assertEqual(output.getvalue(), raw)
+        with patch('log_reader.MAX_BYTES', len(raw)-1):
+            with self.assertRaisesRegex(ValueError, '无法完整导出'):
+                copy_original(path, report, io.BytesIO())
+
     def test_zip_members_with_same_name_and_nested_gzip(self):
         buf = io.BytesIO()
         with zipfile.ZipFile(buf,'w') as z:
@@ -63,6 +77,9 @@ class LogReaderTests(unittest.TestCase):
         for key, token in zip(keys,['DEMO-GPU-001','SECOND','THIRD']):
             self.ready(key)
             self.assertIn(token,'\n'.join(self.store.lines(key,key,1,256)['lines']))
+            out = io.BytesIO()
+            copy_original(*self.reports[key][:2], out)
+            self.assertEqual(out.getvalue(), SAMPLE.replace('DEMO-GPU-001',token).encode())
         self.assertFalse((self.root.parent/'third.log').exists())
 
     def test_tar_and_gzip_keep_member_local_line_numbers(self):
@@ -80,6 +97,9 @@ class LogReaderTests(unittest.TestCase):
                 for key in keys:
                     self.ready(key)
                     self.assertEqual(self.store.lines(key,key,1,256)['lines'],SAMPLE.splitlines())
+                    out = io.BytesIO()
+                    copy_original(*self.reports[key][:2], out)
+                    self.assertEqual(out.getvalue(), SAMPLE.encode())
 
     def test_decoding_bom_crlf_gb18030_blank_and_html(self):
         raw=b'\xef\xbb\xbf'+SAMPLE.encode()+b'\r\n\r\n'+('中文日志\r\n').encode('gb18030')+b'<img src=x onerror=alert(1)>\n'
@@ -120,6 +140,31 @@ class LogReaderTests(unittest.TestCase):
         result=self.store.search(key,key,'heartbeat')
         self.assertEqual(result['count'],100000)
         self.assertLessEqual(len(result['markers']),1025)
+
+    def test_block_search_handles_split_utf8_long_rows_and_line_boundaries(self):
+        rows = ['a', 'b', '', '中文 ABC AbC', 'x' * 5000 + 'ABC', 'a\u2028bc', 'ABC']
+        key = self.add(('\n'.join(rows)).encode())[0]
+        self.ready(key)
+        with patch('log_reader.SEARCH_BYTES', 2):
+            for query in ('abc', '中文', '\u2028', 'a\nb', 'missing'):
+                with self.subTest(query=query):
+                    expected = [i for i, row in enumerate(rows, 1) if query in row.lower()]
+                    self.store.search(key, key, query)
+                    self.store.jobs[key].search['future'].result(timeout=10)
+                    result = self.store.search(key, key, query)
+                    self.assertEqual(result['count'], len(expected))
+                    self.assertEqual(result['markers'], expected)
+
+    def test_failed_search_stops_polling_then_retries_on_request(self):
+        key = self.add()[0]
+        self.ready(key)
+        with patch.object(Path, 'open', side_effect=OSError('no space')):
+            self.store.search(key, key, 'NVRM')
+            self.store.jobs[key].search['future'].result(timeout=10)
+            self.assertEqual(self.store.search(key, key, 'NVRM')['state'], 'error')
+        self.store.search(key, key, 'NVRM')
+        self.store.jobs[key].search['future'].result(timeout=10)
+        self.assertEqual(self.store.search(key, key, 'NVRM')['count'], 2)
 
     def test_limits_revision_and_cache_cleanup(self):
         key=self.add()[0];self.ready(key)

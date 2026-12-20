@@ -36,6 +36,8 @@
     nvidia-smi -q
     echo '*** nvidia-smi topo -m'
     nvidia-smi topo -m
+    echo 'nvidia-smi nvlink -R'
+    nvidia-smi nvlink -R
     echo '*** nvidia-smi topo -mp'
     nvidia-smi topo -mp
     echo '*** lscpu -e=CPU,NODE,SOCKET'

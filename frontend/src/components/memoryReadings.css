@@ -1,0 +1,21 @@
+.memory-head, .memory-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--h);
+}
+.memory-readings .memory-head h3 { font-size: 1.05em; margin: 0; }
+.memory-row span { color: var(--muted); }
+.memory-row strong { font-weight: 500; }
+.memory-row { font-size: .95em; }
+.read-failure {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: .95em;
+  color: var(--amber);
+}

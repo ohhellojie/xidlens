@@ -14,6 +14,8 @@ import sys
 import tarfile
 import time
 import uuid
+
+GZIP_REPORT_LIMIT = 3 * 1024**3
 import zipfile
 import zlib
 
@@ -81,10 +83,16 @@ def clean(text):
 
 def timestamp(line):
     # 保留原始时区/年份缺失；不把 uptime 换算成故障发生日期。
+    # util-linux dmesg --time-format iso uses a comma before microseconds.
+    line = re.sub(r'^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d),(?=\d)', r'\1.', line)
+    wrapped = re.match(r'^(?:([\w.:-]{1,128}):\s+kern:\s+\w+:\s+)?\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(Z|[+-]\d\d:?\d\d)?)\]:?\s+', line)
+    if wrapped:
+        return {'kind': 'calendar', 'raw': wrapped[2], 'timezone': wrapped[3] or None,
+                'host': wrapped[1]}
     m = re.match(r'^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(Z|[+-]\d\d:?\d\d)?)(?=\s|$)', line)
     if m:
         return {'kind': 'calendar', 'raw': m[1], 'timezone': m[2] or None}
-    m = re.match(r'^([A-Z][a-z]{2}\s+\d{1,2}\s+\d\d:\d\d:\d\d)', line)
+    m = re.match(r'^((?:[A-Z][a-z]{2}|(?:0?[1-9]|1[0-2])月)\s+\d{1,2}\s+\d\d:\d\d:\d\d)', line)
     if m:
         return {'kind': 'calendar_without_year_or_zone', 'raw': m[1]}
     m = re.match(r'^\[\s*(\d+(?:\.\d+)?)\]', line)
@@ -132,10 +140,15 @@ class Parser:
             return
         gpu = self.r['gpu_inventory'].setdefault(address, {'address': address, 'fields': {}})
         vals = gpu['fields'].setdefault(key, [])
+        # Preserve the original spelling and evidence, but compare UUIDs as
+        # identifiers just as we do when associating lifecycle events.
+        if key == 'uuid' and any(v['value'].lower() == value.lower() for v in vals):
+            return
         if not any(v['value'] == value for v in vals):
             vals.append({'value': value, 'origin': origin, 'evidence': self.evidence(n, line)})
         if len(vals) > 1:
-            self.warn(f'{address} 的 {key} 存在多个值，请核对字段来源。')
+            label = {'model': '型号', 'serial': '序列号', 'uuid': 'UUID', 'pci': 'PCI 地址'}.get(key, key)
+            self.warn(f'{address} 的{label}记录不一致，请核对字段来源。')
 
     def event(self, kind, address, code, n, line):
         self.r['recognized'] = True
@@ -169,6 +182,10 @@ class Parser:
             self.health_block = None
             command = COMMAND_RE.fullmatch(s)
             if command: self.section = clean(command[1])
+            elif s.startswith('__________'): self.section = '输入正文'
+        if s.startswith(('/usr/bin/', '/sbin/', '/usr/sbin/', '/var/log/', 'journalctl ', 'dmesg:', 'dmesg --time-format iso')):
+            if re.fullmatch(r'(?:(?:/usr/bin/|/sbin/|/usr/sbin/)?(?:nvidia-smi|lspci|dmidecode|journalctl)(?:\s+[^:]{1,160})?|/var/log/[\w./-]+|dmesg(?: --time-format iso)?):?', s):
+                self.section = clean(s.rstrip(':'))
         if n <= 100 and ('NVIDIA bug report log file' in line or 'MODS start:' in line):
             self.r['recognized'] = True
         if line.startswith('*** ') and not line.startswith('*** ls:'):

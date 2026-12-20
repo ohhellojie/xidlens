@@ -14,6 +14,7 @@ import tarfile
 import threading
 import uuid
 import zipfile
+import zlib
 
 import gpu_summary_core as core
 
@@ -21,8 +22,12 @@ MAX_BYTES = 512 * 1024 * 1024
 MAX_LINE = 1024 * 1024
 MAX_CONTAINER = 2 * 1024 * 1024 * 1024
 MAX_OUTLINE = 5000
+SEARCH_BYTES = 256 * 1024
 U64 = struct.Struct('<Q')
-COMMAND = re.compile(r'^(?:(?:\$\s*|[^\s]+[#$]\s+))?(?:sudo\s+)?(?:/(?:usr/)?s?bin/)?((?:nvidia-smi|lspci|lscpu|dmidecode|dmesg|journalctl|uname|hostnamectl)(?:\s+[^\r\n]*)?)$')
+COMMAND_NAMES = ('nvidia-smi', 'lspci', 'lscpu', 'dmidecode', 'dmesg', 'journalctl', 'uname', 'hostnamectl')
+COMMAND = re.compile(r'^(?:(?:\$\s*|[^\s]+[#$]\s+))?(?:sudo\s+)?(?:/(?:usr/)?s?bin/)?'
+                     r'((?:' + '|'.join(COMMAND_NAMES) + r')(?:\s+[^\r\n]*)?)$')
+OUTLINE_PREFIXES = ('*** ', '===', '/', 'sudo') + COMMAND_NAMES
 
 
 @contextmanager
@@ -77,15 +82,53 @@ def open_source(path, report, cancel):
         yield stream
 
 
+def source_limit(path, report):
+    if not report.get('sourceMember') and str(path).lower().endswith('.gz') and not str(path).lower().endswith('.tar.gz'):
+        return core.GZIP_REPORT_LIMIT
+    return MAX_BYTES
+
+
+def copy_original(path, report, target, cancel=None):
+    """Copy the selected decompressed member verbatim, not the reader's normalized cache."""
+    digest = hashlib.sha256()
+    size = 0
+    limit = source_limit(path, report)
+    try:
+        with open_source(path, report, cancel) as source:
+            while True:
+                core.check_cancel(cancel)
+                chunk = source.read(min(256 * 1024, limit - size + 1))
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > limit:
+                    raise ValueError('原日志解压后超过读取上限，无法完整导出。请从原文件获取。')
+                digest.update(chunk)
+                target.write(chunk)
+    except (gzip.BadGzipFile, EOFError, tarfile.TarError, zipfile.BadZipFile,
+            zlib.error, RuntimeError) as exc:
+        raise ValueError('无法完整读取原日志，请检查压缩文件后重新导入') from exc
+    expected = report.get('contentSha256')
+    if expected and expected != digest.hexdigest():
+        raise ValueError('原日志副本与报告不一致，请重新导入日志')
+    return size
+
+
 class Outline:
     """Small section index for the current-block label."""
     def __init__(self):
         self.items = []
 
     def consume(self, text, line):
+        if len(self.items) >= MAX_OUTLINE:
+            return
         s = text.strip()
+        # A timestamped message cannot be a command unless its first token
+        # ends in a shell prompt. Avoid two regex scans for every log row.
+        if self.items and not s.startswith(OUTLINE_PREFIXES) and '#' not in s and '$' not in s:
+            return
         command = COMMAND.fullmatch(s)
-        header = re.fullmatch(r'[=]{3,}\s*([^=\s].*?[^=\s]|[^=\s])\s*[=]{3,}', s)
+        header = re.fullmatch(r'[=]{3,}\s*([^=\s].*?[^=\s]|[^=\s])\s*[=]{3,}', s) if s.startswith('===') else None
         previous = self.items[-1] if self.items else None
         if s == '==============NVSMI LOG==============' and previous and previous['title'].startswith('nvidia-smi') and line-previous['line']<6:
             return
@@ -227,6 +270,7 @@ class LogStore:
         return {'saved':True}
 
     def _build(self, job):
+        limit = source_limit(job.path, job.report)
         outline = Outline()
         digest = hashlib.sha256()
         count = used = output = fallback = nul = 0
@@ -235,11 +279,11 @@ class LogStore:
             with open_source(job.path, job.report, job) as source, job.text.open('xb') as text, job.index.open('xb') as index:
                 while True:
                     core.check_cancel(job)
-                    raw = source.readline(min(MAX_LINE, MAX_BYTES - used + 1))
+                    raw = source.readline(min(MAX_LINE, limit - used + 1))
                     if not raw: break
                     used += len(raw)
-                    if used > MAX_BYTES:
-                        warnings.append('日志超过 512 MB，当前显示已读取部分')
+                    if used > limit:
+                        warnings.append('日志超过读取上限，当前显示已读取部分')
                         break
                     if len(raw) >= MAX_LINE and not raw.endswith(b'\n'):
                         warnings.append('遇到超过 1 MB 的单行，当前显示此前内容')
@@ -306,18 +350,22 @@ class LogStore:
         query = query.lower()
         with self.lock:
             search = job.search
-            if not search or search['query'] != query or search['state'] == 'error':
+            if not search or search['query'] != query:
                 if search: self._cancel_search(search)
                 search = {'query':query,'cancel':threading.Event(),'state':'searching','count':0,'path':self.root/(job.key+'-'+uuid.uuid4().hex+'.matches')}
                 job.search = search
                 search['future'] = self.executor.submit(self._search, job, search)
-        result = {k:search[k] for k in ('state','count')}
-        if search['state'] == 'ready':
-            result.update(markers=search['markers'])
-            with search['path'].open('rb') as f:
-                at = self._bisect(f, search['count'], selected)
-                result['current'] = at+1 if at < search['count'] and self._hit(f,at)==selected else 0
-        return result
+            result = {k:search[k] for k in ('state','count')}
+            if result['state'] == 'error':
+                # Let polling stop and surface the error. The next explicit
+                # request can retry, instead of silently looping on disk errors.
+                job.search = None
+            elif result['state'] == 'ready':
+                result.update(markers=search['markers'])
+                with search['path'].open('rb') as f:
+                    at = self._bisect(f, search['count'], selected)
+                    result['current'] = at+1 if at < search['count'] and self._hit(f,at)==selected else 0
+            return result
 
     @staticmethod
     def _hit(stream, index):
@@ -334,33 +382,49 @@ class LogStore:
 
     def match(self, key, revision, query, selected, direction):
         job = self._ready(key,revision)
-        search = job.search
-        if not search or search['query'] != query.lower() or search['state'] != 'ready': raise ValueError('搜索尚未完成')
-        count = search['count']
-        if not count: return {'line':None,'index':0}
-        with search['path'].open('rb') as f:
-            at = self._bisect(f,count,selected)
-            if direction == 'next':
-                if at < count and self._hit(f,at)==selected: at += 1
-            elif direction == 'previous': at -= 1
-            else: raise ValueError('搜索方向无效')
-            at %= count
-            return {'line':self._hit(f,at),'index':at+1}
+        with self.lock:
+            search = job.search
+            if not search or search['query'] != query.lower() or search['state'] != 'ready': raise ValueError('搜索尚未完成')
+            count = search['count']
+            if not count: return {'line':None,'index':0}
+            with search['path'].open('rb') as f:
+                at = self._bisect(f,count,selected)
+                if direction == 'next':
+                    if at < count and self._hit(f,at)==selected: at += 1
+                elif direction == 'previous': at -= 1
+                else: raise ValueError('搜索方向无效')
+                at %= count
+                return {'line':self._hit(f,at),'index':at+1}
 
     def _search(self, job, search):
-        count = 0
+        count = line = 0
         buckets = {}
+        query = search['query']
+        total = max(1, job.state['lines'])
         try:
             with job.text.open('rb') as source, search['path'].open('xb') as hits:
-                for line, raw in enumerate(source,1):
+                while raw := source.read(SEARCH_BYTES):
                     if job.is_set() or search['cancel'].is_set(): raise core.AnalysisCancelled()
-                    if search['query'] in raw[:-1].decode('utf-8').lower():
-                        hits.write(U64.pack(line));count += 1
-                        buckets.setdefault(int(line/max(1,job.state['lines'])*1024),line)
-                    if line % 8192 == 0: search['count'] = count
-            search.update(state='ready',count=count,markers=list(buckets.values()))
+                    # The normalized cache has one LF per indexed row. Finish
+                    # the current row before decoding (including split UTF-8).
+                    if not raw.endswith(b'\n'):
+                        raw += source.readline()
+                    block = raw.decode('utf-8').lower()
+                    if query not in block:
+                        line += block.count('\n')
+                        continue
+                    for row in block[:-1].split('\n'):
+                        line += 1
+                        if query in row:
+                            hits.write(U64.pack(line))
+                            count += 1
+                            buckets.setdefault(line * 1024 // total, line)
+                    search['count'] = count
+            with self.lock:
+                search.update(state='ready',count=count,markers=list(buckets.values()))
         except Exception:
-            search.update(state='error',count=0)
+            with self.lock:
+                search.update(state='error',count=0)
         finally:
             if job.is_set() or search['cancel'].is_set() or search['state']=='error':
                 try: search['path'].unlink(missing_ok=True)

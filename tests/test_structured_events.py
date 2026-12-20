@@ -138,6 +138,28 @@ class DcgmTests(unittest.TestCase):
 
 
 class InputBoundsTests(unittest.TestCase):
+    def test_sparse_line_index_and_escaped_keys_across_blocks(self):
+        key = 'a/~1' * 3000
+        text = ('\n' * se.LINE_BLOCK + '{"' + key + '": [\n' + '\n' * 8500 +
+                '  {"中文": true},\n  {"中文": false}\n]}')
+        document = se.JsonDocument(text, 'synthetic.json')
+        pointer = se._pointer('', key) + '/1/中文'
+        evidence = document.evidence(pointer)
+        self.assertEqual(evidence['text'], 'false')
+        self.assertEqual(evidence['line'], se.LINE_BLOCK + 8503)
+        self.assertEqual(document.evidence('')['line'], se.LINE_BLOCK + 1)
+        self.assertEqual(document.evidence('')['endLine'], se.LINE_BLOCK + 8504)
+
+    def test_buffered_blocks_keep_blank_rows_and_drop_oversized_json(self):
+        body = '\n' * 8192 + json.dumps(dcgm(('Pass',)), indent=2)
+        self.assertEqual(collect(body), se.parse_dcgm_json(body, 'synthetic.log'))
+        collector = se.Collector('synthetic.log', max_json_bytes=8200)
+        for i, line in enumerate(body.splitlines(), 1):
+            collector.consume(line, i)
+        self.assertFalse(collector.finish()['complete'])
+        self.assertEqual(collector.json_blocks, [])
+        self.assertEqual(collector.json_lines, [])
+
     def test_duplicate_keys_rejected(self):
         with self.assertRaisesRegex(se.StructuredInputError, '重复'):
             se.parse_dcgm_json('{"DCGM Diagnostic":{},"DCGM Diagnostic":{"version":"4"}}')
@@ -286,6 +308,16 @@ class GoeTests(unittest.TestCase):
         conflicting['gpus'].append({'id': 1, 'pci': '0000:81:00.0', 'uuid': 'GPU-DEMO-001'})
         se.merge_into_report(conflicting, bundle)
         self.assertIsNone(conflicting['events'][0]['gpu'])
+
+    def test_uuid_match_checks_case_and_hidden_conflict_candidates(self):
+        bundle = se.parse_goe_json(json.dumps(goe_document()))
+        unique = report()
+        unique['gpus'][0]['uuid'] = 'gpu-demo-001'
+        self.assertEqual(se.merge_into_report(unique, bundle)['events'][0]['gpu'], 0)
+        ambiguous = report()
+        ambiguous['gpus'].append({'id': 1, 'pci': '0000:81:00.0', 'uuid': '冲突',
+                                  'fields': {'uuid': [{'value': 'gpu-demo-001'}, {'value': 'GPU-OTHER'}]}})
+        self.assertIsNone(se.merge_into_report(ambiguous, bundle)['events'][0]['gpu'])
 
     def test_legacy_xid_code_is_only_a_hint(self):
         base = report()

@@ -4,16 +4,78 @@ import { manualMatches } from '../frontend/src/manuals.js';
 import {
   buildPathDiagram,
   buildSummaryText,
+  buildCsv,
   buildTsv,
   compareReports,
   comparisonSourceLine,
   displayXidActions,
   describeRelation,
   eventCodeLabel,
+  eventView,
+  matchesEvent,
   gpuHealthSummary,
   groupEvents,
   sortEventsChronologically,
 } from '../frontend/src/lib/analysis.js';
+
+{
+  const events = ['120', '154', '120', '154'].map((code, i) => ({
+    kind: 'xid', gpu: 0, code, address: '0000:41:00.0', line: i + 1,
+    raw: i < 2 ? 'uptime' : 'calendar',
+  }));
+  const raw = { gpus: [{ id: 0, sn: 'DEMO', errors: 4 }], events, xidMirrors: [
+    { line: 3, otherLine: 1, matchingLines: 5 }, { line: 4, otherLine: 2, matchingLines: 5 },
+  ] };
+  const report = eventView(raw);
+  assert.equal(eventView(report), report);
+  assert.equal(report.gpus[0].errors, 2);
+  assert.deepEqual(groupEvents(report.events).map(g => g.count), [1, 1]);
+  assert.deepEqual(report.events.map(e => e.mirror.line), [1, 2]);
+  assert.ok(matchesEvent(report.events[0], 'all', 'uptime'));
+  assert.equal(report.rawReport.events.length, 4);
+  assert.equal(raw.gpus[0].errors, 4);
+  const triple = eventView({ ...raw, events: [...events, { ...events[0], line: 5, raw: 'third copy' }],
+    xidMirrors: [...raw.xidMirrors, { line: 3, otherLine: 5 }, { line: 3, otherLine: 5 }] });
+  assert.equal(triple.events.length, 2);
+  assert.deepEqual(triple.events[0].mirrors.map(e => e.line), [1, 5]);
+  assert.ok(matchesEvent(triple.events[0], 'all', 'third copy'));
+  const single = { gpus: report.gpus, events: events.slice(2) };
+  assert.equal(compareReports(single, report).rows[0].changedCount, 0);
+}
+
+{
+  const text = buildCsv({ server: { model: 'Server, "A"', sn: '00123' },
+    gpus: [{ index: 0, model: '\t=1+1', uuid: '@example', sn: 'a\r\nb', errors: 0 }] });
+  assert.equal(text.split('\r\n').length, 2);
+  assert.equal(text.split('\r\n')[1], `"Server, ""A""",00123,0,'=1+1,,a b,'@example,,,,0`);
+}
+
+// Host labels and cross-report suggestions stay distinct in spreadsheet exports.
+{
+  const report = { hostPlatform: { model: 'Example HX' }, gpus: [
+    { pci: '0000:17:00.0', hostPosition: { label: '#GPU1', slot: '101', branch: '=A1' },
+      moduleHint: { slot: 3, kind: 'template' } },
+    { pci: '0000:27:00.0', modulePosition: { slot: 2, kind: 'verified' } },
+  ] };
+  const [header, candidate, measured] = buildTsv(report).split('\r\n').map(row => row.split('\t'));
+  const field = name => header.indexOf(name);
+  assert.equal(candidate[field('服务器型号')], 'Example HX');
+  assert.equal(candidate[field('固件标记')], '#GPU1');
+  assert.equal(candidate[field('PCI 槽号')], '101');
+  assert.equal(candidate[field('CPU 分支')], "'=A1");
+  assert.equal(candidate[field('GPU 模块')], '可能是 3');
+  assert.equal(measured[field('GPU 模块')], '2');
+  assert.match(buildCsv(report), /机型模板（待核对）/);
+  report.gpus[0].moduleHint.kind = 'constraint';
+  assert.match(buildCsv(report), /可能是 3,约束推算（待核对）/);
+  report.gpus[0].moduleHint.kind = 'snapshot';
+  report.gpus[0].hostPosition.rootPort = '0';
+  report.gpus[0].hostPosition.outerLabel = 'SLOT8';
+  const [cols, row] = buildTsv(report).split('\r\n').map(s => s.split('\t'));
+  assert.equal(row[cols.indexOf('根端口号')], '0');
+  assert.equal(row[cols.indexOf('外层网卡槽位')], 'SLOT8');
+  assert.equal(row[cols.indexOf('模块依据')], '单机排除（待核对）');
+}
 
 // 1. Event grouping and chronological sorting
 {
@@ -62,6 +124,47 @@ import {
   assert.equal(summary.volNum, 4);
   assert.equal(summary.aggNum, 19);
   assert.equal(summary.pendingYes, true);
+}
+
+// Missing fields are neither zeros nor failed checks. Keep distinct readings
+// and their source lines instead of choosing the first matching ECC field.
+{
+  const gpu = { pci: '0000:41:00.0' };
+  const missing = gpuHealthSummary(gpu, [{ address: gpu.pci, rule: 'pcie-link', status: 'missing' }]);
+  assert.equal(missing.abnormal, false);
+  assert.equal(missing.linkBad, false);
+  assert.equal(missing.volNum, null);
+  const partial = gpuHealthSummary({ ...gpu, healthFields: {
+    'ECC Errors/Volatile/DRAM Uncorrectable': [{ value: 'N/A' }, { value: 0 }],
+    'ECC Errors/Aggregate/DRAM Uncorrectable': [{ value: 'N/A' }],
+  } });
+  assert.equal(partial.volEcc, '0');
+  assert.equal(partial.aggEcc, '');
+  assert.equal(partial.abnormal, false);
+  const sample = (value, line) => ({ value, evidence: { line } });
+  const aggregate = gpuHealthSummary({ ...gpu, healthFields: {
+    'ECC Errors/Volatile/SRAM Uncorrectable': [sample('85', 5)],
+    'MIG Device 0/ECC Errors/Volatile/DRAM Uncorrectable': [sample('9', 6)],
+    'ECC Errors/Aggregate/Double Bit/Device Memory': [sample('3', 7)],
+  } });
+  assert.equal(aggregate.volEcc, '');
+  assert.equal(aggregate.aggNum, 3);
+  assert.equal(aggregate.abnormal, true);
+  const multi = gpuHealthSummary({ ...gpu, healthFields: {
+    'ECC Errors/Aggregate/DRAM Uncorrectable': [sample('0', 7), sample('5', 9)],
+    'Remapped Rows/Pending': [sample('No', 11), sample('Yes', 12)],
+  } });
+  assert.equal(multi.aggEcc, '多个采集值');
+  assert.equal(multi.aggNum, null);
+  assert.equal(multi.aggPositive, true);
+  assert.equal(multi.pendingYes, true);
+  assert.deepEqual(multi.samples.aggEcc.map((r) => r.evidence.line), [7, 9]);
+  const conflict = gpuHealthSummary({ ...gpu, status: '已读取',
+    fields: { model: [sample('A100', 32), sample('H100', 42)] },
+    pciFields: { slot: [sample('4', 14)], slotDesignation: [sample('P4', 16)] },
+  });
+  assert.equal(conflict.abnormal, true);
+  assert.deepEqual(conflict.conflicts.map((c) => c.label), ['型号']);
 }
 
 // 3. Report comparison by unique SN
@@ -150,5 +253,9 @@ import {
   assert.ok(findIds('Row Remapping').includes('48'));
   assert.ok(findIds('CUDA-GDB').includes('13'));
 }
+
+import './test_compare.mjs';
+import './test_overview.mjs';
+await import('./test_export.mjs');
 
 console.log('Frontend analysis tests passed');

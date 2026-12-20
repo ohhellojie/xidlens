@@ -28,30 +28,75 @@ export function formatLink(link) {
 }
 
 export function isLinkDegraded(gpu, checks = []) {
-  if (checks.some((c) => c.address === gpu.pci && (c.rule === 'pcie-link' || c.rule === 'smi-link') && c.status !== 'ok')) {
+  if (checks.some((c) => c.address === gpu.pci && (c.rule === 'pcie-link' || c.rule === 'smi-link') &&
+    (c.status === 'review' || c.status === 'error'))) {
     return true;
   }
-  if (gpu.link && gpu.linkMax && gpu.link !== gpu.linkMax) return true;
-  return false;
+  return Boolean(gpu.link && gpu.linkMax && gpu.link !== '冲突' && gpu.linkMax !== '冲突' && gpu.link !== gpu.linkMax);
+}
+
+// Older reports contain both the short and verbose lspci lines. Keep the raw
+// rows for source inspection, but compare the same device description once.
+function pciModels(rows = []) {
+  const models = new Map();
+  for (const row of rows) {
+    const value = reading(row.value).replace(/\s+\(prog-if [0-9a-f]{2}(?: \[[^\]]*\])?\)$/i, '');
+    if (value && !models.has(value)) models.set(value, { ...row, value });
+  }
+  return [...models.values()];
+}
+
+export function identityConflicts(gpu) {
+  const fields = gpu.fields || {};
+  const pci = gpu.pciFields || {};
+  // DMI designations and physical slot numbers are distinct identifiers.
+  return [
+    ['model', '型号', fields.model?.length ? fields.model : pciModels(pci.pci_model), gpu.model],
+    ['serial', 'GPU SN', fields.serial, gpu.sn],
+    ['uuid', 'UUID', fields.uuid, gpu.uuid],
+    ['index', 'GPU 编号', fields.index, gpu.index],
+    ['slot', '物理槽位', pci.slot],
+    ['slotDesignation', '槽位名称', pci.slotDesignation],
+  ].filter(([, , rows, value]) => rows?.length > 1 || value === '冲突')
+    .map(([key, label, rows = []]) => ({ key, label, rows }));
+}
+
+const HEALTH_PATHS = {
+  ecc: /^ECC Errors\/Volatile\/(?:DRAM Uncorrectable|Double Bit\/Device Memory)$/i,
+  aggEcc: /^ECC Errors\/Aggregate\/(?:DRAM Uncorrectable|Double Bit\/Device Memory)$/i,
+  remapPending: /^Remapped Rows\/Pending$/i,
+  remapFailure: /^Remapped Rows\/(?:Remapping )?Failure(?: Occurred)?$/i,
+};
+
+// Keep both generations of the DRAM counter. SRAM and MIG counters have a different scope.
+export function healthFieldRows(gpu, key) {
+  if (!Object.hasOwn(HEALTH_PATHS, key)) return [];
+  const rows = Object.entries(gpu.healthFields || {})
+    .filter(([path]) => HEALTH_PATHS[key].test(path))
+    .flatMap(([, samples]) => samples);
+  const readings = !rows.length && key === 'ecc' ? gpu.metrics?.ecc_dram_volatile || [] : rows;
+  return readings.filter(row => reading(row.value)).sort((a, b) => (a.evidence?.line || 0) - (b.evidence?.line || 0));
+}
+
+function sampledValue(rows, fallback = '') {
+  if (!rows.length) return reading(fallback);
+  return rows.length === 1 ? String(rows[0].value) : '多个采集值';
 }
 
 export function gpuHealthSummary(gpu, checks = []) {
-  const hf = gpu.healthFields || {};
-  const firstVal = (pred) => {
-    for (const [k, rows] of Object.entries(hf)) {
-      if (pred(k) && rows?.length) return rows[0].value;
-    }
-    return '';
-  };
-  const volEcc = gpu.ecc || firstVal((k) => /ECC Errors\/Volatile\/.*Uncorrect/i.test(k));
-  const aggEcc = firstVal((k) => /ECC Errors\/Aggregate\/.*Uncorrect/i.test(k));
-  const remapPending = firstVal((k) => /Remapped Rows\/.*Pending/i.test(k));
-  const remapFailure = firstVal((k) => /Remapped Rows\/.*Failure/i.test(k));
-
-  const volNum = /^\d+$/.test(String(volEcc)) ? Number(volEcc) : 0;
-  const aggNum = /^\d+$/.test(String(aggEcc)) ? Number(aggEcc) : 0;
-  const pendingYes = String(remapPending).toLowerCase() === 'yes';
-  const failureYes = String(remapFailure).toLowerCase() === 'yes';
+  const conflicts = identityConflicts(gpu);
+  const samples = Object.fromEntries(Object.keys(HEALTH_PATHS).map((key) => [key, healthFieldRows(gpu, key)]));
+  const volEcc = sampledValue(samples.ecc, gpu.ecc);
+  const aggEcc = sampledValue(samples.aggEcc);
+  const remapPending = sampledValue(samples.remapPending);
+  const remapFailure = sampledValue(samples.remapFailure);
+  const volNum = /^\d+$/.test(volEcc) ? Number(volEcc) : null;
+  const aggNum = /^\d+$/.test(aggEcc) ? Number(aggEcc) : null;
+  const pendingYes = samples.remapPending.some((row) => /^yes$/i.test(row.value));
+  const failureYes = samples.remapFailure.some((row) => /^yes$/i.test(row.value));
+  const nonzero = (row) => /^\d+$/.test(row.value) && Number(row.value) > 0;
+  const volPositive = volNum > 0 || samples.ecc.some(nonzero);
+  const aggPositive = aggNum > 0 || samples.aggEcc.some(nonzero);
   const linkBad = isLinkDegraded(gpu, checks);
   const gpuChecks = checks.filter((c) => c.address === gpu.pci);
   const hasErrorCheck = gpuChecks.some((c) => c.status === 'error');
@@ -59,7 +104,9 @@ export function gpuHealthSummary(gpu, checks = []) {
 
   const abnormal = Boolean(
     gpu.errors > 0 ||
-    volNum > 0 ||
+    volPositive ||
+    aggPositive ||
+    conflicts.length ||
     pendingYes ||
     failureYes ||
     linkBad ||
@@ -69,12 +116,16 @@ export function gpuHealthSummary(gpu, checks = []) {
   );
 
   return {
-    volEcc: volEcc !== '' ? String(volEcc) : '',
-    aggEcc: aggEcc !== '' ? String(aggEcc) : '',
+    conflicts,
+    samples,
+    volEcc,
+    aggEcc,
+    volPositive,
+    aggPositive,
     volNum,
     aggNum,
-    remapPending: remapPending || '',
-    remapFailure: remapFailure || '',
+    remapPending,
+    remapFailure,
     pendingYes,
     failureYes,
     linkBad,
@@ -92,6 +143,8 @@ export function eventCodeLabel(e) {
   if (e.kind === 'init') return '初始化失败';
   if (e.kind === 'fallen') return '总线掉线';
   if (e.kind === 'channel') return '通道超时';
+  if (e.kind === 'smi_error') return 'nvidia-smi 访问异常';
+  if (e.kind === 'ecc') return 'ECC 错误';
   if (e.kind === 'lockup') return '软死锁';
   return e.code || e.kind || '事件';
 }
@@ -102,6 +155,7 @@ export function eventDeviceLabel(e, gpus = []) {
     const found = gpus.find((g) => g.id === e.gpu);
     if (found) return found.label;
   }
+  if (e.kind === 'goe' && e.targetUUID) return shortUuid(e.targetUUID);
   return e.address || '系统';
 }
 
@@ -130,10 +184,52 @@ export function displayXidActions(entry, lang = 'cn') {
   });
 }
 
+export function matchesEvent(e, device, query) {
+  const scope = e.deviceNamespace === 'nvswitch' ? 'switch:' + (e.address || '') : String(e.gpu ?? 'system');
+  if (device !== 'all' && scope !== device) return false;
+  if (!query) return true;
+  const match = v => typeof v === 'string' && v.toLowerCase().includes(query);
+  return [eventCodeLabel(e), e.address, e.targetUUID, e.title, e.time, e.raw, e.mirror?.raw].some(match) || e.mirrors?.some(m => match(m.raw) || match(m.time)) ||
+    Boolean(e.structured?.representations?.some(row => match(row.text)));
+}
+
+// A report keeps every physical line for JSON export and the raw log reader.
+// Use the same event projection for overview, timeline, devices, topology and comparison.
+export function eventView(report) {
+  if (!report?.xidMirrors?.length || report.rawReport) return report;
+  const byLine = new Map(report.events.map(e => [e.line, e]));
+  const merged = new Map();
+  const omitted = new Set();
+  const reductions = new Map();
+  for (const { line, section, otherLine, otherSection, matchingLines, sequence } of report.xidMirrors) {
+    const e = byLine.get(line);
+    const other = byLine.get(otherLine);
+    if (line === otherLine || e?.kind !== 'xid' || other?.kind !== 'xid' ||
+        e.gpu !== other.gpu || e.address !== other.address || e.code !== other.code ||
+        merged.has(other) || omitted.has(e) || omitted.has(other)) continue;
+    const item = merged.get(e) || { ...e, section, mirrors: [], matchingLines };
+    const copy = { ...other, section: otherSection, matchingLines, sequence };
+    item.mirrors.push(copy);
+    if (!item.mirror || copy.timeInfo?.kind === 'uptime_seconds') item.mirror = copy;
+    merged.set(e, item);
+    omitted.add(other);
+    reductions.set(e.gpu, (reductions.get(e.gpu) || 0) + 1);
+  }
+  if (!omitted.size) return report;
+  return {
+    ...report,
+    rawReport: report,
+    events: report.events.filter(e => !omitted.has(e)).map(e => merged.get(e) || e),
+    gpus: report.gpus.map(g => reductions.has(g.id)
+      ? { ...g, errors: Math.max(0, g.errors - reductions.get(g.id)) } : g),
+  };
+}
+
 export function groupEvents(events = []) {
   const map = new Map();
   for (const e of events) {
-    const key = `${e.deviceNamespace || 'gpu'}|${e.gpu ?? ''}|${e.address || ''}|${e.kind}|${e.code}`;
+    const unmatched = e.kind === 'goe' && e.gpu == null ? e.targetUUID?.toLowerCase() : '';
+    const key = JSON.stringify([e.deviceNamespace || 'gpu', e.gpu, e.address || '', e.kind, String(e.code), unmatched]);
     const existing = map.get(key);
     const occ = Number(e.occurrenceCount) > 0 ? Number(e.occurrenceCount) : 1;
     if (!existing) {
@@ -188,29 +284,95 @@ export function sortEventsChronologically(events = []) {
 }
 
 // ==================== REPORT COMPARISON ====================
-const HEALTH_FIELDS = {
-  aggEcc: /ECC Errors\/Aggregate\/.*Uncorrect/i,
-  remapPending: /Remapped Rows\/.*Pending/i,
-  remapFailure: /Remapped Rows\/.*Failure/i,
-};
+const HEALTH_KEYS = new Set(['ecc', 'aggEcc', 'remapPending', 'remapFailure']);
+const COMPARE_FIELDS = [
+  ['sn', 'GPU SN'],
+  ['uuid', 'GPU UUID'],
+  ['model', '型号'],
+  ['pci_model', 'PCI 设备描述'],
+  ['pci', 'PCI 地址'],
+  ['physicalSlot', '物理槽位'],
+  ['slotDesignation', '槽位名称'],
+  ['slot', '槽位参考'],
+  ['link', 'PCIe 链路'],
+  ['linkMax', '链路上限'],
+  ['numa', 'NUMA 节点'],
+  ['ecc', '易失未纠 DRAM ECC'],
+  ['aggEcc', '累计未纠 DRAM ECC'],
+  ['remapPending', '行重映射待生效'],
+  ['remapFailure', '行重映射失败'],
+  ['errors', '错误记录数'],
+];
 
-function comparisonHealthField(gpu, key) {
-  return Object.entries(gpu.healthFields || {})
-    .find(([name, rows]) => HEALTH_FIELDS[key].test(name) && rows?.length)?.[1][0];
+function reading(value) {
+  const text = String(value ?? '').trim();
+  return /^(?:—|-|n\/?a|none|unknown|not specified|not available|not supported|to be filled by o\.e\.m\.|default string)$/i.test(text) ? '' : text;
 }
 
-function singleField(gpu, key) {
+function identity(gpu, key) {
+  const value = reading(gpu[key]);
+  if (value === '冲突' || /^(?:GPU-)?[0-]+$/i.test(value)) return '';
+  return key === 'uuid' ? value.toLowerCase() : value;
+}
+
+function identityIndex(gpus) {
+  const index = { sn: new Map(), uuid: new Map() };
+  for (const gpu of gpus) {
+    for (const key of ['sn', 'uuid']) {
+      const value = identity(gpu, key);
+      // Conflicting source values still prevent claiming uniqueness on another card.
+      if (gpu[key] === '冲突') {
+        for (const row of gpu.fields?.[key === 'sn' ? 'serial' : key] || []) {
+          const ambiguous = identity({ [key]: row.value }, key);
+          if (ambiguous) index[key].set(ambiguous, null);
+        }
+      }
+      if (!value) continue;
+      index[key].set(value, index[key].has(value) ? null : gpu);
+    }
+  }
+  return index;
+}
+
+// Resolve candidates in both directions. Split identities must never depend on GPU order.
+function candidate(gpu, own, other) {
+  const keys = ['sn', 'uuid'];
+  const matches = new Set();
+  let duplicate = false;
+  for (const key of keys) {
+    const value = identity(gpu, key);
+    if (!value) continue;
+    if (own[key].get(value) === null || other[key].get(value) === null) duplicate = true;
+    else if (other[key].has(value)) matches.add(other[key].get(value));
+  }
+  const [peer] = matches;
+  if (matches.size > 1 || keys.some((key) => gpu[key] === '冲突' ||
+    (peer && identity(gpu, key) && identity(peer, key) && identity(gpu, key) !== identity(peer, key)))) {
+    return { reason: '身份冲突' };
+  }
+  if (peer) return { peer, matchBy: own.sn.get(identity(gpu, 'sn')) && other.sn.get(identity(gpu, 'sn')) ? 'SN' : 'UUID' };
+  if (duplicate) return { reason: '标识重复' };
+  if (!keys.some((key) => identity(gpu, key))) return { reason: '缺少标识' };
+  return {};
+}
+
+function fieldValue(gpu, key) {
   if (!gpu) return '';
-  if (key === 'model') return gpu.model || '';
-  if (key === 'pci') return gpu.pci || '';
-  if (key === 'slot') return gpu.slot || '';
-  if (key === 'link') return gpu.link || '';
-  if (key === 'linkMax') return gpu.linkMax || '';
-  if (key === 'ecc') return gpu.ecc || '';
-  if (key === 'numa') return gpu.numa || '';
-  if (key === 'errors') return String(gpu.errors ?? 0);
-  if (Object.hasOwn(HEALTH_FIELDS, key)) return comparisonHealthField(gpu, key)?.value ?? '';
-  return '';
+  // The display values may combine lspci, DMI and NVIDIA data. Compare like sources separately.
+  const refs = gpu.pciFields || {};
+  if (key === 'slot' && (refs.slot?.length || refs.slotDesignation?.length)) return '';
+  if (key === 'model' && !gpu.fields?.model?.length && refs.pci_model?.length) return '';
+  if (['physicalSlot', 'slotDesignation', 'pci_model'].includes(key)) {
+    const rows = key === 'pci_model' ? pciModels(refs.pci_model) : refs[key === 'physicalSlot' ? 'slot' : key];
+    return rows?.length > 1 ? '冲突' : reading(rows?.[0]?.value);
+  }
+  if ((key === 'uuid' || key === 'sn') && gpu[key] !== '冲突' && !identity(gpu, key)) return '';
+  if (HEALTH_KEYS.has(key)) {
+    const values = new Set(healthFieldRows(gpu, key).map((row) => reading(row.value)).filter(Boolean));
+    if (values.size > 1) return '多个采集值';
+    if (values.size) return [...values][0];
+  }
+  return reading(gpu[key]);
 }
 
 export function comparisonSourceLine(report, gpu, key) {
@@ -218,119 +380,109 @@ export function comparisonSourceLine(report, gpu, key) {
   const line = (item) => item?.evidence?.line;
   const refs = gpu.pciFields || {};
   switch (key) {
+    case 'sn': return line(gpu.fields?.serial?.[0]);
+    case 'uuid': return line(gpu.fields?.uuid?.[0]);
     case 'model': return line(gpu.fields?.model?.[0]) ?? line(refs.pci_model?.[0]);
-    case 'pci': return gpu.pciEvidence?.line;
+    case 'pci_model': return line(refs.pci_model?.[0]);
+    case 'pci': return gpu.pciEvidence?.line ?? line(gpu.fields?.pci?.[0]);
+    case 'physicalSlot': return line(refs.slot?.[0]);
+    case 'slotDesignation': return line(refs.slotDesignation?.[0]);
     case 'slot': return line(refs.slot?.[0]) ?? line(refs.slotDesignation?.[0]);
     case 'link': return line(refs.link?.[0]);
-    case 'ecc': return line(gpu.metrics?.ecc_dram_volatile?.[0]);
-    case 'errors': return report.events?.find((event) => event.gpu === gpu.id && event.line > 0)?.line;
-    default: return Object.hasOwn(HEALTH_FIELDS, key) ? line(comparisonHealthField(gpu, key)) : null;
+    case 'linkMax': return line(refs.link_max?.[0]);
+    case 'numa': return line(refs.numa?.[0]);
+    case 'errors': return report.events?.find((e) => e.gpu === gpu.id && e.line > 0)?.line;
+    default:
+      if (key.startsWith('xid:')) return report.events?.find((e) =>
+        e.gpu === gpu.id && e.kind === 'xid' && String(e.code) === key.slice(4) && e.line > 0)?.line;
+      if (HEALTH_KEYS.has(key)) return line(healthFieldRows(gpu, key).find((item) => reading(item.value))) ??
+        (key === 'ecc' ? line(gpu.metrics?.ecc_dram_volatile?.[0]) : undefined);
+      return null;
   }
 }
 
-const COMPARE_FIELDS = [
-  ['model', '型号'],
-  ['pci', 'PCI 地址'],
-  ['slot', '槽位参考'],
-  ['link', 'PCIe 链路'],
-  ['ecc', '易失未纠 ECC'],
-  ['aggEcc', '累计未纠 ECC'],
-  ['remapPending', '行重映射待生效'],
-  ['remapFailure', '行重映射失败'],
-  ['errors', '错误记录数'],
-];
-
-function uniqueIdentityMap(gpus = []) {
-  const snCounts = new Map();
-  const uuidCounts = new Map();
-  for (const g of gpus) {
-    if (g.sn && g.sn !== '冲突') snCounts.set(g.sn, (snCounts.get(g.sn) || 0) + 1);
-    if (g.uuid && g.uuid !== '冲突') {
-      const uuid = g.uuid.toLowerCase();
-      uuidCounts.set(uuid, (uuidCounts.get(uuid) || 0) + 1);
-    }
+function xidCounts(report) {
+  const counts = new Map();
+  for (const event of report.events || []) {
+    if (event.kind !== 'xid' || event.gpu == null || event.code == null) continue;
+    if (!counts.has(event.gpu)) counts.set(event.gpu, new Map());
+    const gpu = counts.get(event.gpu);
+    const code = String(event.code);
+    gpu.set(code, (gpu.get(code) || 0) + 1);
   }
-  return { snCounts, uuidCounts };
+  return counts;
+}
+
+function compareField(key, label, a, b) {
+  const comparable = (v) => v && v !== '多个采集值' && v !== '冲突';
+  const review = !comparable(a) || !comparable(b);
+  const normalize = (v) => key === 'uuid' || key === 'pci' ? v.toLowerCase() : v;
+  const changed = !review && normalize(a) !== normalize(b);
+  let delta = '';
+  if (changed && ['ecc', 'aggEcc'].includes(key) && /^\d{1,20}$/.test(a) && /^\d{1,20}$/.test(b)) {
+    const diff = BigInt(b) - BigInt(a);
+    delta = (diff > 0 ? '+' : '') + diff;
+  }
+  return { key, label, before: a || '—', after: b || '—', changed, review, delta };
 }
 
 export function compareReports(baseReport, curReport) {
-  if (!baseReport || !curReport) return { rows: [], serverDiffs: [] };
-  const baseId = uniqueIdentityMap(baseReport.gpus);
-  const curId = uniqueIdentityMap(curReport.gpus);
-  const usedBase = new Set();
-  const conflictingBase = new Set();
   const rows = [];
-
-  for (const cur of curReport.gpus || []) {
-    let matched = null;
-    let matchBy = '';
-    if (cur.sn && curId.snCounts.get(cur.sn) === 1 && baseId.snCounts.get(cur.sn) === 1) {
-      matched = (baseReport.gpus || []).find((b) => b.sn === cur.sn && !usedBase.has(b.id));
-      if (matched) matchBy = 'SN';
-    }
-    const uuid = cur.uuid?.toLowerCase();
-    if (!matched && uuid && curId.uuidCounts.get(uuid) === 1 && baseId.uuidCounts.get(uuid) === 1) {
-      matched = (baseReport.gpus || []).find((b) => b.uuid?.toLowerCase() === uuid && !usedBase.has(b.id));
-      if (matched) matchBy = 'UUID';
-    }
-    const conflict = cur.sn === '冲突' || cur.uuid === '冲突' || (matched && (
-      matched.sn === '冲突' || matched.uuid === '冲突' ||
-      (cur.sn && matched.sn && cur.sn !== matched.sn) ||
-      (uuid && matched.uuid && uuid !== matched.uuid.toLowerCase())
-    ));
-    if (conflict && matched) {
-      conflictingBase.add(matched.id);
-      matched = null;
-    }
-    if (matched) usedBase.add(matched.id);
-
-    const fields = COMPARE_FIELDS.map(([key, label]) => {
-      const a = singleField(matched, key);
-      const b = singleField(cur, key);
-      const changed = Boolean(matched && (a || b) && a !== b);
-      return { key, label, before: a || '—', after: b || '—', changed };
-    });
-    const diffs = fields.filter((f) => f.changed);
-    rows.push({
-      id: `cur-${cur.id}`,
-      label: cur.label,
-      identity: cur.sn || shortUuid(cur.uuid) || cur.pci,
-      matchBy: matched ? matchBy : conflict ? '身份冲突' : '仅当前报告',
-      before: matched,
-      after: cur,
-      fields,
-      diffs,
-      changedCount: matched ? diffs.length : 1,
-    });
-  }
-
-  for (const base of baseReport.gpus || []) {
-    if (usedBase.has(base.id)) continue;
-    const fields = COMPARE_FIELDS.map(([key, label]) => ({
-      key,
-      label,
-      before: singleField(base, key) || '—',
-      after: '—',
-      changed: false,
-    }));
-    rows.push({
-      id: `base-${base.id}`,
-      label: base.label,
-      identity: base.sn || shortUuid(base.uuid) || base.pci,
-      matchBy: conflictingBase.has(base.id) || base.sn === '冲突' || base.uuid === '冲突' ? '身份冲突' : '仅基准报告',
-      before: base,
-      after: null,
-      fields,
-      diffs: [],
-      changedCount: 1,
-    });
-  }
-
   const serverDiffs = [];
-  for (const [k, label] of [['driver', '驱动版本'], ['sn', '服务器 SN'], ['model', '机型'], ['os', '系统']]) {
-    const a = baseReport.server?.[k] || '';
-    const b = curReport.server?.[k] || '';
-    if ((a || b) && a !== b) serverDiffs.push({ key: k, label, before: a || '—', after: b || '—' });
+  if (!baseReport || !curReport) return { rows, serverDiffs };
+  const base = baseReport.gpus || [];
+  const cur = curReport.gpus || [];
+  const baseIndex = identityIndex(base);
+  const curIndex = identityIndex(cur);
+  const baseXids = xidCounts(baseReport);
+  const curXids = xidCounts(curReport);
+  const used = new Set();
+
+  function addRow(before, after, matchBy) {
+    const gpu = after || before;
+    const paired = Boolean(before && after);
+    const fields = [];
+    for (const [key, label] of COMPARE_FIELDS) {
+      const a = fieldValue(before, key);
+      const b = fieldValue(after, key);
+      if (a || b) fields.push(compareField(key, label, a, b));
+    }
+    // A constant total can hide a change of error code. Count log records, not inferred incidents.
+    if (paired && baseReport.events && curReport.events) {
+      const a = baseXids.get(before.id) || new Map();
+      const b = curXids.get(after.id) || new Map();
+      for (const code of new Set([...a.keys(), ...b.keys()])) {
+        fields.push(compareField('xid:' + code, 'Xid ' + code, String(a.get(code) || 0), String(b.get(code) || 0)));
+      }
+    }
+    const diffs = fields.filter((f) => f.changed);
+    const reviews = paired ? fields.filter((f) => f.review) : [];
+    rows.push({
+      id: (after ? 'cur-' : 'base-') + gpu.id, label: gpu.label,
+      identity: matchBy === 'UUID' ? shortUuid(gpu.uuid)
+        : identity(gpu, 'sn') || (identity(gpu, 'uuid') ? shortUuid(gpu.uuid) : gpu.pci || '—'),
+      matchBy, before, after, fields, diffs, reviews, changedCount: diffs.length,
+    });
+  }
+
+  for (const gpu of cur) {
+    const { peer, reason, matchBy } = candidate(gpu, curIndex, baseIndex);
+    if (peer && candidate(peer, baseIndex, curIndex).peer === gpu) {
+      used.add(peer);
+      addRow(peer, gpu, matchBy);
+    } else {
+      addRow(null, gpu, peer ? '身份冲突' : reason || '仅当前报告');
+    }
+  }
+  for (const gpu of base) {
+    if (used.has(gpu)) continue;
+    const { peer, reason } = candidate(gpu, baseIndex, curIndex);
+    addRow(gpu, null, peer ? '身份冲突' : reason || '仅基准报告');
+  }
+  for (const [key, label] of [['driver', '驱动版本'], ['sn', '服务器 SN'], ['model', '机型'], ['os', '系统']]) {
+    const a = reading(baseReport.server?.[key]);
+    const b = reading(curReport.server?.[key]);
+    if (a !== b) serverDiffs.push(compareField(key, label, a, b));
   }
   return { rows, serverDiffs };
 }
@@ -350,7 +502,7 @@ export function describeRelation(code) {
   if (TOPO_RELATION_INFO[code]) return TOPO_RELATION_INFO[code];
   if (/^NV\d+$/.test(code)) {
     const n = code.slice(2);
-    return { short: `${n} 条 NVLink`, title: `${n} 条聚合 NVLink 直连` };
+    return { short: `${n} 条 NVLink`, title: `${n} 条聚合 NVLink 连接` };
   }
   return { short: code, title: code };
 }
@@ -397,7 +549,9 @@ export function buildPathDiagram(rowA, rowB, rel, nodes = {}) {
     return `NUMA ${rowA.numa || '—'}\n ├─ ${rowA.rootBus ? rowA.rootBus + ' → ' : ''}${branchA} (${nameA})\n └─ ${rowB.rootBus ? rowB.rootBus + ' → ' : ''}${branchB} (${nameB})`;
   }
   if (rel === 'SYS') {
-    return `CPU 间跨 NUMA 总线\n ├─ NUMA ${rowA.numa || '—'} · ${addrA || nameA} (${nameA})\n └─ NUMA ${rowB.numa || '—'} · ${addrB || nameB} (${nameB})`;
+    const endpoint = (row, name) => name + (String(row.numa ?? '') ? ' · NUMA ' + row.numa : '');
+    return '跨 NUMA 节点\n ├─ ' + endpoint(rowA, nameA) + (addrA ? '\n │  ' + addrA : '')
+      + '\n └─ ' + endpoint(rowB, nameB) + (addrB ? '\n    ' + addrB : '');
   }
   const nA = nodes[addrA]?.address || addrA || nameA;
   const nB = nodes[addrB]?.address || addrB || nameB;
@@ -405,15 +559,46 @@ export function buildPathDiagram(rowA, rowB, rel, nodes = {}) {
 }
 
 // ==================== EXPORTS ====================
-const safeCell = (v) => String(v ?? '').replace(/[\r\n\t]+/g, ' ').trim();
+const safeCell = (v) => {
+  const text = String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').trim();
+  return /^[=+@＝＋＠－-]/.test(text) ? "'" + text : text;
+};
 
-export function buildTsv(report) {
+function deviceRows(report) {
   const s = report.server || {};
   const header = ['服务器型号', '服务器 SN', 'GPU 编号', '型号', 'PCI 地址', 'GPU SN', 'GPU UUID', '槽位参考', 'PCIe 链路', '易失未纠 ECC', '错误记录'];
   const rows = (report.gpus || []).map((g) => [
-    s.model, s.sn, g.index || g.label, g.model, g.pci, g.sn, g.uuid, g.slot, g.link, g.ecc, g.errors,
+    report.hostPlatform?.model || s.model, s.sn, g.index === 0 ? '0' : g.index || g.label, g.model, g.pci, g.sn, g.uuid, g.slot, g.link, g.ecc, g.errors,
   ]);
-  return [header, ...rows].map((r) => r.map(safeCell).join('\t')).join('\r\n');
+  if (report.gpus?.some(g => g.hostPosition || g.modulePosition || g.moduleHint)) {
+    header.push('固件标记', 'PCI 槽号', 'CPU 分支', '交换芯片上行口', 'GPU 下行口', '同分支网卡', '网卡标记', 'GPU 模块', '模块依据');
+    const paths = { numa: 'NUMA', root: 'PCIe 根端口', rootPort: '根端口号',
+      outerUp: '外层上行口', outerUpPort: '外层上行端口号', outerDown: '外层下行口', outerDownPort: '外层下行端口号',
+      upstreamPort: '交换芯片上行端口号', downstreamPort: 'GPU 下行端口号',
+      outerNic: '外层同支网卡', outerLabel: '外层网卡槽位',
+      topBridge: '第三级上游桥', upperBridge: '第二级上游桥', parentBridge: '直接上游桥' };
+    const columns = Object.keys(paths).filter(k => report.gpus.some(g => g.hostPosition?.[k]));
+    header.push(...columns.map(k => paths[k]));
+    const kinds = { snapshot: '单机排除（待核对）', direct: '采集记录', verified: '交叉核对', history: '历史位置', board: '主板推算',
+      inferred: '排除推算', local: '历史校准（待核对）', template: '机型模板（待核对）',
+      constraint: '约束推算（待核对）' };
+    report.gpus.forEach((g, i) => {
+      const h = g.hostPosition || {};
+      const p = g.modulePosition || g.moduleHint;
+      rows[i].push(h.label, h.slot, h.branch, h.upstream, h.downstream, h.nic, h.nicLabel,
+        p && (g.modulePosition ? p.slot : '可能是 ' + p.slot), kinds[p?.kind], ...columns.map(k => h[k]));
+    });
+  }
+  return [header, ...rows].map(r => r.map(safeCell));
+}
+
+export function buildTsv(report) {
+  return deviceRows(report).map(r => r.join('\t')).join('\r\n');
+}
+
+export function buildCsv(report) {
+  const quote = value => /[",;]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
+  return deviceRows(report).map(r => r.map(quote).join(',')).join('\r\n');
 }
 
 export function buildSummaryText(report) {

@@ -71,6 +71,44 @@ class ImportTests(unittest.TestCase):
         job=self.s.ImportJob();folder=self.s.UPLOADS/('test-'+str(time.monotonic_ns()));folder.mkdir()
         job.path=folder/name;job.path.write_text(SAMPLE,encoding='utf-8');return job
 
+    def test_template_disappears_when_reference_deleted(self):
+        from test_slot_calibration import sample
+        keys = [f'{i:032x}' for i in (1001, 1002, 1003)]
+        try:
+            for i, key in enumerate(keys):
+                case = sample(i, missing=(i,) if i else (), observed=i != 0)
+                (self.s.RESULTS / (key + '.json')).write_text(json.dumps(case), encoding='utf-8')
+            response = self.request('api/case/'+keys[0])
+            self.assertEqual([g['moduleHint']['slot'] for g in response['gpus']], [4,1,7,5,6,8,3,2])
+            self.assertEqual(response['gpus'][1]['moduleHint']['kind'], 'constraint')
+            self.assertFalse(any('modulePosition' in g for g in response['gpus']))
+            self.assertNotIn('moduleHint', (self.s.RESULTS / (keys[0] + '.json')).read_text('utf-8'))
+            self.request('api/cases/delete', json.dumps({'ids': keys[1:2]}).encode())
+            response = self.request('api/case/'+keys[0])
+            self.assertFalse(any('moduleHint' in g for g in response['gpus']))
+        finally:
+            self.s.delete_cases(keys)
+
+    def test_polling_waits_for_upload_cleanup_after_commit(self):
+        entered = threading.Event()
+        release = threading.Event()
+        original = self.s.ImportJob._cleanup
+
+        def slow_cleanup(job):
+            entered.set()
+            release.wait(5)
+            original(job)
+
+        with patch.object(self.s.ImportJob, '_cleanup', slow_cleanup):
+            key = self.request('api/import?name=cleanup.log', SAMPLE.encode())['job']
+            try:
+                self.assertTrue(entered.wait(3))
+                self.assertEqual(self.request('api/job/' + key), {'state': 'running', 'phase': 'cleaning'})
+            finally:
+                release.set()
+            self.assertEqual(self.wait(key)['state'], 'done')
+            self.assertFalse((self.s.UPLOADS / key).exists())
+
     def test_unsupported_file_extension_is_rejected_before_upload(self):
         before=set(self.s.UPLOADS.iterdir())
         with self.assertRaises(urllib.error.HTTPError) as caught:
@@ -110,6 +148,22 @@ class ImportTests(unittest.TestCase):
         fixture = Path(__file__).resolve().parents[1] / 'app/demo.txt'
         job = self.request('api/import?name=sample.txt', fixture.read_bytes())['job']
         self.assertEqual(self.wait(job)['state'], 'done')
+
+    def test_preferences_persist_only_known_values(self):
+        path = 'api/preferences'
+        previous = self.request(path)
+        valid = {'theme': 'dark', 'dense': True, 'wrap': False}
+        try:
+            self.request(path, json.dumps(valid).encode())
+            self.assertEqual(self.request(path), valid)
+            for bad in [dict(valid, theme='unknown'), dict(valid, dense=1),
+                        dict(valid, extra=True), {'wrap': False}, None]:
+                with self.assertRaises(urllib.error.HTTPError) as exc:
+                    self.request(path, json.dumps(bad).encode())
+                self.assertEqual(exc.exception.code, 400)
+                self.assertEqual(self.request(path), valid)
+        finally:
+            self.request(path, json.dumps(previous).encode())
 
     def test_sidebar_mode_is_saved_and_restored_in_page(self):
         for mode,pinned in [('unpin',False),('pin',True)]:
@@ -159,6 +213,32 @@ class ImportTests(unittest.TestCase):
         self.s.delete_cases(result['ids'])
         self.assertTrue(all(key not in self.s.READER.jobs for key in result['ids']))
         with self.assertRaises(urllib.error.HTTPError):self.request('api/log/meta?id='+result['ids'][0])
+
+    def test_original_export_http_auth_revision_and_corrupt_copy(self):
+        raw = SAMPLE.encode().replace(b'\n', b'\r\n') + b'final line'
+        job = self.request('api/import?name=original-test.log.gz', gzip.compress(raw))
+        key = self.wait(job['job'])['ids'][0]
+        report = self.request('api/case/' + key)
+        url = self.service.url + 'api/log/export?id=' + key + '&sha256=' + report['contentSha256']
+        req = urllib.request.Request(url, headers={'X-Local-Token': self.s.TOKEN})
+        with self.assertRaises(urllib.error.HTTPError) as denied:
+            self.opener.open(url)
+        self.assertEqual(denied.exception.code, 403)
+        for invalid in ('?id=../demo', '?id=' + key + '&sha256=old'):
+            with self.assertRaises(urllib.error.HTTPError) as failed:
+                self.request('api/log/export' + invalid)
+            self.assertEqual(failed.exception.code, 400)
+        with self.opener.open(req, timeout=5) as response:
+            self.assertEqual(response.headers['Cache-Control'], 'no-store')
+            self.assertIn('attachment', response.headers['Content-Disposition'])
+            self.assertEqual(int(response.headers['Content-Length']), len(raw))
+            self.assertEqual(response.read(), raw)
+        self.s.source_path(report['input']).write_bytes(gzip.compress(b'changed log'))
+        with self.assertRaises(urllib.error.HTTPError) as changed:
+            self.opener.open(req, timeout=5)
+        self.assertEqual(changed.exception.code, 400)
+        self.assertIn('不一致', json.load(changed.exception)['error'])
+        self.s.delete_cases([key])
 
     def test_storage_failure_is_distinguished_and_releases_job_data(self):
         import errno

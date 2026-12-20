@@ -1,0 +1,176 @@
+NVIDIA bug report log file
+XidLens synthetic demonstration data
+Date: Thu Sep 17 15:13:51 CST 2026
+*** dmidecode -t system
+System Information
+    Manufacturer: Example
+    Product Name: Demo Server 08
+    Serial Number: DEMO-SERVER-008
+*** lspci -Dnnvv
+0000:00:01.0 PCI bridge: Demo
+    Bus: primary=00, secondary=17, subordinate=17
+0000:17:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 0
+    Physical Slot: 1
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+0000:00:02.0 PCI bridge: Demo
+    Bus: primary=00, secondary=31, subordinate=31
+0000:31:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 0
+    Physical Slot: 2
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+0000:00:03.0 PCI bridge: Demo
+    Bus: primary=00, secondary=4b, subordinate=4b
+0000:4b:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 0
+    Physical Slot: 3
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+0000:00:04.0 PCI bridge: Demo
+    Bus: primary=00, secondary=65, subordinate=65
+0000:65:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 0
+    Physical Slot: 4
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+0000:00:05.0 PCI bridge: Demo
+    Bus: primary=00, secondary=9a, subordinate=9a
+0000:9a:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 1
+    Physical Slot: 5
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+0000:00:06.0 PCI bridge: Demo
+    Bus: primary=00, secondary=b4, subordinate=b4
+0000:b4:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 1
+    Physical Slot: 6
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+0000:00:07.0 PCI bridge: Demo
+    Bus: primary=00, secondary=ce, subordinate=ce
+0000:ce:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 1
+    Physical Slot: 7
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+0000:00:08.0 PCI bridge: Demo
+    Bus: primary=00, secondary=e8, subordinate=e8
+0000:e8:00.0 3D controller: NVIDIA H100 SXM
+    NUMA node: 1
+    Physical Slot: 8
+    LnkCap: Port #0, Speed 32GT/s, Width x16
+    LnkSta: Speed 32GT/s, Width x16
+*** nvidia-smi --query-gpu=index,pci.bus_id,uuid --format=csv
+index, pci.bus_id, uuid
+0, 00000000:17:00.0, GPU-SAMPLE-08-000
+1, 00000000:31:00.0, GPU-SAMPLE-08-001
+2, 00000000:4b:00.0, GPU-SAMPLE-08-002
+3, 00000000:65:00.0, GPU-SAMPLE-08-003
+4, 00000000:9a:00.0, GPU-SAMPLE-08-004
+5, 00000000:b4:00.0, GPU-SAMPLE-08-005
+6, 00000000:ce:00.0, GPU-SAMPLE-08-006
+7, 00000000:e8:00.0, GPU-SAMPLE-08-007
+*** nvidia-smi -q
+Driver Version : 570.124.06
+Attached GPUs : 8
+GPU 00000000:17:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08000
+    GPU UUID : GPU-SAMPLE-08-000
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 0
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+GPU 00000000:31:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08001
+    GPU UUID : GPU-SAMPLE-08-001
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 0
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+GPU 00000000:4b:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08002
+    GPU UUID : GPU-SAMPLE-08-002
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 0
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+GPU 00000000:65:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08003
+    GPU UUID : GPU-SAMPLE-08-003
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 0
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+GPU 00000000:9a:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08004
+    GPU UUID : GPU-SAMPLE-08-004
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 0
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+GPU 00000000:b4:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08005
+    GPU UUID : GPU-SAMPLE-08-005
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 1
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+GPU 00000000:ce:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08006
+    GPU UUID : GPU-SAMPLE-08-006
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 0
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+GPU 00000000:e8:00.0
+    Product Name : NVIDIA H100 SXM
+    Serial Number : DEMO-GPU-08007
+    GPU UUID : GPU-SAMPLE-08-007
+    ECC Errors
+        Volatile
+            DRAM Uncorrectable : 0
+        Aggregate
+            DRAM Uncorrectable : 0
+    Remapped Rows
+        Pending : No
+        Remapping Failure Occurred : No
+*** dmesg
+[ 12.000] NVRM: Xid (PCI:0000:65:00): 13, Graphics Exception

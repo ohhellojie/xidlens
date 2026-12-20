@@ -64,6 +64,106 @@ def describe(path):
     return '设备在该字段路径下报告的采集值；保留原始单位、支持状态和采集范围。'
 
 
+
+class LinkStatus:
+    """Capture the latest independent nvlink --status query, keyed by GPU UUID."""
+    command = re.compile(r'^(?:[$#]\s*)?(?:sudo\s+)?(?:[\w./-]+/)?nvidia-smi\s+nvlink\s+(?:--status|-s)(?:\s.*)?$')
+    link = re.compile(r'Link\s+(\d{1,3}):\s+(<inactive>|\d+(?:\.\d+)?\s+GB/s)', re.I)
+
+    def __init__(self):
+        self.active = False
+        self.device = None
+        self.rows = {}
+
+    def consume(self, line, number):
+        text = line.strip()
+        if self.command.fullmatch(text):
+            self.active, self.device = True, None
+            self.rows.clear()
+        elif not self.active or not text:
+            return
+        elif text.startswith('GPU '):
+            match = RemoteLinks.header.fullmatch(text)
+            self.device = match[1].lower() if match and len(self.rows) < 256 else None
+            if self.device:
+                self.rows[self.device] = None if self.device in self.rows else {}
+        elif text.startswith('Link '):
+            rows = self.rows.get(self.device)
+            if rows is not None:
+                match = self.link.fullmatch(text)
+                if not match or int(match[1]) in rows or len(rows) >= 64:
+                    self.rows[self.device] = None
+                else:
+                    rows[int(match[1])] = (match[2].lower() != '<inactive>', number)
+        elif text.startswith('Unable to determine') or text.startswith('NVML: Unable to retrieve NVLink information'):
+            self.device = None
+        else:
+            self.active = False
+
+    def inventory(self, routes):
+        # A query may omit a GPU or compact the ordinals after an inactive link.
+        # Preserve physical numbers and never renumber past alarms.
+        if not self.rows:
+            return routes
+        groups = {}
+        for row in routes:
+            groups.setdefault(row['uuid'], []).append(row)
+        result = []
+        for uuid, group in groups.items():
+            status = self.rows.get(uuid)
+            if not status or status.keys() != set(range(len(group))):
+                continue
+            inactive = next((n for active, n in status.values() if not active), None)
+            ordinal = 0
+            for row in sorted(group, key=lambda r: r['link']):
+                if status[row['link']][0]:
+                    result.append(dict(row, link=ordinal, statusLine=inactive) if inactive else row)
+                    ordinal += 1
+        return result
+
+
+class RemoteLinks:
+    """nvidia-smi nvlink -R. A local link number is scoped to its GPU UUID."""
+    command = re.compile(r'^(?:\$\s*|#\s*)?(?:sudo\s+)?(?:[\w./-]+/)?nvidia-smi\s+nvlink\s+(?:--?remotelinkinfo|-R)(?:\s.*)?$')
+    header = re.compile(r'GPU\s+\d+:\s+.*\(UUID:\s*(GPU-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\)', re.I)
+    route = re.compile(r'Link\s+(\d{1,3}):\s+Remote Device\s+((?:0000)?[\da-f]{4}:[\da-f]{2}:[\da-f]{2}\.[0-7]):\s*Link\s+(\d{1,4})', re.I)
+
+    def __init__(self):
+        self.rows = []
+        self.active = False
+        self.device = None
+        self.overflow = False
+
+    def consume(self, line, number):
+        if self.overflow:
+            return
+        text = line.strip()
+        if self.command.fullmatch(text):
+            self.active, self.device = True, None
+            return
+        if not self.active or not text:
+            return
+        if text.startswith('GPU '):
+            match = self.header.fullmatch(text)
+            self.device = (match[1], number) if match and match[1].lower() != 'gpu-00000000-0000-0000-0000-000000000000' else None
+            return
+        if text.startswith('Unable to determine the device handle for GPU'):
+            self.device = None
+            return
+        if text.startswith('Link '):
+            match = self.route.fullmatch(text)
+            if match and self.device:
+                if len(self.rows) >= 10000:
+                    # A partial map could hide another endpoint for the same link.
+                    self.rows.clear()
+                    self.overflow = True
+                    return
+                self.rows.append(dict(uuid=self.device[0], headerLine=self.device[1], line=number,
+                                      link=int(match[1]), remote=core.bdf(match[2]), remoteLink=int(match[3])))
+            return
+        self.active, self.device = False, None
+
+
 class Collector:
     """Bounded, independently scoped parser for diagnostic sections."""
     def __init__(self, owner):
@@ -90,6 +190,14 @@ class Collector:
             return False
         expanded = raw.expandtabs(8)
         root_m = re.match(r'^([ |+\\-]*)\[(?:([\da-fA-F]{4,8}):)?([\da-fA-F]{2})\]', expanded)
+        if root_m and len(self.tree_stack) > 1 and '|' in root_m[1]:
+            # lspci sometimes lists inaccessible buses as nested [domain:bus]
+            # branches. They are not new roots or proof of a direct parent.
+            branch_col = len(root_m[1].rstrip('+-\\'))
+            while len(self.tree_stack) > 1 and self.tree_stack[-1]['col'] > branch_col:
+                self.tree_stack.pop()
+            if len(self.tree_stack) > 1:
+                return True
         if root_m:
             self.in_lspci_tree = True
             domain = (root_m[2] or '0000').lower().zfill(4)
@@ -143,6 +251,9 @@ class Collector:
             if m[2]:
                 self.tree_stack.append({'col': pos, 'domain': parent_ctx['domain'], 'bus': m[2].lower(), 'chain': chain, 'root': parent_ctx['root']})
                 self.owner.put(node['fields'], 'secondary', m[2].lower(), n, raw, 'lspci -t')
+                limit = re.search(r'-([0-9a-fA-F]{2})\]$', m[0])
+                if limit:
+                    self.owner.put(node['fields'], 'subordinate', limit[1].lower(), n, raw, 'lspci -t')
         if last_address and pos < len(expanded):
             desc = expanded[pos:].strip()
             if desc:
@@ -165,6 +276,7 @@ class Collector:
             nic = re.search(r'/sys/class/(?:infiniband|net)/([^/\s]+)/device', s)
             self.sysfs_nic = nic[1] if nic else None
         if self.count >= 50000:
+            self.snapshot = None
             self.owner.r['complete'] = False
             self.owner.warn('状态与拓扑字段达到 50000 条保存上限。')
             return
@@ -253,6 +365,14 @@ class Collector:
             cls, vendor = (numeric_class[1].lower(), numeric_class[2].lower()) if numeric_class else ('', '')
             kind = 'bridge' if re.search(r'PCI bridge|\[0604\]', desc, re.I) or cls == '0604' else 'gpu' if core.LSPCI_RE.match(line) or (cls in {'0300', '0302', '0380'} and vendor == '10de') else 'nic' if re.search(r'Ethernet|Network|InfiniBand', desc, re.I) or cls.startswith('02') else 'nvme' if re.search(r'Non-Volatile|NVMe', desc, re.I) or cls == '0108' else 'device'
             node = self.owner.r['pci_nodes'].setdefault(self.pci, {'address': self.pci, 'fields': {}})
+            # Some captures append sysfs class/NUMA rows to an lspci dump.
+            # Add affinity without overwriting the vendor, role or PCI evidence.
+            summary = re.fullmatch(r'class=0x[\da-fA-F]{6}\s+numa=(-?\d{1,5})', desc.strip())
+            if summary:
+                if int(summary[1]) >= 0:
+                    self.owner.put(node['fields'], 'numa', summary[1], n, line, 'sysfs class/numa')
+                self.pci = None
+                return
             node.update(kind=kind, bridge=kind == 'bridge', gpu=kind == 'gpu', description=desc, evidence=self.evidence(n, line))
         if self.pci and not m:
             sriov = re.match(r'(IOVCtl|Initial VFs|VF offset):\s*(.+)', s)

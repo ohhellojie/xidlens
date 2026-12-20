@@ -32,6 +32,7 @@ def main():
     files = {'XidLens.exe': exe,
              '使用说明.txt': root/'packaging/使用说明.txt',
              'LICENSE': root/'LICENSE', 'NOTICE.md': root/'NOTICE.md',
+             'licenses/PHOSPHOR-LICENSE.txt': root/'licenses/PHOSPHOR-LICENSE.txt',
              'licenses/LUCIDE-LICENSE.txt': root/'licenses/LUCIDE-LICENSE.txt'}
     python_home = Path(sys.base_prefix)
     for name in ('LICENSE.txt', 'LICENSE'):
