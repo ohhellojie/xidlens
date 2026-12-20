@@ -79,4 +79,8 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 
 遇到解析问题，请在 [Issue](https://github.com/ohhellojie/xidlens/issues/new?template=bug_report.yml) 中附上能复现问题的最小脱敏片段，并说明预期结果和实际结果。
 
-源码采用 [MIT 许可证](LICENSE)。中文 Xid 目录与排查手册由 NVIDIA 公开文档翻译整理，属于非官方译文，保留原始来源。第三方组件和资料的权利归属见 [NOTICE](NOTICE.md)。
+## 许可
+
+本仓库的 XidLens 自有代码在 v2.1.0 之后采用 [GNU AGPL 第 3 版](LICENSE)（`AGPL-3.0-only`）。允许商业使用。分发程序时须遵守相应的源码提供义务。若修改后的程序支持网络交互，须向通过网络与其交互的用户显著提供免费获取该版本对应源码的方式。
+
+[已发布的 v2.1.0](https://github.com/ohhellojie/xidlens/tree/v2.1.0) 及更早的 MIT 版本保留[原许可](licenses/XidLens-MIT-LICENSE.txt)。第三方组件、NVIDIA 资料及译文另有权利归属。其他授权须另行取得。详见[许可范围与依赖说明](NOTICE.md)。

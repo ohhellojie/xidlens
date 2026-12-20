@@ -149,6 +149,15 @@ class ImportTests(unittest.TestCase):
         job = self.request('api/import?name=sample.txt', fixture.read_bytes())['job']
         self.assertEqual(self.wait(job)['state'], 'done')
 
+    def test_license_texts_require_local_session(self):
+        with self.assertRaises(urllib.error.HTTPError) as exc:
+            self.opener.open(self.service.url + 'api/licenses', timeout=5)
+        self.assertEqual(exc.exception.code, 403)
+        info = self.request('api/licenses')
+        self.assertIn('GNU AFFERO GENERAL PUBLIC LICENSE', info['license'])
+        self.assertIn('AGPL-3.0-only', info['notices'])
+        self.assertIn('v2.1.0', info['notices'])
+
     def test_preferences_persist_only_known_values(self):
         path = 'api/preferences'
         previous = self.request(path)

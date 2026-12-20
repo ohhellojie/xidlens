@@ -8,6 +8,7 @@ import importlib.metadata
 from create_icon import create_icon
 from build_receipt import write as write_receipt
 from privacy_guard import Guard
+from license_bundle import bundled_text, notices
 
 def main():
     if sys.platform != 'win32':
@@ -51,7 +52,9 @@ def main():
     stage = root/'build/catalog'
     stage.mkdir(parents=True, exist_ok=True)
     shutil.copy2(args.catalog, stage/'xid_catalog.json')
-    command += ['--add-data', f'{stage/"xid_catalog.json"}:.',
+    legal = stage/'THIRD-PARTY-LICENSES.txt'
+    legal.write_bytes(bundled_text(root, notices(root)))
+    command += ['--add-data', f'{legal}:.', '--add-data', f'{stage/"xid_catalog.json"}:.',
                 '--add-data', f'{root/"LICENSE"}:.', str(root/'app/main.py')]
     subprocess.run(command, cwd=root, env=env, check=True)
     privacy.asset((dist/'XidLens.exe').read_bytes(), 'XidLens.exe')

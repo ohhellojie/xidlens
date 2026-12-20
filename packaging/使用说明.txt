@@ -12,6 +12,10 @@ XidLens · Windows x64 v2.1.0
 日志在本机解析，报告、原日志副本和设置保存在 runtime。
 启动失败时查看 runtime/startup-error.log。
 
+本程序的自有代码采用 GNU AGPL 第 3 版（AGPL-3.0-only），不提供保证。
+在「偏好设置 → 软件与资料版本 → 许可与源码」查看许可、源码地址及第三方声明。
+便携包同时提供 LICENSE、NOTICE.md 和 licenses 目录。
+
 使用说明：https://github.com/ohhellojie/xidlens/blob/main/docs/usage.md
 问题反馈：https://github.com/ohhellojie/xidlens/issues
 

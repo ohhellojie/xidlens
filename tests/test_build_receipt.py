@@ -24,7 +24,7 @@ class BuildReceiptTests(unittest.TestCase):
                      'app/version.py', 'app/logo.png', 'app/xid_catalog.json',
                      'app/knowledge/manual.json', 'requirements-desktop.txt', 'requirements-build.txt',
                      'tools/build_windows.py', 'tools/build_receipt.py', 'tools/privacy_guard.py',
-                     'tools/create_icon.py', 'LICENSE', '.privacy-policy.json', 'packaging/windows-version.txt',
+                     'tools/create_icon.py', 'tools/license_bundle.py', 'NOTICE.md', 'LICENSE', '.privacy-policy.json', 'packaging/windows-version.txt',
                      'dist/XidLens.exe'):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -81,7 +81,7 @@ class BuildReceiptTests(unittest.TestCase):
     def test_rejects_changed_frontend_assets_catalog_and_icon_inputs(self):
         for name in ('app/web/index.html', 'app/web/assets/app.js', 'app/web/assets/app.css', 'app/version.py',
                      'app/logo.png', 'app/xid_catalog.json',
-                     'app/knowledge/manual.json', 'tools/create_icon.py', 'LICENSE'):
+                     'app/knowledge/manual.json', 'tools/create_icon.py', 'tools/license_bundle.py', 'NOTICE.md', 'LICENSE'):
             with self.subTest(name=name):
                 path = self.root / name
                 path.write_bytes(b'changed')

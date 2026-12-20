@@ -73,6 +73,8 @@ cd ..
 
 ## 构建 Windows x64 便携包
 
+打包时需要前端依赖中的许可文本。首次构建前请先在 `frontend` 目录执行 `npm ci`，再返回根目录。
+
 本机试用时，安装构建依赖后可运行 `python tools/build_windows.py --preview`。程序和构建记录放在 `dist/preview/`，不会替换 `dist/XidLens.exe` 或发布用的构建记录。
 
 在 Windows 上完成上述前端构建后执行以下命令。

@@ -79,4 +79,8 @@ The following guides are in Chinese.
 
 To [report a parsing issue](https://github.com/ohhellojie/xidlens/issues/new?template=bug_report.yml), include the smallest redacted excerpt that reproduces it and describe the expected and actual results.
 
-Source code is available under the [MIT License](LICENSE). The Chinese Xid catalog and troubleshooting guide are unofficial translations of public NVIDIA documents and retain links to the originals. See [NOTICE](NOTICE.md) for third-party materials.
+## License
+
+After v2.1.0, original XidLens code in this repository is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). Commercial use is permitted. Follow the corresponding source requirements when distributing the program. If you modify it and your version supports remote network interaction, prominently offer those users access to its corresponding source at no charge.
+
+[The v2.1.0 release](https://github.com/ohhellojie/xidlens/tree/v2.1.0) and earlier MIT releases retain their [original terms](licenses/XidLens-MIT-LICENSE.txt). Third-party components, NVIDIA materials and translations have separate terms. Alternative licensing requires a separate agreement. See [scope and dependency notices](NOTICE.md).

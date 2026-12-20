@@ -479,6 +479,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(asset.read_bytes(),ctype=ctype)
             return self.respond({'error':'不存在的资源'},404)
         if not self.authenticated():return self.respond({'error':'会话已失效，请重新打开程序'},403)
+        if url.path == '/api/licenses':
+            frozen = getattr(sys, 'frozen', False)
+            folder = ROOT if frozen else ROOT.parent
+            notice = 'THIRD-PARTY-LICENSES.txt' if frozen else 'NOTICE.md'
+            try:
+                return self.respond({'license': (folder/'LICENSE').read_text('utf-8'),
+                                     'notices': (folder/notice).read_text('utf-8')})
+            except (OSError, UnicodeError):
+                return self.respond({'error':'无法读取许可文件'}, 500)
         if url.path == '/api/preferences':
             return self.respond(read_preferences())
         if url.path.startswith('/api/log/'):

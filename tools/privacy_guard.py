@@ -301,7 +301,7 @@ class Guard:
                         self.text(part, location, emails=False)
                     else:
                         raise ValueError("Cannot inspect a native dependency")
-                elif normalized == "LICENSE":
+                elif normalized in {"LICENSE", "THIRD-PARTY-LICENSES.txt"}:
                     self.text(part, location, emails=False)
                 else:
                     self.fail(location, "unregistered packaged data")

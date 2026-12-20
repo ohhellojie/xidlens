@@ -338,6 +338,36 @@ function UpdateRow({ name, version, status, children }) {
   );
 }
 
+function LicenseInfo() {
+  const [texts, setTexts] = useState(null);
+  const [error, setError] = useState('');
+  async function load(event) {
+    if (!event.currentTarget.open || texts) return;
+    setError('');
+    try {
+      setTexts(await apiRequest('/api/licenses'));
+    } catch {
+      setError('无法读取许可文件，请重新展开或查看下载包中的 LICENSE 和 NOTICE.md。');
+    }
+  }
+  return (
+    <details className="license-info" onToggle={load}>
+      <summary>许可与源码 · AGPL-3.0-only</summary>
+      <p>© 2026 ohhellojie · 本程序不提供保证。你可以依照下列许可修改和再分发程序。</p>
+      <p>源码与构建说明 · <a href="https://github.com/ohhellojie/xidlens" target="_blank" rel="noopener noreferrer">github.com/ohhellojie/xidlens</a></p>
+      {texts ? (
+        <>
+          <pre className="code-box" tabIndex={0} aria-label="AGPL 许可全文">{texts.license}</pre>
+          <details>
+            <summary>第三方声明与许可范围</summary>
+            <pre className="code-box" tabIndex={0} aria-label="第三方声明">{texts.notices}</pre>
+          </details>
+        </>
+      ) : <p role="status">{error || '正在读取许可文件…'}</p>}
+    </details>
+  );
+}
+
 export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onCheck, onOnlineAction, onKnowledgeAction, onClose }) {
   const app = online?.app;
   const rules = online?.rules;
@@ -399,6 +429,7 @@ export function UpdateModal({ appVersion, online, knowledgeStatus, checking, onC
           );
         })}
       </div>
+      <LicenseInfo />
     </ModalFrame>
   );
 }
