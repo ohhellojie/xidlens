@@ -4,19 +4,19 @@ import { ModalFrame } from './Modals';
 // Each path links an observable symptom to a check the reader can perform.
 export const MANUAL_FIGURES = {
   'triage-fig1': [
-    ['13', '单个任务退出', '核对最早失败的调用', 'One task exited', 'Find the first failing call'],
-    ['pci', '设备从清单消失', '回看 PCIe 上游', 'Device disappeared', 'Trace the PCIe path'],
-    ['network', '多卡通信卡住', '找最先退出的进程', 'Communication stalled', 'Find the earliest exit'],
+    ['13', '应用异常退出', 'CUDA 错误排查', 'Application failure', 'CUDA diagnostics'],
+    ['pci', 'GPU 失联', 'PCIe 链路检查', 'GPU unavailable', 'PCIe diagnostics'],
+    ['network', '多卡通信超时', 'NCCL 通信检查', 'Communication timeout', 'NCCL diagnostics'],
   ],
   'triage-fig2': [
-    ['48', 'ECC · 48 / 63 / 64', '区分影响与修复', 'ECC · 48 / 63 / 64', 'Check impact and repair'],
-    ['fabric', 'NVLink · 74 / 144–150', '沿端口核实对端', 'NVLink · 74 / 144–150', 'Trace the peer endpoint'],
-    ['gsp', 'GSP · 119 / 120', '区分超时与执行异常', 'GSP · 119 / 120', 'Separate timeout and trap'],
+    ['48', 'Xid 48 / 63 / 64', 'ECC 错误与显存修复', 'Xid 48 / 63 / 64', 'ECC and memory repair'],
+    ['fabric', 'Xid 74 / 144–150', 'NVLink 与 NVSwitch', 'Xid 74 / 144–150', 'NVLink and NVSwitch'],
+    ['gsp', 'Xid 119 / 120', 'GSP 超时与执行异常', 'Xid 119 / 120', 'GSP timeouts and exceptions'],
   ],
   'triage-fig3': [
-    ['reset', '有恢复要求', '确认影响范围', 'Recovery requested', 'Scope maintenance'],
-    ['diag', '维护已完成', '安排对照测试', 'Maintenance finished', 'Design a retest'],
-    ['health', '业务已恢复', '与基准持续对比', 'Work resumed', 'Compare to baseline'],
+    ['reset', '维护前', '确认 GPU 恢复操作', 'Before maintenance', 'GPU recovery actions'],
+    ['diag', '维护后', '运行诊断测试', 'After maintenance', 'Diagnostic tests'],
+    ['health', '恢复调度前', '检查设备与作业状态', 'Before resuming work', 'Device and job status'],
   ],
 };
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "kind": "manual",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "updatedAt": "2026-12-20",
   "publisher": "XidLens",
   "license": "AGPL-3.0-only",
@@ -24,27 +24,27 @@
       "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html"
     }
   ],
-  "scope": "XidLens 现场排查手册 · 操作前核实平台条件与维护授权",
+  "scope": "GPU 故障排查、恢复操作与验证方法。",
   "content": {
     "topics": [
       {
         "id": "overview",
-        "group": "读一份报告",
-        "title": "从一份报告开始",
-        "sub": "对象、时间与业务影响",
-        "scope": "在 XidLens 打开日志，先回答三个问题。哪台机器、哪段时间、谁的工作中断了？",
+        "group": "日志分析",
+        "title": "报告概览",
+        "sub": "采集范围与故障时间",
+        "scope": "一份诊断报告可能包含多次启动的日志。分析前应确认故障发生时的主机、设备和作业。",
         "steps": [
           [
-            "确认覆盖范围",
-            "在概览核对采集时间和设备数量。报告截断时，标出能看到的最早和最晚事件。"
+            "采集范围",
+            "在概览中核对主机名、采集时间和 GPU 数量。若报告不完整，确认故障时段是否包含在内。"
           ],
           [
-            "区分记录和故障",
-            "在事件分析选一个过程，展开前后文。一次异常可能留下原始事件、清理消息和恢复要求。"
+            "事件记录",
+            "在「事件分析」中选择故障过程，查看首次报错及其前后文。一次故障可能同时产生错误、通道清理和恢复通知。"
           ],
           [
-            "回到业务结果",
-            "将时间线与调度记录对齐。记录作业是否失败、是否重试成功、设备能否继续接单。"
+            "作业状态",
+            "对照调度系统中的作业起止时间、退出码和重试结果，确认受影响的作业。"
           ]
         ],
         "refs": [
@@ -60,22 +60,22 @@
       },
       {
         "id": "start",
-        "group": "读一份报告",
-        "title": "在日志里认准一张卡",
+        "group": "日志分析",
+        "title": "GPU 身份确认",
         "sub": "UUID、序列号与 PCI 地址",
-        "scope": "换卡、重启和设备重新枚举都可能改变编号。跨报告比较前先确认身份。",
+        "scope": "GPU 序号和 PCI 地址可能在重启或更换板卡后发生变化。比较不同时间的报告时，优先核对物理 GPU 的 UUID。",
         "steps": [
           [
-            "从报错行出发",
-            "在事件分析点击行号。记下完整 PCI 地址、启动周期和当时的进程，保留域号。"
+            "故障时的 PCI 地址",
+            "在「事件分析」中点击行号，查看原始记录中的 PCI 地址和时间。若日志包含 PCI 域号，保留完整地址。"
           ],
           [
-            "用稳定标识复核",
-            "在设备清单核对物理 GPU 的 UUID 和 SN。MIG 实例与父卡分开记录，序列号相同也要核对板卡结构。"
+            "设备标识",
+            "在「设备清单」中核对 GPU UUID 和序列号（SN）。使用 MIG 时，分别记录物理 GPU 和实例的 UUID。"
           ],
           [
-            "遇到冲突就分段",
-            "同一地址先后出现不同 UUID 时分别建时间段。缺少切换证据的事件保留在地址层，不指定物理卡。"
+            "地址变更",
+            "若同一 PCI 地址对应多个 UUID，按启动时间和换卡记录分段核对。无法确认故障时的 UUID 时，仅记录 PCI 地址。"
           ]
         ],
         "refs": [
@@ -93,30 +93,30 @@
         ],
         "commands": [
           {
-            "title": "查看当前设备对应关系",
+            "title": "查询 GPU 标识",
             "code": "nvidia-smi --query-gpu=index,pci.bus_id,uuid,serial --format=csv",
-            "note": "仅反映执行时的可见设备。向外提供记录前请遮盖标识。"
+            "note": "列出当前可见的设备。故障时的对应关系需从历史日志确认。"
           }
         ]
       },
       {
         "id": "triage",
-        "group": "读一份报告",
-        "title": "按现象选择排查路径",
-        "sub": "从影响范围追到可验证的证据",
-        "scope": "选最接近现场的现象，沿对应路径核查。信息不足时先补证据。",
+        "group": "日志分析",
+        "title": "故障分类与排查",
+        "sub": "作业、设备与通信异常",
+        "scope": "根据作业状态和日志中的错误类型选择排查方法。",
         "steps": [
           [
-            "先看什么停了",
-            "将作业退出、设备失联和通信中断分别标在时间线上。"
+            "故障现象",
+            "对照作业退出时间和设备日志，确定最先出现的异常。"
           ],
           [
-            "再找第一条有效线索",
-            "回到原始日志，查清最早出现异常的组件及其设备身份。"
+            "错误类型",
+            "检查同一 GPU 上的相关 Xid。涉及多张 GPU 时，核对链路两端的记录。"
           ],
           [
-            "最后确认恢复条件",
-            "把恢复要求、实际操作和复测结果分开记录。"
+            "恢复与验证",
+            "按设备当前的恢复要求安排维护，完成后复测受影响的作业。"
           ]
         ],
         "refs": [
@@ -142,38 +142,38 @@
           {
             "id": "triage-fig1",
             "step": 0,
-            "caption": "影响范围"
+            "caption": "故障分类"
           },
           {
             "id": "triage-fig2",
             "step": 1,
-            "caption": "事件证据"
+            "caption": "相关 Xid"
           },
           {
             "id": "triage-fig3",
             "step": 2,
-            "caption": "恢复验证"
+            "caption": "维护阶段"
           }
         ]
       },
       {
         "id": "xid-intro",
-        "group": "读一份报告",
-        "title": "读懂一行 Xid",
-        "sub": "GPU、NVSwitch 与普通系统日志",
-        "scope": "一行日志表明某个组件报告了状态。起因可能在它的上游。",
+        "group": "日志分析",
+        "title": "Xid 日志格式",
+        "sub": "错误编号与设备标识",
+        "scope": "Xid 是 NVIDIA 驱动报告的事件编号。同一编号可能对应多种原因。",
         "steps": [
           [
-            "看上报者",
-            "把 NVRM 的 Xid 和 NVSwitch 的 SXid 分开。两者即使编号一样，含义也要分别查询。"
+            "事件来源",
+            "GPU 驱动报告 Xid，NVSwitch 报告 SXid。两类事件的编号分别定义。"
           ],
           [
-            "提取最小线索",
-            "从 PCI 字段和编号开始，按需补充 pid、通道、端口和状态位。内核线程名未必是出错作业。"
+            "日志字段",
+            "PCI 地址标识设备，冒号后的数字为 Xid 编号。进程 ID、通道号、链路号和状态字随错误类型而异。"
           ],
           [
-            "看下一行",
-            "紧随其后的文字可能补足异常地址、恢复状态或端口。先看前后文再决定哪些属于同一过程。"
+            "后续记录",
+            "异常地址、固件任务号或恢复操作可能另起一行。按设备地址和时间核对这些字段。"
           ]
         ],
         "refs": [
@@ -192,22 +192,22 @@
       },
       {
         "id": "xid-working",
-        "group": "读一份报告",
-        "title": "区分重复、伴随与复发",
-        "sub": "同一条错误可能有多份记录",
-        "scope": "报告可能同时收录环形缓冲区、系统日志和历史片段。先从两条最相似的记录开始。",
+        "group": "日志分析",
+        "title": "重复记录与故障复发",
+        "sub": "日志来源与时间戳",
+        "scope": "同一条内核消息可能同时出现在 dmesg 和系统日志中。统计故障次数时需区分重复采集和再次报错。",
         "steps": [
           [
-            "先校时",
-            "内核秒数从本次启动算起。用相邻的共同事件核对墙钟偏移，跨重启或时区不清时分开比较。"
+            "时间基准",
+            "内核时间戳通常表示启动后的秒数。用两份日志中相同的事件校对时间。不同启动周期的时间戳不能直接比较。"
           ],
           [
-            "检查上下文指纹",
-            "对照设备、进程、任务号、异常地址及前后顺序。只有相同秒数或相同 Xid 时，保留两条候选。"
+            "重复记录",
+            "核对设备、进程、任务号、故障地址和相邻消息的顺序。仅编号相同或发生在同一秒，不足以判定重复。"
           ],
           [
-            "寻找复发边界",
-            "中间有成功任务、复位、重启或新上下文时，优先排查新一轮故障。单独保留不同的原文行号。"
+            "故障复发",
+            "若两次报错之间设备已复位、主机已重启或作业已恢复运行，应分别核查两次事件，保留各自的原文行号。"
           ]
         ],
         "refs": [
@@ -227,23 +227,23 @@
         ],
         "tables": [
           {
-            "title": "以 GSP 事件为例",
+            "title": "GSP 日志示例",
             "head": [
-              "观察",
-              "如何记录"
+              "记录",
+              "判断依据"
             ],
             "rows": [
               [
-                "两个来源的 120，任务和前后序列吻合",
-                "一次异常，保留两个出处"
+                "两份日志均有 Xid 120",
+                "若设备、时间、任务号及相邻记录一致，按一次事件统计，保留两处来源。"
               ],
               [
-                "同一卡先 120 后 154",
-                "一个过程中的异常和恢复要求"
+                "同一 GPU 先报告 120，随后报告 154",
+                "若时间连续，分别记录执行异常和恢复操作。"
               ],
               [
-                "恢复并接单后再次出现 120",
-                "另起一次，核查相同触发条件"
+                "作业恢复后再次出现 Xid 120",
+                "按新的事件检查，比较两次异常的任务号和地址。"
               ]
             ]
           }
@@ -251,22 +251,22 @@
       },
       {
         "id": "xid-catalog",
-        "group": "读一份报告",
-        "title": "用目录核对寄存器",
-        "sub": "IntrInfo、ErrorStatus 与版本",
-        "scope": "按 Ctrl+K 查询编号。XidLens 的说明用于选择下一项检查，设备处置以现场状态为准。",
+        "group": "日志分析",
+        "title": "NVLink 寄存器解码",
+        "sub": "Xid 144–150",
+        "scope": "按 Ctrl+K 打开 Xid 目录，输入错误编号，选择「查看解码表」。使用故障发生时的驱动版本。",
         "steps": [
           [
-            "选择驱动分支",
-            "144 至 150 可展开解码表。用事发时的驱动分支选 R575 前或 R575 起的掩码。"
+            "选择掩码",
+            "R575 之前使用 V1，子码取 IntrInfo[9:5]。从 R575 开始使用 V2，子码取 IntrInfo[6:0]。"
           ],
           [
-            "比对两组字段",
-            "按位检查 IntrInfo，再对照 ErrorStatus 中置位的项目。横线表示该位不参与此项比较。"
+            "核对状态位",
+            "将 IntrInfo 与掩码逐位比较，忽略标为短横线的位。再检查 ErrorStatus 中已置位的项目。"
           ],
           [
-            "保留歧义",
-            "没有版本、端口或状态值时，列出仍符合的解释。旧报告中的解析说明可能与当前目录版本不同。"
+            "多个匹配项",
+            "若同时匹配多项，保留原始寄存器值及各项结果。缺少驱动版本或状态值时，不指定唯一子码。"
           ]
         ],
         "refs": [
@@ -290,22 +290,22 @@
       },
       {
         "id": "triage-xid",
-        "group": "定位异常",
-        "title": "几条 Xid 算一次故障",
-        "sub": "先行异常、伴随消息与恢复动作",
-        "scope": "从最早有明确对象的异常开始。下列组合是核查入口，单独出现的事件也要保留。",
+        "group": "故障排查",
+        "title": "Xid 事件关联",
+        "sub": "错误、通道清理与恢复通知",
+        "scope": "同一故障可能产生多条 Xid。需结合设备、时间和作业状态判断各条记录之间的关系。",
         "steps": [
           [
-            "确认同一轮工作",
-            "对照启动周期、设备、上下文与作业边界，先排除跨来源的副本。"
+            "核对设备与时间",
+            "确认事件属于同一启动周期。核对 GPU UUID、PCI 地址、进程和通道，排除重复采集的记录。"
           ],
           [
-            "检查方向",
-            "在清理或恢复记录之前找具体异常。没有 154 时，仍可对照内存修复、进程退出和设备状态。"
+            "确定事件顺序",
+            "从 Xid 45 或 154 向前查找相关错误。没有 Xid 154 时，可结合内存修复记录、作业退出码和设备状态判断。"
           ],
           [
-            "分开记录事实与推断",
-            "列出行号和时间。把缺失的端口映射或采样间隔写成待核实项。"
+            "记录判断依据",
+            "保留相关行号、时间和设备标识。若缺少端口映射或时间戳，注明哪些事件之间的关系尚未确认。"
           ]
         ],
         "refs": [
@@ -335,52 +335,52 @@
         "branches": [
           {
             "label": "13 + 31",
-            "title": "先查同一任务的访问范围",
+            "title": "图形引擎异常与内存访问错误",
             "code": "31",
-            "text": "核对地址和调用栈。不同进程遇到相同编号时分别分析。",
+            "text": "检查 Xid 13 和 31 是否来自同一进程和通道。若故障地址与调用栈一致，检查对应的内存访问。",
             "extra": ""
           },
           {
             "label": "48 + 63",
-            "title": "核对修复是否落地",
+            "title": "ECC 错误与修复记录",
             "code": "63",
-            "text": "查同卡待生效标志、失败状态和下次采样，保留 48 的影响记录。",
+            "text": "核对 Xid 48 与 63 的设备和时间。若两者关联，分别记录错误及修复状态，避免重复统计。",
             "extra": ""
           },
           {
             "label": "79 + 45",
-            "title": "查掉卡与清理的先后",
+            "title": "设备失联与通道清理",
             "code": "79",
-            "text": "对照总线日志和作业取消时间。清理可能是失联之后的结果。",
+            "text": "若 Xid 45 出现在同一 GPU 的 Xid 79 之后，检查作业是否因设备失联而退出。",
             "extra": ""
           },
           {
             "label": "120 + 154",
-            "title": "保留恢复状态变化",
+            "title": "GSP 异常与恢复操作",
             "code": "154",
-            "text": "以 120 追查异常位置，以 154 核对恢复要求。先确认设备和时间连续。",
+            "text": "Xid 120 记录 GSP 执行异常。若同一 GPU 随后报告 Xid 154，按记录中的恢复操作检查设备状态。",
             "extra": ""
           }
         ]
       },
       {
         "id": "pci",
-        "group": "定位异常",
-        "title": "掉卡后从上游找证据",
-        "sub": "Xid 79、AER 与供电",
-        "scope": "失联后采集的清单可能只剩正常设备。先从掉卡前的记录还原路径。",
+        "group": "故障排查",
+        "title": "PCIe 设备失联",
+        "sub": "GPU 掉卡、Xid 79 与 AER",
+        "scope": "GPU 失联后，nvidia-smi 可能无法列出该设备。可从故障前的内核日志和设备清单确认其位置。",
         "steps": [
           [
-            "找最后一次在线",
-            "沿 PCI 地址回溯 UUID。三卡示例可从 c1:00.0 的 79 回到原文，核对同一事件在不同来源的位置。"
+            "确认失联设备",
+            "根据 Xid 79 中的 PCI 地址，查找此前记录的 GPU UUID。三卡示例中可搜索 c1:00.0 查看对应记录。"
           ],
           [
-            "向上追一层",
-            "在连接拓扑找直接上游端口，查 AER、DPC 和链路训练。兄弟设备同时消失时优先检查共享路径。"
+            "检查上游端口",
+            "在「连接拓扑」中确认 GPU 所连接的端口，检查 PCIe AER、DPC 和链路重新训练记录。若同一交换芯片下的多个设备同时失联，检查公共上游链路。"
           ],
           [
-            "交叉验证",
-            "对齐带外电源、温度和维护记录。仅有 79 时先标为失联，保留板卡、插槽和上游链路三种可能。"
+            "检查供电与维护记录",
+            "核对故障时的电源、温度告警和维护操作。仅凭 Xid 79 无法确定故障部件是 GPU、插槽还是上游设备。"
           ]
         ],
         "refs": [
@@ -404,30 +404,30 @@
         ],
         "commands": [
           {
-            "title": "查看当前总线树",
+            "title": "查看 PCIe 拓扑",
             "code": "lspci -D -t",
-            "note": "Linux 主机需要 pciutils。缺失端点须另找历史快照。"
+            "note": "适用于安装了 pciutils 的 Linux 系统。已失联的设备可能不在列表中。"
           }
         ]
       },
       {
         "id": "fabric",
-        "group": "定位异常",
-        "title": "多卡报错从哪一端开始",
-        "sub": "NVLink、NVSwitch 与跨卡影响",
-        "scope": "同时出现的报错可能有共同上游，也可能互不相关。先画出实际可走的路径。",
+        "group": "故障排查",
+        "title": "NVLink 与 NVSwitch 故障",
+        "sub": "端口映射与跨卡关联",
+        "scope": "多张 GPU 同时报错时，需要确认设备之间的实际连接和错误发生的先后顺序。",
         "steps": [
           [
-            "核实端点",
-            "用 GPU UUID、链路号、交换端 GUID 和端口配对。区分实测、推算和未知，不能把相同端口号直接连起来。"
+            "确认端口映射",
+            "核对 GPU UUID、本端链路号、交换机 GUID 和端口号。推算的连接需另行验证。端口编号相同不能证明两端相连。"
           ],
           [
-            "沿路径查事件",
-            "区分直连桥与交换路径。查两端 Xid、交换端 SXid、Fabric Manager 注册和错误计数变化。"
+            "检查链路两端",
+            "直连时比较两张 GPU 的 Xid 和错误计数。经过 NVSwitch 时，同时检查 SXid、交换端口状态及 Fabric Manager 注册日志。"
           ],
           [
-            "尝试推翻假设",
-            "检查是否先发生整机维护、供电波动或共享 PCIe 上游异常。只有时间接近时仅记录共现。"
+            "检查公共故障源",
+            "核对供电、PCIe 上游链路和主机维护记录。若只有时间相近这一项依据，无法确认故障传播方向。"
           ]
         ],
         "refs": [
@@ -456,35 +456,35 @@
         ],
         "commands": [
           {
-            "title": "查看设备间连接类型",
+            "title": "查看 GPU 连接矩阵",
             "code": "nvidia-smi topo -m",
-            "note": "矩阵可验证可达关系，不能单独确定物理端口。"
+            "note": "矩阵显示设备间的连接类型，不能据此确定物理端口号。"
           },
           {
-            "title": "查看 NVLink 当前状态",
+            "title": "查询 NVLink 状态",
             "code": "nvidia-smi nvlink -s",
-            "note": "关注同型号设备间的差异，休眠或未布线的链路也可能不活跃。"
+            "note": "未连接或处于休眠状态的链路也可能显示为非活动。"
           }
         ]
       },
       {
         "id": "gsp",
-        "group": "定位异常",
-        "title": "拆开 GSP 异常与超时",
-        "sub": "RPC、任务号与恢复状态",
-        "scope": "119 记录等待超时，120 提供执行异常线索。两者没有固定的出现顺序。",
+        "group": "故障排查",
+        "title": "GSP 超时与执行异常",
+        "sub": "Xid 119、120、154",
+        "scope": "Xid 119 表示驱动等待 GSP 响应超时。Xid 120 表示 GSP 执行固件任务时发生异常。两者可以单独出现。",
         "steps": [
           [
-            "保存首个异常",
-            "提取 RPC、任务号、程序计数器和进程标识。检查同一启动周期是否已有总线失联。"
+            "检查错误字段",
+            "对于 Xid 119，记录 RPC 编号和等待时间。对于 Xid 120，记录异常类型、任务号和程序计数器（PC）。"
           ],
           [
-            "比较范围",
-            "只有同一工作负载能触发时保留最小输入。不同卡同时超时时比对主机调度停顿与管理操作。"
+            "确认受影响的设备",
+            "若多张 GPU 同时超时，检查主机调度和 PCIe 日志。若同一任务反复触发异常，比较出错地址、驱动和 GSP 固件版本。"
           ],
           [
-            "检查后续状态",
-            "核对 154 的原始动作、驱动与 GSP 固件版本，以及设备是否重新响应管理查询。"
+            "确认恢复要求",
+            "检查同一 GPU 后续的 Xid 154。设备仍可访问时，使用 nvidia-smi -q 查询当前恢复操作。"
           ]
         ],
         "refs": [
@@ -510,22 +510,22 @@
       },
       {
         "id": "13",
-        "group": "定位异常",
-        "title": "一个作业反复失败",
-        "sub": "CUDA、越界访问与并发",
-        "scope": "先在隔离环境复现，避免在生产任务上附加调试器。",
+        "group": "故障排查",
+        "title": "CUDA 应用异常",
+        "sub": "Xid 13、31 与内存访问",
+        "scope": "应用异常可由无效指令、非法内存访问或并发操作引起。调试应在独立的测试环境中进行。",
         "steps": [
           [
-            "固定触发条件",
-            "保留输入形状、随机种子、并行规模和软件版本。单进程单卡复测后逐个恢复并发条件。"
+            "复现故障",
+            "记录输入尺寸、随机种子、并行规模和软件版本。使用单进程、单 GPU 复测，再逐步增加并发量。"
           ],
           [
-            "定位第一处错误",
-            "用 Compute Sanitizer 的 memcheck 检查非法访问。借助带行号信息的测试构建，在 CUDA-GDB 定位最早失败的调用。"
+            "定位出错指令",
+            "使用 Compute Sanitizer 的 memcheck 检查内存访问。若程序包含行号信息，可使用 CUDA-GDB 定位出错的源代码。"
           ],
           [
-            "切换一个变量",
-            "让相同输入换卡运行，再让原卡处理另一份输入。用 Nsight Systems 对齐队列，用 Nsight Compute 检查可疑内核。"
+            "比较测试结果",
+            "在另一张 GPU 上运行相同输入，再更换输入复测原 GPU。可使用 Nsight Systems 检查任务时序，使用 Nsight Compute 分析指定内核。"
           ]
         ],
         "refs": [
@@ -557,30 +557,30 @@
         ],
         "commands": [
           {
-            "title": "核对本机工具参数",
+            "title": "查看 Compute Sanitizer 参数",
             "code": "compute-sanitizer --help",
-            "note": "先确认工具版本和测试权限。插桩会改变执行时间。"
+            "note": "调试工具可能改变执行时间，建议在测试环境中复现。"
           }
         ]
       },
       {
         "id": "48",
-        "group": "定位异常",
-        "title": "把 ECC 事件和修复结果分开",
-        "sub": "Xid 48、错误隔离与行重映射",
-        "scope": "一条错误、一次计数增长和一条修复消息可能描述同一轮异常。先核对计数口径。",
+        "group": "故障排查",
+        "title": "ECC 错误与显存修复",
+        "sub": "Xid 48、63、64、94、95",
+        "scope": "Xid 48 表示发生不可纠正的 ECC 错误。错误位置、影响范围和修复结果可能分别记录在其他 Xid 中。",
         "steps": [
           [
-            "确定位置",
-            "对照 171、172 与 DRAM、SRAM 分项。区分本轮易失计数和累计计数，核对中间是否重新加载过驱动。"
+            "确定错误位置",
+            "比较 DRAM 和 SRAM 的 ECC 计数。部分驱动使用 Xid 171 标识 DRAM，使用 Xid 172 标识 SRAM。比较易失计数时，需核对驱动是否重新加载。"
           ],
           [
-            "判断影响",
-            "94 提示影响受到限制，95 提示范围可能扩大。出现 140 或设备仍不健康时，暂停派发并升级处理。"
+            "确认影响范围",
+            "Xid 94 表示错误已隔离，检查受影响的应用。Xid 95 表示其他作业也可能受影响。若出现 Xid 140 或设备仍异常，暂停分配新作业。"
           ],
           [
-            "跟踪修复",
-            "结合机型查退役页或行重映射，核实 pending 和 failure。63 不能代替成功复测，64 需要追踪失败原因。"
+            "检查修复状态",
+            "按 GPU 型号检查页退役或行重映射（Row Remapping）。Xid 63 表示修复信息已记录，仍需检查是否待生效。Xid 64 表示记录失败。"
           ]
         ],
         "refs": [
@@ -618,53 +618,53 @@
         ],
         "tables": [
           {
-            "title": "八卡示例怎样读",
+            "title": "八卡示例 · GPU 5",
             "head": [
-              "观察",
-              "下一项核对"
+              "记录",
+              "检查方法"
             ],
             "rows": [
               [
-                "GPU 5 有多条 48",
-                "把原文、重复来源和故障过程分别计数"
+                "多条 Xid 48",
+                "核对事件时间和原始行号，排除不同日志来源中的重复记录。"
               ],
               [
-                "同卡另有 63",
-                "按时间查修复记录，避免与 48 机械相加"
+                "同一 GPU 出现 Xid 63",
+                "检查与 Xid 48 的时间关系，确认修复信息是否已记录。"
               ],
               [
-                "基准与当前的累计数不同",
-                "确认 UUID 与字段相同再算差值"
+                "累计 ECC 计数变化",
+                "确认两份报告的 UUID、错误类型及计数范围一致，再计算差值。"
               ]
             ]
           }
         ],
         "commands": [
           {
-            "title": "查看 ECC 分项",
+            "title": "查询 ECC 计数",
             "code": "nvidia-smi -q -d ECC",
-            "note": "保留采样时间及卡的 UUID。不支持的字段不能按零处理。"
+            "note": "记录采样时间和 UUID。设备不支持的字段不能按零计算。"
           }
         ]
       },
       {
         "id": "mem-rma",
-        "group": "定位异常",
-        "title": "准备显存维修证据",
-        "sub": "退役页、备用行与阈值",
-        "scope": "服务标准随机型、保修和固件变化。请使用适用的供应商政策核定维修资格。",
+        "group": "故障排查",
+        "title": "显存故障与送修",
+        "sub": "退役页、重映射与 SRAM 阈值",
+        "scope": "送修条件取决于设备型号及供应商的保修政策。单条 Xid 或累计错误数不足以判定需要更换 GPU。",
         "steps": [
           [
-            "区分机制",
-            "旧平台可能记录退役页，支持重映射的型号还会给出备用行分布。分别保留原字段及采样时间。"
+            "显存修复记录",
+            "对支持页退役的型号，记录退役页数和待退役状态。对支持行重映射的型号，记录重映射次数和备用行余量。"
           ],
           [
-            "区分待生效和失败",
-            "记录重映射失败标志、剩余资源与 SRAM 阈值。对照维护后的同卡快照验证状态。"
+            "修复结果",
+            "分别记录待生效和失败标志。对于 SRAM 错误，另行记录错误类型和阈值状态。"
           ],
           [
-            "附上可复核的变化",
-            "提供相同负载前后的计数和诊断结果。仅凭一条 Xid 或单个累计值无法决定换卡。"
+            "送修资料",
+            "提供故障前后同一 GPU 的采样时间、错误计数、负载和诊断结果，注明维护后是否再次发生。"
           ]
         ],
         "refs": [
@@ -690,35 +690,35 @@
         ],
         "commands": [
           {
-            "title": "查看行重映射",
+            "title": "查询行重映射状态",
             "code": "nvidia-smi -q -d ROW_REMAPPER",
-            "note": "在支持此查询的设备与驱动上使用。"
+            "note": "此查询要求设备及驱动支持行重映射。"
           },
           {
-            "title": "查看页退役",
+            "title": "查询退役页",
             "code": "nvidia-smi -q -d PAGE_RETIREMENT",
-            "note": "核对待退役状态和退役原因。"
+            "note": "检查退役原因及是否有待处理的页面。"
           }
         ]
       },
       {
         "id": "network",
-        "group": "定位异常",
-        "title": "通信卡住时缩小范围",
-        "sub": "NCCL、节点内与节点间路径",
-        "scope": "一次 collective 超时可能只是某个 rank 更早退出的结果。",
+        "group": "故障排查",
+        "title": "NCCL 通信超时",
+        "sub": "节点内与跨节点通信",
+        "scope": "一个进程提前退出可能导致其他进程等待集合通信超时。应先检查各进程的应用日志。",
         "steps": [
           [
-            "找首个退出的 rank",
-            "把每个进程映射到主机和 GPU，比较应用异常、系统日志与超时的顺序。"
+            "确认首个异常进程",
+            "根据 rank 确认主机和 GPU，对照应用退出、设备报错和通信超时的时间。"
           ],
           [
-            "按路径切分",
-            "区分同机直连、同机交换和跨节点流量。检查网卡计数、PCIe 上游与互连状态。"
+            "检查通信路径",
+            "节点内检查 PCIe、NVLink 和 NVSwitch。跨节点通信还需检查网卡错误计数及其上游 PCIe 端口。"
           ],
           [
-            "获批后做对照",
-            "在空闲测试节点用 nccl-tests 固定消息大小，从单机双卡逐步扩到多机。每次只改变卡组或网络路径之一。"
+            "验证故障范围",
+            "在获准使用的空闲节点上运行 nccl-tests。固定消息大小，从单机双卡开始，每次只改变 GPU 组合或网络路径。"
           ]
         ],
         "refs": [
@@ -742,22 +742,22 @@
       },
       {
         "id": "collect",
-        "group": "验证与交接",
-        "title": "保留能复核的现场",
-        "sub": "时间范围、原文与脱敏",
-        "scope": "在重启、复位或清除计数之前保存证据。原始诊断包通常含有敏感信息。",
+        "group": "维护与验证",
+        "title": "诊断信息采集",
+        "sub": "内核日志与设备状态",
+        "scope": "复位、重启或清除计数器前，应保存故障时的日志和设备状态。",
         "steps": [
           [
-            "保存时间基准",
-            "记录主机时区、启动边界和作业开始结束时间。Linux 上可按现场流程采集 nvidia-bug-report.sh 输出并保留原件。"
+            "记录时间与环境",
+            "记录时区、启动时间和作业起止时间。Linux 系统可按现场规程使用 nvidia-bug-report.sh 采集诊断报告。"
           ],
           [
-            "补齐报告外的信息",
-            "另存调度事件、带外告警和交换侧记录。留下报错前后各一段连续日志，保留行号。"
+            "补充相关日志",
+            "保存调度系统、带外管理控制器和交换机的同期记录。保留故障前后的连续日志及原始行号。"
           ],
           [
-            "只分享最小片段",
-            "在副本中移除凭据、主机名、地址和个人信息。用一致的代号替换 SN 和 UUID，复核跨卡关系仍能辨认。"
+            "提交前脱敏",
+            "保留原件，仅分享必要的副本。移除凭据、主机名、地址和个人信息。同一 SN 或 UUID 使用相同代号，便于核对设备关系。"
           ]
         ],
         "refs": [
@@ -773,30 +773,30 @@
         ],
         "commands": [
           {
-            "title": "查看当前启动的内核时序",
+            "title": "查看本次启动的内核日志",
             "code": "journalctl -k -b -o short-monotonic --no-pager",
-            "note": "适用于有读取权限的 systemd 环境。旧启动需另选记录。"
+            "note": "适用于使用 systemd 且有日志读取权限的 Linux 环境。"
           }
         ]
       },
       {
         "id": "reset",
-        "group": "验证与交接",
-        "title": "恢复前确认影响边界",
-        "sub": "Xid 154、排空与复位",
-        "scope": "这里的检查不会自动执行维护。复位、停服务或重启都可能中断其他用户。",
+        "group": "维护与验证",
+        "title": "GPU 恢复操作",
+        "sub": "Xid 154、复位与重启",
+        "scope": "Xid 154 记录恢复操作的变化。实际维护前，需确认设备当前状态以及复位可能影响的其他 GPU 和作业。",
         "steps": [
           [
-            "读取动作原文",
-            "对照同卡 154 与当前 GPU Recovery Action。先核对驱动分支、时间和设备身份，再判断哪条仍有效。"
+            "查询当前状态",
+            "在 nvidia-smi -q 中查看 GPU Recovery Action，与同一 GPU 最近的 Xid 154 对照。旧记录可能已失效。"
           ],
           [
-            "划定维护单元",
-            "查 MIG、虚拟机、P2P 使用者、监控进程与互连服务。不同平台支持的复位单元不同。"
+            "确认复位范围",
+            "检查 MIG 实例、虚拟机、P2P 连接、监控进程和互连服务。部分平台要求同时复位多张 GPU。"
           ],
           [
-            "完成交接",
-            "取得维护批准并排空受影响范围。按平台规程操作后，确认设备重新枚举、链路正常并通过业务复测。"
+            "执行与验证",
+            "按维护规程取得批准，确认受影响的作业已退出。维护后核对 GPU 数量、设备状态和链路，并复测原作业。"
           ]
         ],
         "refs": [
@@ -824,61 +824,73 @@
         ],
         "tables": [
           {
-            "title": "状态与维护计划",
+            "title": "GPU Recovery Action 字段说明",
             "head": [
-              "状态示例",
-              "计划核对项"
+              "字段值",
+              "处理方法"
             ],
             "rows": [
               [
                 "None",
-                "检查作业结果和其他告警，保留历史状态变化"
+                "当前无需执行恢复操作。检查作业是否正常。"
               ],
               [
                 "Drain P2P",
-                "协调相关任务停止对等传输，再读恢复状态"
+                "暂停新作业，停止相关 GPU 的对等传输，再次查询恢复操作。"
               ],
               [
                 "Drain and Reset",
-                "停止新派发，确认现有作业退出后复核复位范围"
+                "暂停新作业，待现有作业结束后安排 GPU 复位。"
               ],
               [
                 "Reset",
-                "核对所有受影响设备及其使用者，按规程安排复位"
+                "确认复位范围内的进程已退出，按平台规程复位 GPU。"
+              ],
+              [
+                "Bus Reset",
+                "确认总线复位影响的设备及进程，按平台规程执行总线复位。"
               ],
               [
                 "Reboot",
-                "按节点级维护确认管理通道和恢复方案"
+                "安排节点操作系统重启。"
+              ],
+              [
+                "System Reboot",
+                "按平台要求安排系统重启。"
+              ],
+              [
+                "Recover IMEX Domain",
+                "核对受影响的 IMEX 域，按系统维护规程恢复该域。"
               ]
             ]
           }
         ],
         "commands": [
           {
-            "title": "读取完整设备状态",
+            "title": "查询 GPU 详细信息",
             "code": "nvidia-smi -q",
-            "note": "查恢复要求和进程列表，输出可能包含硬件标识。"
+            "note": "查看 GPU Recovery Action 和进程列表。输出包含设备标识。"
           }
         ]
       },
       {
         "id": "diag",
-        "group": "验证与交接",
-        "title": "设计一次有效复测",
-        "sub": "DCGM 诊断与业务回放",
-        "scope": "离线日志用于提出假设。只有明确了验证条件，复测结果才有解释力。",
+        "group": "维护与验证",
+        "title": "GPU 诊断测试",
+        "sub": "DCGM 与应用复测",
+        "scope": "根据故障现象选择测试项目。压力测试、显存写入测试及独占设备的检查须在获准使用的空闲环境中进行。",
         "steps": [
           [
-            "先定通过条件",
-            "写下设备范围、持续时间、负载、允许的波动和停止条件。先做只读清单检查。"
+            "测试条件",
+            "记录设备、负载、测试时长及中止条件。检查 GPU 清单和设备状态。"
           ],
           [
-            "按风险选择测试",
-            "查看已安装 DCGM 的诊断选项和插件要求。涉及压力、显存写入或独占设备的项目只在获批的空闲环境运行。"
+            "DCGM 诊断",
+            "核对已安装的 DCGM 版本和诊断插件要求。保存各项结果，注明未执行的项目及原因。"
           ],
           [
-            "记录未覆盖项目",
-            "保留测试版本、跳过原因和原始输出。短时测试通过后，按原触发条件继续观察。"
+            "应用复测",
+            "使用故障发生时的输入和并发规模复测。短时诊断通过后，仍需观察原故障是否复发。"
           ]
         ],
         "refs": [
@@ -899,35 +911,35 @@
         ],
         "commands": [
           {
-            "title": "核对 DCGM 诊断选项",
+            "title": "查看 DCGM 诊断参数",
             "code": "dcgmi diag --help",
-            "note": "只查看帮助，实际参数以本机版本为准。"
+            "note": "仅显示当前版本支持的参数，不执行诊断测试。"
           },
           {
-            "title": "查看 DCGM 发现的设备",
+            "title": "列出 DCGM 管理的设备",
             "code": "dcgmi discovery -l",
-            "note": "核对 hostengine 连接和可见设备范围。"
+            "note": "确认 hostengine 服务可用，核对设备数量及编号。"
           }
         ]
       },
       {
         "id": "health",
-        "group": "验证与交接",
-        "title": "何时可以恢复接单",
-        "sub": "基准对比与持续观察",
-        "scope": "使用同一设备、相同计数口径和可比较的负载确认恢复。",
+        "group": "维护与验证",
+        "title": "恢复后检查",
+        "sub": "设备状态与作业验证",
+        "scope": "恢复调度前，需确认设备可用、相关链路正常，且原作业可以运行。",
         "steps": [
           [
-            "对齐两份报告",
-            "在报告对比中选择基准和当前快照，先查设备身份冲突、缺卡与启动边界。"
+            "设备清单",
+            "在「报告对比」中选择基准报告和当前报告。核对 GPU 数量、UUID 和启动时间。更换板卡后，按新 UUID 重新采集基准。"
           ],
           [
-            "复核关键路径",
-            "确认恢复状态、ECC 增量、链路宽度和业务结果。若更换了 GPU，为新 UUID 建立独立基准。"
+            "运行状态",
+            "检查 GPU 恢复操作、可用显存、ECC 计数增量及链路宽度。比较计数时使用相同的统计范围。"
           ],
           [
-            "明确观察期限",
-            "记录恢复时间、相同负载的观察窗口和再次报错时的停止条件。用 DCGM 指标补充两份报告之间的空白。"
+            "作业验证",
+            "记录复测结果、观察时长和异常复发时间。若已部署 DCGM 监控，可查询两次采样之间的指标变化。"
           ]
         ],
         "refs": [
@@ -950,27 +962,27 @@
         ],
         "tables": [
           {
-            "title": "交接时保留三项",
+            "title": "恢复检查记录",
             "head": [
-              "结论",
-              "证据",
-              "仍需说明"
+              "检查项",
+              "记录内容",
+              "验证方法"
             ],
             "rows": [
               [
-                "设备可见",
-                "枚举和 UUID",
-                "是否仅有管理面可见"
+                "设备",
+                "GPU 数量、UUID",
+                "核对预期设备是否全部可见"
               ],
               [
-                "路径恢复",
-                "端口与链路状态",
-                "是否经过业务流量验证"
+                "互连",
+                "端口、速率和链路状态",
+                "检查实际传输期间的错误计数"
               ],
               [
-                "任务恢复",
-                "相同输入的结果",
-                "观察时长与未测场景"
+                "作业",
+                "输入、运行时长和退出码",
+                "按原负载复测并记录未覆盖的场景"
               ]
             ]
           }
@@ -980,10 +992,10 @@
     "en": [
       {
         "id": "overview",
-        "group": "Read a report",
-        "title": "Start with one report",
+        "group": "Log analysis",
+        "title": "Report overview",
         "sub": "Device, time and impact",
-        "scope": "Open a log in XidLens. Identify the host, the time interval and the work that was interrupted.",
+        "scope": "Confirm the host, boot interval and affected jobs. A report may include logs from more than one boot.",
         "steps": [
           [
             "Check coverage",
@@ -1011,10 +1023,10 @@
       },
       {
         "id": "start",
-        "group": "Read a report",
-        "title": "Identify a board across snapshots",
+        "group": "Log analysis",
+        "title": "GPU identification",
         "sub": "UUID, serial and PCI address",
-        "scope": "Replacement, reboot and enumeration can change indices. Resolve identity before comparing reports.",
+        "scope": "GPU indices and PCI addresses may change after a reboot or board replacement. Compare physical GPU UUIDs across reports.",
         "steps": [
           [
             "Start at the event",
@@ -1052,22 +1064,22 @@
       },
       {
         "id": "triage",
-        "group": "Read a report",
-        "title": "Choose a path by symptom",
-        "sub": "From impact to verifiable evidence",
-        "scope": "Pick the closest observation. Follow the link to test it or collect missing evidence first.",
+        "group": "Log analysis",
+        "title": "Fault isolation",
+        "sub": "Job, device and communication errors",
+        "scope": "Select the symptom that matches the job status and device logs.",
         "steps": [
           [
-            "What stopped first?",
-            "Mark job exit, device loss and communication interruption separately."
+            "Symptoms",
+            "Compare job exit times with device logs to identify the first failure."
           ],
           [
-            "Which clue came first?",
-            "Use raw lines to identify the earliest affected component and device."
+            "Error type",
+            "Check related Xids. For multiple GPUs, compare records at both ends of the link."
           ],
           [
-            "What permits a return to service?",
-            "Record the request, action taken and verification as separate observations."
+            "Recovery and verification",
+            "Check the current recovery action and repeat the affected workload after maintenance."
           ]
         ],
         "refs": [
@@ -1093,26 +1105,26 @@
           {
             "id": "triage-fig1",
             "step": 0,
-            "caption": "Scope of impact"
+            "caption": "Symptoms"
           },
           {
             "id": "triage-fig2",
             "step": 1,
-            "caption": "Evidence by event"
+            "caption": "Related Xids"
           },
           {
             "id": "triage-fig3",
             "step": 2,
-            "caption": "Recovery checks"
+            "caption": "Maintenance"
           }
         ]
       },
       {
         "id": "xid-intro",
-        "group": "Read a report",
-        "title": "Read an Xid line",
+        "group": "Log analysis",
+        "title": "Xid log format",
         "sub": "GPU, NVSwitch and host records",
-        "scope": "A line identifies the reporting component. The trigger may be upstream.",
+        "scope": "An Xid identifies a driver event. Several conditions may produce the same code.",
         "steps": [
           [
             "Identify the reporter",
@@ -1143,10 +1155,10 @@
       },
       {
         "id": "xid-working",
-        "group": "Read a report",
-        "title": "Copies, consequences or recurrence?",
-        "sub": "One event can appear in multiple logs",
-        "scope": "A report can mix kernel buffers, journals and archived segments. Start with the closest pair.",
+        "group": "Log analysis",
+        "title": "Duplicate records and recurring faults",
+        "sub": "Log sources and timestamps",
+        "scope": "The same kernel message can appear in dmesg and the system journal. Compare the source records before counting failures.",
         "steps": [
           [
             "Align clocks",
@@ -1202,10 +1214,10 @@
       },
       {
         "id": "xid-catalog",
-        "group": "Read a report",
-        "title": "Check register values in the index",
+        "group": "Log analysis",
+        "title": "NVLink register decoding",
         "sub": "IntrInfo, ErrorStatus and release",
-        "scope": "Press Ctrl+K to find a code. Use the index to choose the next check and the live device state to plan recovery.",
+        "scope": "Press Ctrl+K and open the decoder for Xids 144–150. Use the driver version in effect at the time of the fault.",
         "steps": [
           [
             "Choose an encoding",
@@ -1216,8 +1228,8 @@
             "Match IntrInfo bit by bit and compare set bits in ErrorStatus. A dash excludes a bit from that comparison."
           ],
           [
-            "Keep ambiguities",
-            "List viable candidates when version, port or status is missing. Saved report descriptions can predate the current index."
+            "Multiple matches",
+            "Keep the raw values and all matching entries. If the driver version or status is missing, do not assume a unique subcode."
           ]
         ],
         "refs": [
@@ -1241,10 +1253,10 @@
       },
       {
         "id": "triage-xid",
-        "group": "Isolate a problem",
-        "title": "Group events into an incident",
+        "group": "Troubleshooting",
+        "title": "Related Xid events",
         "sub": "Trigger, consequence and recovery",
-        "scope": "Start with the earliest fault on an identified device. Use the pairs below as leads and retain unpaired events.",
+        "scope": "An incident can produce several Xids. Check device identity, timing and job status before grouping events.",
         "steps": [
           [
             "Establish continuity",
@@ -1316,10 +1328,10 @@
       },
       {
         "id": "pci",
-        "group": "Isolate a problem",
-        "title": "Trace a missing GPU upstream",
+        "group": "Troubleshooting",
+        "title": "Loss of GPU connectivity over PCIe",
         "sub": "Xid 79, AER and power",
-        "scope": "A post-failure snapshot can contain only surviving GPUs. Recover the earlier path first.",
+        "scope": "A disconnected GPU may be absent from nvidia-smi. Identify it from earlier kernel messages and device inventories.",
         "steps": [
           [
             "Find the last sighting",
@@ -1363,10 +1375,10 @@
       },
       {
         "id": "fabric",
-        "group": "Isolate a problem",
-        "title": "Trace a multi-GPU interruption",
+        "group": "Troubleshooting",
+        "title": "NVLink and NVSwitch faults",
         "sub": "NVLink, NVSwitch and peer impact",
-        "scope": "Concurrent faults may share an upstream cause or be independent. Establish reachable paths first.",
+        "scope": "For simultaneous errors on several GPUs, verify the physical connections and the order of events.",
         "steps": [
           [
             "Verify endpoints",
@@ -1420,22 +1432,22 @@
       },
       {
         "id": "gsp",
-        "group": "Isolate a problem",
-        "title": "Separate GSP traps from timeouts",
+        "group": "Troubleshooting",
+        "title": "GSP timeouts and exceptions",
         "sub": "RPCs, tasks and recovery",
-        "scope": "119 signals a wait timeout and 120 points to an execution fault. Either may appear first.",
+        "scope": "Xid 119 indicates a GSP request timeout. Xid 120 indicates an exception during firmware execution. Either can occur independently.",
         "steps": [
           [
-            "Capture the first fault",
-            "Save RPC, task, program counter and PID. Check for earlier bus loss in this boot."
+            "Error fields",
+            "For 119, record the RPC identifier and wait time. For 120, capture the exception type, task ID and program counter."
           ],
           [
             "Compare scope",
             "Save minimal input for workload-specific failures. Compare host pauses and maintenance if several devices time out together."
           ],
           [
-            "Check subsequent state",
-            "Verify the raw 154 action, driver and GSP firmware versions and whether management queries respond again."
+            "Recovery action",
+            "Check subsequent Xid 154 events on the same GPU. If the device responds, query GPU Recovery Action with nvidia-smi -q."
           ]
         ],
         "refs": [
@@ -1461,10 +1473,10 @@
       },
       {
         "id": "13",
-        "group": "Isolate a problem",
-        "title": "Investigate a repeatable job failure",
+        "group": "Troubleshooting",
+        "title": "CUDA application faults",
         "sub": "CUDA, memory bounds and concurrency",
-        "scope": "Reproduce in an isolated environment. Avoid attaching a debugger to production work.",
+        "scope": "Reproduce invalid instructions, memory faults and concurrency issues in an isolated test environment.",
         "steps": [
           [
             "Control the trigger",
@@ -1516,10 +1528,10 @@
       },
       {
         "id": "48",
-        "group": "Isolate a problem",
-        "title": "Separate ECC impact from repair",
+        "group": "Troubleshooting",
+        "title": "ECC errors and memory repair",
         "sub": "Xid 48, containment and Row Remapping",
-        "scope": "A fault, a counter increment and a repair message may describe one occurrence. Identify the counter type first.",
+        "scope": "Xid 48 indicates an uncorrectable ECC error. Other Xids may identify the location, affected processes and repair status.",
         "steps": [
           [
             "Identify storage",
@@ -1600,10 +1612,10 @@
       },
       {
         "id": "mem-rma",
-        "group": "Isolate a problem",
-        "title": "Prepare a memory service case",
+        "group": "Troubleshooting",
+        "title": "Memory service criteria",
         "sub": "Retired pages, spares and thresholds",
-        "scope": "Service criteria depend on model, warranty and firmware. Confirm eligibility with the applicable supplier policy.",
+        "scope": "Service eligibility depends on the device model and supplier policy. A single event or aggregate counter is insufficient.",
         "steps": [
           [
             "Identify the mechanism",
@@ -1654,10 +1666,10 @@
       },
       {
         "id": "network",
-        "group": "Isolate a problem",
-        "title": "Narrow down a communication stall",
+        "group": "Troubleshooting",
+        "title": "NCCL communication timeouts",
         "sub": "NCCL, local and inter-node paths",
-        "scope": "A collective can time out because one rank already exited.",
+        "scope": "If one rank exits early, other ranks may time out during a collective operation.",
         "steps": [
           [
             "Find the first rank to exit",
@@ -1693,10 +1705,10 @@
       },
       {
         "id": "collect",
-        "group": "Verify and hand off",
-        "title": "Capture evidence for review",
+        "group": "Maintenance and verification",
+        "title": "Diagnostic data collection",
         "sub": "Time window, raw lines and redaction",
-        "scope": "Preserve context before rebooting, resetting or clearing counters. Raw diagnostic bundles often contain sensitive data.",
+        "scope": "Save logs and device state before a reset, reboot or counter clear.",
         "steps": [
           [
             "Save clock context",
@@ -1732,10 +1744,10 @@
       },
       {
         "id": "reset",
-        "group": "Verify and hand off",
-        "title": "Scope recovery before acting",
+        "group": "Maintenance and verification",
+        "title": "GPU recovery actions",
         "sub": "Xid 154, draining and resets",
-        "scope": "These checks do not execute maintenance. Resets, service stops and reboots can interrupt other users.",
+        "scope": "Xid 154 records a change in recovery action. Check the current request and affected devices before maintenance.",
         "steps": [
           [
             "Read the exact action",
@@ -1775,31 +1787,43 @@
         ],
         "tables": [
           {
-            "title": "From status to maintenance plan",
+            "title": "GPU Recovery Action values",
             "head": [
-              "Example state",
-              "Planning check"
+              "Value",
+              "Action"
             ],
             "rows": [
               [
                 "None",
-                "Review job outcome and other alerts. Keep the transition history"
+                "No recovery is currently requested. Verify the workload."
               ],
               [
                 "Drain P2P",
-                "Coordinate a stop to peer traffic and query recovery again"
+                "Suspend new work, stop peer transfers on affected GPUs and query the action again."
               ],
               [
                 "Drain and Reset",
-                "Hold scheduling, let work exit and recheck reset scope"
+                "Hold new jobs. Schedule a GPU reset after running jobs finish."
               ],
               [
                 "Reset",
-                "Identify affected devices and clients and arrange the required reset"
+                "Confirm all processes in the reset group have exited before a GPU reset."
+              ],
+              [
+                "Bus Reset",
+                "Identify affected devices and clients before a bus reset."
               ],
               [
                 "Reboot",
-                "Confirm management access and a node-wide recovery plan"
+                "Schedule an operating system reboot on this node."
+              ],
+              [
+                "System Reboot",
+                "Arrange a system reboot following platform procedures."
+              ],
+              [
+                "Recover IMEX Domain",
+                "Identify the affected IMEX domain and follow the platform recovery procedure."
               ]
             ]
           }
@@ -1814,10 +1838,10 @@
       },
       {
         "id": "diag",
-        "group": "Verify and hand off",
-        "title": "Design a useful retest",
+        "group": "Maintenance and verification",
+        "title": "GPU diagnostic tests",
         "sub": "DCGM and workload replay",
-        "scope": "Offline evidence suggests a hypothesis. Define what would confirm it before testing.",
+        "scope": "Select tests based on the reported symptoms. Run stress, memory write and exclusive tests only on approved idle devices.",
         "steps": [
           [
             "Define acceptance",
@@ -1863,10 +1887,10 @@
       },
       {
         "id": "health",
-        "group": "Verify and hand off",
-        "title": "Decide when to resume work",
+        "group": "Maintenance and verification",
+        "title": "Post-recovery checks",
         "sub": "Baseline comparison and observation",
-        "scope": "Compare the same device under similar load with consistent counter definitions.",
+        "scope": "Verify device availability, links and workload execution before resuming scheduling.",
         "steps": [
           [
             "Align snapshots",

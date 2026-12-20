@@ -14,13 +14,12 @@ function Extract({ code, data, xidMeta, lang = 'cn' }) {
         {item.description && <p className="prose">{item.description}</p>}
         {actions.map((a, i) => (
           <section key={i}>
-            <div className="muted" style={{ fontSize: 11 }}>{a.stage}</div>
-            {a.label && <h4>{a.label}</h4>}
+            <h4>{a.label || a.stage}</h4>
             {a.text && <p className="prose muted">{a.text}</p>}
           </section>
         ))}
         <p className="extract-source muted">
-          {en ? `XidLens Xid Index v${xidMeta.version}` : `XidLens 双语目录 v${xidMeta.version}`}
+          {en ? `XidLens Xid Index v${xidMeta.version}` : `XidLens Xid 目录 v${xidMeta.version}`}
         </p>
       </div>
     </details>
@@ -88,7 +87,7 @@ export default function ManualContent({ current, lang = 'cn', onTopic, onXid, on
 
       {selected && (
         <section className="manual-section">
-          <h3>{en ? 'By Error Combination' : '按错误组合排查'}</h3>
+          <h3>{en ? 'Common Xid combinations' : '常见 Xid 组合'}</h3>
           <div className="branch-tabs" role="group" aria-label={current.title}>
             {current.branches.map((b, i) => (
               <button key={b.label} aria-pressed={i === branch} onClick={() => chooseBranch(i)}>
@@ -155,7 +154,7 @@ export default function ManualContent({ current, lang = 'cn', onTopic, onXid, on
 
       {current.extracts?.length > 0 && (
         <section className="manual-section">
-          <h3>{en ? 'Details' : '详细说明'}</h3>
+          <h3>{en ? 'Details' : 'Xid 说明'}</h3>
           {current.extracts.map((code) => (
             <Extract key={code + lang} code={code} data={data} xidMeta={xidMeta} lang={lang} />
           ))}
@@ -164,7 +163,7 @@ export default function ManualContent({ current, lang = 'cn', onTopic, onXid, on
 
       {current.next.length > 0 && (
         <section className="manual-section">
-          <h3>{en ? 'Next Steps' : '后续排查'}</h3>
+          <h3>{en ? 'Related topics' : '相关章节'}</h3>
           <div className="chip-row">
             {current.next.map((id) => {
               const target = topics.find((t) => t.id === id);

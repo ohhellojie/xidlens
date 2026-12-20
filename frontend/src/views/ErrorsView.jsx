@@ -1,3 +1,4 @@
+import { primaryTopic } from '../manuals';
 import ModulePosition from '../components/ModulePosition';
 import { EventIdentity } from '../components/IdentityTimeline';
 import { initializationRetries } from '../lib/initializationRetries';
@@ -323,6 +324,8 @@ export default function ErrorsView({
     if (!activeEvent || !manualTopics.length) return null;
     const byId = (id) => manualTopics.find((t) => t.id === id) || null;
     if (xidCode) {
+      const primary = primaryTopic(manualTopics, xidCode);
+      if (primary) return primary;
       if (['48', '63', '64', '92', '94', '95', '140'].includes(xidCode)) return byId('48') || byId('triage-xid');
       if (['8', '11', '13', '25', '31', '32', '43', '68', '69', '80', '137'].includes(xidCode)) return byId('13');
       if (['45', '61', '62', '74', '79', '123'].includes(xidCode)) return byId('triage-xid');
@@ -532,8 +535,7 @@ export default function ErrorsView({
                       <div className="section-block">
                         {actions.map((a, i) => (
                           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                            <span className="muted">{a.stage}</span>
-                            {a.label && <div style={{ fontWeight: 500 }}>{a.label}</div>}
+                            <div style={{ fontWeight: 500 }}>{a.label || a.stage}</div>
                             {a.text && <p className="prose muted">{a.text}</p>}
                           </div>
                         ))}

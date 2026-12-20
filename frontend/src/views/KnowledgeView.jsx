@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ManualContent from '../ManualContent';
-import { manualMatches } from '../manuals';
+import { manualMatches, primaryTopic } from '../manuals';
 import { ModalFrame } from '../components/Modals';
 import { FALLBACK_TOPIC_FIGURES } from '../components/ManualFigures';
 import { displayXidActions } from '../lib/analysis';
@@ -79,6 +79,8 @@ export default function KnowledgeView({
     const item = activeCode ? (xidData[lang]?.codes?.[activeCode] || xidData.cn.codes[activeCode]) : null;
     const actions = item ? displayXidActions(item, lang) : [];
     const relatedTopics = activeCode ? cnTopics.filter(t => (t.related || []).includes(activeCode)) : [];
+    const primary = primaryTopic(relatedTopics, activeCode);
+    if (primary) relatedTopics.sort((a, b) => Number(b === primary) - Number(a === primary));
     const decodeRows = activeCode && Number(activeCode) >= 144 && Number(activeCode) <= 150
       ? (xidData.extra?.['Xid 144-150 Decode'] || []).slice(1).filter((r) => String(r[0]) === activeCode)
       : [];
@@ -145,24 +147,21 @@ export default function KnowledgeView({
 
               {unused.has(activeCode) && (
                 <div className="note">
-                  此编号可能出现在历史日志中。<a href={LEGACY_XID_URL} target="_blank" rel="noreferrer" style={{ marginLeft: 8 }}>旧版目录</a>
+                  <a href={LEGACY_XID_URL} target="_blank" rel="noreferrer" style={{ marginLeft: 8 }}>查阅历史版本</a>
                 </div>
               )}
 
               {item.description && (
                 <section>
-                  <h2 className="muted" style={{ fontWeight: 500, marginBottom: 6 }}>说明</h2>
                   <p className="prose">{item.description}</p>
                 </section>
               )}
 
               {actions.length > 0 && (
                 <section style={{ paddingTop: 16, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <h2 className="muted" style={{ fontWeight: 500 }}>处理建议</h2>
                   {actions.map((a, i) => (
                     <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span className="muted" style={{ fontSize: 12 }}>{a.stage}</span>
-                      {a.label && <strong>{a.label}</strong>}
+                      <strong>{a.label || a.stage}</strong>
                       {a.text && <p className="prose muted">{a.text}</p>}
                     </div>
                   ))}
@@ -197,7 +196,7 @@ export default function KnowledgeView({
                 )}
                 {relatedTopics.length > 0 && (
                   <div className="chip-row" style={{ alignItems: 'center' }}>
-                    <span className="muted" style={{ fontSize: 12 }}>相关排查：</span>
+                    <span className="muted" style={{ fontSize: 12 }}>排查手册</span>
                     {relatedTopics.map((t) => (
                       <button key={t.id} className="chip-btn" onClick={() => onNavigate('manual', undefined, t.id)}>
                         {activeTopics.find(topic => topic.id === t.id)?.title || t.title}
@@ -229,9 +228,9 @@ export default function KnowledgeView({
           <ModalFrame title={`Xid ${activeCode} · 解码表`} wide onClose={() => setDecodeOpen(false)}>
             {decodeRows.map((row, idx) => (
               <details key={idx} className="manual-extract">
-                <summary className="mono">{row[1]} · {row[4]} · {row[10]}</summary>
+                <summary className="mono">{[row[1], row[4], row[10]].filter(Boolean).join(' · ')}</summary>
                 <div className="kv-list" style={{ marginTop: 10 }}>
-                  {['Xid', '子代码', 'IntrInfo (R575 前)', 'IntrInfo (R575 起)', 'ErrorStatus', '响应建议', '备选 (R575 前)', '备选 (R575 起)', '备选', '排查方向', '严重程度', '涉及层面', '关联线索'].map((label, j) => (
+                  {['Xid', '子代码', 'IntrInfo (R575 前)', 'IntrInfo (R575 起)', 'ErrorStatus', '处理建议', '备选 (R575 前)', '备选 (R575 起)', '备选操作', '检查方法', '严重程度', '错误来源', '相关事件'].map((label, j) => (
                     j > 1 && row[j] ? (
                       <div className="kv-row" key={j}><span>{label}</span><span className="mono">{row[j]}</span></div>
                     ) : null
@@ -247,9 +246,9 @@ export default function KnowledgeView({
             <table className="manual-table">
               <thead>
                 <tr>
-                  <th style={{ width: 136 }}>场景</th>
-                  <th style={{ width: 168 }}>核对项</th>
-                  <th>读法</th>
+                  <th style={{ width: 136 }}>类别</th>
+                  <th style={{ width: 168 }}>字段</th>
+                  <th>说明</th>
                 </tr>
               </thead>
               <tbody>
@@ -281,7 +280,7 @@ export default function KnowledgeView({
             type="search"
             value={manualQuery}
             onChange={(e) => setManualQuery(e.target.value)}
-            placeholder="搜索现象、Xid 或工具"
+            placeholder="搜索故障现象、Xid 或工具"
             aria-label="搜索排查手册"
           />
         </div>
@@ -338,7 +337,7 @@ export default function KnowledgeView({
             />
           </div>
         ) : (
-          <div className="empty-state" role="status">未找到相关章节，请尝试 Xid 编号或工具名称。</div>
+          <div className="empty-state" role="status">未找到相关章节。可按 Xid 编号或工具名称搜索。</div>
         )}
       </article>
     </div>

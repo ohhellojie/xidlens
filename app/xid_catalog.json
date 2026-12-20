@@ -1,10 +1,10 @@
 {
-  "file": "XidLens 2.0.0 ZH",
+  "file": "XidLens 2.0.1 ZH",
   "sha256": "",
   "codes": {
     "1": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_FIFO_METHOD",
       "actions": [],
       "architectures": {
@@ -18,8 +18,8 @@
       "row": null
     },
     "2": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_SW_METHOD",
       "actions": [],
       "architectures": {
@@ -33,8 +33,8 @@
       "row": null
     },
     "3": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_UNK_METHOD",
       "actions": [],
       "architectures": {
@@ -48,8 +48,8 @@
       "row": null
     },
     "4": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_CHANNEL_BUSY",
       "actions": [],
       "architectures": {
@@ -63,8 +63,8 @@
       "row": null
     },
     "5": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_RUNOUT_OVERFLOW",
       "actions": [],
       "architectures": {
@@ -78,8 +78,8 @@
       "row": null
     },
     "6": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_PARSE_ERR",
       "actions": [],
       "architectures": {
@@ -93,8 +93,8 @@
       "row": null
     },
     "7": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_PTE_ERR",
       "actions": [],
       "architectures": {
@@ -108,19 +108,19 @@
       "row": null
     },
     "8": {
-      "title": "队列等待超时",
-      "description": "对照提交和完成时间。若整卡多个进程同时停滞，扩大到设备和主机调度层排查。",
+      "title": "GPU 通道超时",
+      "description": "GPU 未在规定时间内完成通道中的命令。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_IDLE_TIMEOUT",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "作业状态",
+          "text": "记录超时通道和进程 ID。确认 GPU 状态正常后，重新运行受影响的作业。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "设备状态",
+          "text": "若同一 GPU 上的多个进程同时超时，检查主机调度延迟和设备响应。"
         }
       ],
       "architectures": {
@@ -134,8 +134,8 @@
       "row": null
     },
     "9": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_GR_ERROR_INSTANCE",
       "actions": [],
       "architectures": {
@@ -149,8 +149,8 @@
       "row": null
     },
     "10": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_GR_ERROR_SINGLE_STEP",
       "actions": [],
       "architectures": {
@@ -164,19 +164,19 @@
       "row": null
     },
     "11": {
-      "title": "命令流无法执行",
-      "description": "保留 push buffer 相关上下文，确认是否只在特定图形接口或库版本下复现。",
+      "title": "命令缓冲区异常",
+      "description": "GPU 无法解析应用提交的命令流。",
       "symbol": "ROBUST_CHANNEL_GR_ERROR_MISSING_HW",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "应用检查",
+          "text": "记录出错通道、应用版本和驱动版本。"
         },
         {
           "key": "api",
-          "label": "缩小复现范围",
-          "text": "在测试环境固定驱动和输入，逐步减少并发流、扩展库和自定义算子。"
+          "label": "命令传输",
+          "text": "使用相同输入复现，检查命令缓冲区的内容和提交顺序。"
         }
       ],
       "architectures": {
@@ -190,8 +190,8 @@
       "row": null
     },
     "12": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_GR_ERROR_SW_METHOD",
       "actions": [],
       "architectures": {
@@ -205,19 +205,19 @@
       "row": null
     },
     "13": {
-      "title": "图形或计算指令异常",
-      "description": "从异常类型、通道和进程入手。确定首个失败的 kernel 后，检查指令、参数和地址范围。",
+      "title": "图形引擎异常",
+      "description": "GPU 执行图形或计算指令时发生异常。内核日志中的异常类型可用于定位出错指令。",
       "symbol": "ROBUST_CHANNEL_GR_EXCEPTION / ROBUST_CHANNEL_GR_ERROR_SW_NOTIFY",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "应用检查",
+          "text": "根据进程 ID 和通道号确定受影响的应用，检查应用日志中的首个 CUDA 错误。"
         },
         {
           "key": "debug",
-          "label": "追踪访问位置",
-          "text": "在隔离环境使用 Compute Sanitizer 检查越界与释放后访问，保留第一个失败的调用栈。"
+          "label": "故障复现",
+          "text": "若可复现，使用 Compute Sanitizer 检查非法内存访问，或用 CUDA-GDB 定位出错指令。"
         }
       ],
       "architectures": {
@@ -231,8 +231,8 @@
       "row": null
     },
     "14": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FAKE_ERROR",
       "actions": [],
       "architectures": {
@@ -246,8 +246,8 @@
       "row": null
     },
     "15": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_SCANLINE_TIMEOUT",
       "actions": [],
       "architectures": {
@@ -261,8 +261,8 @@
       "row": null
     },
     "16": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_VBLANK_CALLBACK_TIMEOUT",
       "actions": [],
       "architectures": {
@@ -276,8 +276,8 @@
       "row": null
     },
     "17": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_PARAMETER_ERROR",
       "actions": [],
       "architectures": {
@@ -291,8 +291,8 @@
       "row": null
     },
     "18": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_BUS_MASTER_TIMEOUT_ERROR",
       "actions": [],
       "architectures": {
@@ -306,8 +306,8 @@
       "row": null
     },
     "19": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_DISP_MISSED_NOTIFIER",
       "actions": [],
       "architectures": {
@@ -321,8 +321,8 @@
       "row": null
     },
     "20": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_MPEG_ERROR_SW_METHOD",
       "actions": [],
       "architectures": {
@@ -336,8 +336,8 @@
       "row": null
     },
     "21": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_ME_ERROR_SW_METHOD",
       "actions": [],
       "architectures": {
@@ -351,8 +351,8 @@
       "row": null
     },
     "22": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_VP_ERROR_SW_METHOD",
       "actions": [],
       "architectures": {
@@ -366,8 +366,8 @@
       "row": null
     },
     "23": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_RC_LOGGING_ENABLED",
       "actions": [],
       "architectures": {
@@ -381,8 +381,8 @@
       "row": null
     },
     "24": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_GR_SEMAPHORE_TIMEOUT",
       "actions": [],
       "architectures": {
@@ -396,19 +396,19 @@
       "row": null
     },
     "25": {
-      "title": "图形通道通知异常",
-      "description": "把通知所在的通道与提交方配对，检查队列销毁前是否还有未完成的命令。",
+      "title": "图形通道命令无效",
+      "description": "图形引擎在处理命令流时收到无效的通知请求。",
       "symbol": "ROBUST_CHANNEL_GR_ILLEGAL_NOTIFY",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "应用检查",
+          "text": "记录通道号和提交命令的进程，检查应用退出状态。"
         },
         {
           "key": "api",
-          "label": "缩小复现范围",
-          "text": "在测试环境固定驱动和输入，逐步减少并发流、扩展库和自定义算子。"
+          "label": "命令传输",
+          "text": "检查命令格式、提交顺序，以及销毁队列时是否仍有未完成的请求。"
         }
       ],
       "architectures": {
@@ -422,8 +422,8 @@
       "row": null
     },
     "26": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_FBISTATE_TIMEOUT",
       "actions": [],
       "architectures": {
@@ -437,8 +437,8 @@
       "row": null
     },
     "27": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_VP_ERROR",
       "actions": [],
       "architectures": {
@@ -452,8 +452,8 @@
       "row": null
     },
     "28": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_VP2_ERROR",
       "actions": [],
       "architectures": {
@@ -467,8 +467,8 @@
       "row": null
     },
     "29": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_BSP_ERROR",
       "actions": [],
       "architectures": {
@@ -482,8 +482,8 @@
       "row": null
     },
     "30": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_BAD_ADDR_ACCESS",
       "actions": [],
       "architectures": {
@@ -497,19 +497,19 @@
       "row": null
     },
     "31": {
-      "title": "GPU 地址转换失败",
-      "description": "记录 MMU 报出的地址、引擎和访问方向，再查缓冲区寿命、跨卡映射和访问权限。",
+      "title": "GPU 内存访问异常",
+      "description": "内存管理单元（MMU）无法完成地址转换，或访问权限不符。",
       "symbol": "ROBUST_CHANNEL_FIFO_ERROR_MMU_ERR_FLT",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "应用检查",
+          "text": "从故障记录中提取虚拟地址、访问类型和引擎编号，确定对应的进程。"
         },
         {
           "key": "debug",
-          "label": "追踪访问位置",
-          "text": "在隔离环境使用 Compute Sanitizer 检查越界与释放后访问，保留第一个失败的调用栈。"
+          "label": "故障复现",
+          "text": "检查数组越界、内存释放后访问及 GPU 间的地址映射。可使用 Compute Sanitizer 复现。"
         }
       ],
       "architectures": {
@@ -523,19 +523,19 @@
       "row": null
     },
     "32": {
-      "title": "PBDMA 取指异常",
-      "description": "检查命令缓冲区和 PCIe 传输。若同一上游端口还有 AER，保留完整的总线路径。",
+      "title": "PBDMA 命令读取异常",
+      "description": "PBDMA 读取或处理命令缓冲区时出错。",
       "symbol": "ROBUST_CHANNEL_PBDMA_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "应用检查",
+          "text": "记录出错通道，检查应用是否在传输完成前修改或释放了缓冲区。"
         },
         {
           "key": "api",
-          "label": "缩小复现范围",
-          "text": "在测试环境固定驱动和输入，逐步减少并发流、扩展库和自定义算子。"
+          "label": "PCIe 链路",
+          "text": "如同时出现 PCIe AER，检查该 GPU 和上游端口的链路状态。"
         }
       ],
       "architectures": {
@@ -549,8 +549,8 @@
       "row": null
     },
     "33": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_SEC_ERROR",
       "actions": [],
       "architectures": {
@@ -564,8 +564,8 @@
       "row": null
     },
     "34": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_MSVLD_ERROR",
       "actions": [],
       "architectures": {
@@ -579,8 +579,8 @@
       "row": null
     },
     "35": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_MSPDEC_ERROR",
       "actions": [],
       "architectures": {
@@ -594,8 +594,8 @@
       "row": null
     },
     "36": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_MSPPP_ERROR",
       "actions": [],
       "architectures": {
@@ -609,19 +609,19 @@
       "row": null
     },
     "37": {
-      "title": "FECS 不识别请求",
-      "description": "核对发起请求的驱动与已加载固件，特别留意更新后首次运行的通道。",
+      "title": "FECS 不支持该请求",
+      "description": "前端控制器（FECS）固件未实现驱动请求的操作。",
       "symbol": "ROBUST_CHANNEL_FECS_ERR_UNIMP_FIRMWARE_METHOD",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "错误记录",
+          "text": "检查应用是否受影响，记录触发该请求的操作。"
         },
         {
           "key": "api",
-          "label": "缩小复现范围",
-          "text": "在测试环境固定驱动和输入，逐步减少并发流、扩展库和自定义算子。"
+          "label": "驱动与固件",
+          "text": "核对驱动、GPU 型号和已加载的固件版本。"
         }
       ],
       "architectures": {
@@ -635,19 +635,19 @@
       "row": null
     },
     "38": {
-      "title": "FECS 看门狗触发",
-      "description": "查同一时段的上下文切换和系统长停顿，区分单通道卡住与整卡失去响应。",
+      "title": "FECS 看门狗超时",
+      "description": "FECS 未在看门狗规定的时间内完成操作。",
       "symbol": "ROBUST_CHANNEL_FECS_ERR_WATCHDOG_TIMEOUT",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "错误记录",
+          "text": "检查同期的上下文切换和 GPU 超时记录。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "主机状态",
+          "text": "若多个通道同时超时，检查主机是否长时间暂停。反复出现时提交诊断报告。"
         }
       ],
       "architectures": {
@@ -661,19 +661,19 @@
       "row": null
     },
     "39": {
-      "title": "复制引擎异常 · CE 0",
-      "description": "先按实例 0 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 0 · 复制引擎异常",
+      "description": "CE 实例 0 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE0_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -687,19 +687,19 @@
       "row": null
     },
     "40": {
-      "title": "复制引擎异常 · CE 1",
-      "description": "先按实例 1 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 1 · 复制引擎异常",
+      "description": "CE 实例 1 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE1_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -713,19 +713,19 @@
       "row": null
     },
     "41": {
-      "title": "复制引擎异常 · CE 2",
-      "description": "先按实例 2 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 2 · 复制引擎异常",
+      "description": "CE 实例 2 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE2_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -739,8 +739,8 @@
       "row": null
     },
     "42": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_VIC_ERROR",
       "actions": [],
       "architectures": {
@@ -754,19 +754,19 @@
       "row": null
     },
     "43": {
-      "title": "通道因执行异常停止",
-      "description": "把退出进程与更早的 CUDA 报错对齐。其他进程仍可运行时，先查触发退出的作业。",
+      "title": "应用通道停止执行",
+      "description": "应用发生软件异常，GPU 停止处理该通道的命令。其他通道可能仍能正常运行。",
       "symbol": "ROBUST_CHANNEL_RESETCHANNEL_VERIF_ERROR",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "应用检查",
+          "text": "检查应用退出码和此前的 CUDA 错误。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若同一输入可复现，记录调用栈、运行库和驱动版本。"
         }
       ],
       "architectures": {
@@ -780,19 +780,19 @@
       "row": null
     },
     "44": {
-      "title": "图形上下文切换出错",
-      "description": "记录切换前后的任务、引擎和虚拟化状态，排查是否伴随抢占或超时。",
+      "title": "图形上下文切换异常",
+      "description": "图形引擎在切换上下文时发生错误。",
       "symbol": "ROBUST_CHANNEL_GR_FAULT_DURING_CTXSW",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "通道状态",
+          "text": "检查出错通道及切换前后运行的任务。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "上下文切换",
+          "text": "核对同期的抢占和超时记录。使用 vGPU 时，同时检查宿主机日志。"
         }
       ],
       "architectures": {
@@ -806,19 +806,19 @@
       "row": null
     },
     "45": {
-      "title": "驱动清理作业通道",
-      "description": "作业取消、进程被杀或此前的设备错误都可能触发清理。先查退出原因，避免多算一次故障。",
+      "title": "驱动清理应用通道",
+      "description": "应用退出、进程被终止或 GPU 复位时，驱动会释放相关通道。单独出现 Xid 45 不能说明 GPU 硬件故障。",
       "symbol": "ROBUST_CHANNEL_PREEMPTIVE_REMOVAL",
       "actions": [
         {
           "key": "previous",
-          "label": "回看前序事件",
-          "text": "在同一启动周期沿进程和设备往前找，核对作业终止、运维操作和更早的异常。"
+          "label": "进程退出原因",
+          "text": "检查进程退出码、作业取消记录，以及同一 GPU 此前的 Xid。"
         },
         {
           "key": "fabric",
-          "label": "核查互连服务",
-          "text": "在使用 Fabric Manager 的系统上核对服务日志、注册状态和版本。服务重启须纳入维护窗口。"
+          "label": "Fabric Manager",
+          "text": "若系统使用 Fabric Manager 且没有其他错误记录，检查服务状态和 GPU 注册日志。"
         }
       ],
       "architectures": {
@@ -832,19 +832,19 @@
       "row": null
     },
     "46": {
-      "title": "设备响应超时",
-      "description": "比较同卡其他通道和上游 PCIe 设备的响应，查清等待从哪个阶段开始。",
+      "title": "GPU 操作超时",
+      "description": "驱动等待 GPU 完成操作时超时。",
       "symbol": "ROBUST_CHANNEL_GPU_TIMEOUT_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "处理建议",
+          "text": "暂停向该 GPU 分配新作业，查看设备报告的恢复要求。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "相关日志",
+          "text": "检查同一 GPU 的其他通道及上游 PCIe 端口，记录最早出现异常的时间。"
         }
       ],
       "architectures": {
@@ -858,8 +858,8 @@
       "row": null
     },
     "47": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_NVENC0_ERROR",
       "actions": [],
       "architectures": {
@@ -873,19 +873,19 @@
       "row": null
     },
     "48": {
-      "title": "ECC 检出不可纠正错误",
-      "description": "按 UUID 查显存和片上存储计数。171、172 可补充位置，63、64 可补充修复结果，均需核对时序。",
+      "title": "不可纠正的 ECC 错误",
+      "description": "GPU 检测到无法纠正的存储器错误。部分驱动会另报 Xid 171（DRAM）或 172（SRAM）。",
       "symbol": "ROBUST_CHANNEL_GPU_ECC_DBE",
       "actions": [
         {
           "key": "mem",
-          "label": "判断影响范围",
-          "text": "在同卡找 48、94、95、154 和 ECC 增量。先隔离有风险的作业，再按实际恢复要求处理。"
+          "label": "影响范围",
+          "text": "检查同一 GPU 的 Xid 94、95 和 154，确认受影响的作业及设备恢复要求。"
         },
         {
           "key": "retire",
-          "label": "验证修复状态",
-          "text": "区分待生效、已生效和失败。维护后用同一 UUID 复查计数、容量及可用性。"
+          "label": "存储器检查",
+          "text": "对比故障前后的 ECC 计数。若有 Xid 63 或 64，检查页退役或行重映射状态。"
         }
       ],
       "architectures": {
@@ -899,8 +899,8 @@
       "row": null
     },
     "49": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SILENT_RUNNING_CONSTANT_LEVEL_SET_BY_REGISTRY",
       "actions": [],
       "architectures": {
@@ -914,8 +914,8 @@
       "row": null
     },
     "50": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SILENT_RUNNING_LEVEL_TRANSITION_DUE_TO_RC_ERROR",
       "actions": [],
       "architectures": {
@@ -929,8 +929,8 @@
       "row": null
     },
     "51": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SILENT_RUNNING_STRESS_TEST_FAILURE",
       "actions": [],
       "architectures": {
@@ -944,8 +944,8 @@
       "row": null
     },
     "52": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SILENT_RUNNING_LEVEL_TRANS_DUE_TO_TEMP_RISE",
       "actions": [],
       "architectures": {
@@ -959,8 +959,8 @@
       "row": null
     },
     "53": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SILENT_RUNNING_TEMP_REDUCED_CLOCKING",
       "actions": [],
       "architectures": {
@@ -974,19 +974,19 @@
       "row": null
     },
     "54": {
-      "title": "辅助供电异常与降频",
-      "description": "对照板卡要求核查辅助电源连接和功率限制，记录降频开始时的负载。",
+      "title": "GPU 辅助供电异常",
+      "description": "GPU 未检测到所需的辅助供电，可能降低运行频率。",
       "symbol": "SILENT_RUNNING_PWR_REDUCED_CLOCKING",
       "actions": [
         {
           "key": "power",
-          "label": "检查供电路径",
-          "text": "比对电源遥测与负载峰值。涉及接插件的检查由合格人员按停机断电规程执行。"
+          "label": "供电检查",
+          "text": "记录板卡功率、时钟频率和系统电源告警。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "维护建议",
+          "text": "按设备维护规程停机断电后，由维修人员检查辅助供电线缆和接头。"
         }
       ],
       "architectures": {
@@ -1000,8 +1000,8 @@
       "row": null
     },
     "55": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SILENT_RUNNING_TEMPERATURE_READ_ERROR",
       "actions": [],
       "architectures": {
@@ -1015,8 +1015,8 @@
       "row": null
     },
     "56": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "DISPLAY_CHANNEL_EXCEPTION",
       "actions": [],
       "architectures": {
@@ -1030,8 +1030,8 @@
       "row": null
     },
     "57": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "FB_LINK_TRAINING_FAILURE_ERROR",
       "actions": [],
       "architectures": {
@@ -1045,8 +1045,8 @@
       "row": null
     },
     "58": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "FB_MEMORY_ERROR",
       "actions": [],
       "architectures": {
@@ -1060,8 +1060,8 @@
       "row": null
     },
     "59": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "PMU_ERROR",
       "actions": [],
       "architectures": {
@@ -1075,19 +1075,19 @@
       "row": null
     },
     "60": {
-      "title": "SEC2 处理异常",
-      "description": "查启动、上下文建立和安全服务日志，确认异常出现在哪个阶段。",
+      "title": "SEC2 处理器异常",
+      "description": "驱动报告 SEC2 处理异常。具体操作取决于 GPU 型号和驱动版本。",
       "symbol": "ROBUST_CHANNEL_SEC2_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "设备状态",
+          "text": "检查异常发生时的应用和设备状态。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "驱动与固件",
+          "text": "核对驱动与固件版本，保留固件加载和上下文初始化日志。"
         }
       ],
       "architectures": {
@@ -1101,8 +1101,8 @@
       "row": null
     },
     "61": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "PMU_BREAKPOINT",
       "actions": [],
       "architectures": {
@@ -1116,19 +1116,19 @@
       "row": null
     },
     "62": {
-      "title": "电源管理单元停滞",
-      "description": "检查停滞前的温度、功耗和时钟采样，注意管理接口失联后留下的旧值。",
+      "title": "电源管理单元停止响应",
+      "description": "GPU 电源管理单元（PMU）停止运行。后续功耗和温度读数可能不再更新。",
       "symbol": "PMU_HALT_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "故障处理",
+          "text": "记录故障前最后一次有效采样，并检查设备恢复要求。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障排查",
+          "text": "若复位后再次发生，提交功耗、温度、时钟频率和固件版本记录。"
         }
       ],
       "architectures": {
@@ -1142,19 +1142,19 @@
       "row": null
     },
     "63": {
-      "title": "显存修复记录已更新",
-      "description": "按机型区分页退役与行重映射。记录写入成功后，还要检查是否等待复位生效。",
+      "title": "显存修复信息已记录",
+      "description": "驱动已记录页退役或行重映射信息。部分修复需在 GPU 复位后生效。",
       "symbol": "INFOROM_DRAM_RETIREMENT_EVENT",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "影响范围",
+          "text": "检查同一 GPU 是否报告 Xid 48、94 或 95，确认作业受影响的范围。"
         },
         {
           "key": "retire",
-          "label": "验证修复状态",
-          "text": "区分待生效、已生效和失败。维护后用同一 UUID 复查计数、容量及可用性。"
+          "label": "存储器检查",
+          "text": "检查待处理页和待生效的行重映射。维护后复查对应状态及可用显存。"
         }
       ],
       "architectures": {
@@ -1169,18 +1169,18 @@
     },
     "64": {
       "title": "显存修复记录失败",
-      "description": "核对 InfoROM、退役页和重映射失败标志。保留前一次成功计数供维护后验证。",
+      "description": "驱动未能保存页退役或行重映射信息。",
       "symbol": "INFOROM_DRAM_RETIREMENT_FAILURE",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "处理建议",
+          "text": "停止分配新作业，检查 GPU 恢复要求和显存修复失败标志。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "修复记录",
+          "text": "记录 InfoROM 状态、退役页数及行重映射计数，提交设备供应商分析。"
         }
       ],
       "architectures": {
@@ -1194,8 +1194,8 @@
       "row": null
     },
     "65": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_NVENC1_ERROR",
       "actions": [],
       "architectures": {
@@ -1209,19 +1209,19 @@
       "row": null
     },
     "66": {
-      "title": "FECS 寄存器访问被拒",
-      "description": "记录访问目标和通道归属，核对驱动对当前硬件与权限域的支持。",
+      "title": "FECS 寄存器访问违规",
+      "description": "FECS 检测到未经允许的寄存器访问。",
       "symbol": "ROBUST_CHANNEL_FECS_ERR_REG_ACCESS_VIOLATION",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "错误记录",
+          "text": "记录寄存器地址和出错通道。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "驱动与固件",
+          "text": "检查驱动、固件与 GPU 型号是否匹配。"
         }
       ],
       "architectures": {
@@ -1235,19 +1235,19 @@
       "row": null
     },
     "67": {
-      "title": "FECS 校验未通过",
-      "description": "检查固件加载顺序和首次失败的上下文，记录是否集中在单张卡上。",
+      "title": "FECS 访问校验失败",
+      "description": "FECS 在校验驱动请求时发现访问异常。",
       "symbol": "ROBUST_CHANNEL_FECS_ERR_VERIF_VIOLATION",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "错误记录",
+          "text": "记录首次失败的请求及对应的上下文。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "驱动与固件",
+          "text": "比较同型号 GPU 的固件加载记录，确认异常是否仅发生在个别设备。"
         }
       ],
       "architectures": {
@@ -1261,19 +1261,19 @@
       "row": null
     },
     "68": {
-      "title": "视频解码异常 · NVDEC 0",
-      "description": "先按实例 0 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 0 · 视频解码异常",
+      "description": "NVDEC 实例 0 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC0_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -1287,19 +1287,19 @@
       "row": null
     },
     "69": {
-      "title": "图形对象类别异常",
-      "description": "核实调用方使用的对象类型与驱动暴露的接口，缩小到最早失败的提交。",
+      "title": "图形引擎对象类型错误",
+      "description": "图形引擎无法处理当前通道指定的对象类型。",
       "symbol": "ROBUST_CHANNEL_GR_CLASS_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "错误记录",
+          "text": "确定创建该对象的应用和调用位置。"
         },
         {
           "key": "api",
-          "label": "缩小复现范围",
-          "text": "在测试环境固定驱动和输入，逐步减少并发流、扩展库和自定义算子。"
+          "label": "接口兼容性",
+          "text": "核对对象类型、驱动接口和应用运行库版本。"
         }
       ],
       "architectures": {
@@ -1313,19 +1313,19 @@
       "row": null
     },
     "70": {
-      "title": "复制引擎异常 · CE 3",
-      "description": "先按实例 3 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 3 · 复制引擎异常",
+      "description": "CE 实例 3 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE3_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -1339,19 +1339,19 @@
       "row": null
     },
     "71": {
-      "title": "复制引擎异常 · CE 4",
-      "description": "先按实例 4 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 4 · 复制引擎异常",
+      "description": "CE 实例 4 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE4_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -1365,19 +1365,19 @@
       "row": null
     },
     "72": {
-      "title": "复制引擎异常 · CE 5",
-      "description": "先按实例 5 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 5 · 复制引擎异常",
+      "description": "CE 实例 5 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE5_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -1391,8 +1391,8 @@
       "row": null
     },
     "73": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_NVENC2_ERROR",
       "actions": [],
       "architectures": {
@@ -1406,19 +1406,19 @@
       "row": null
     },
     "74": {
-      "title": "NVLink 传输异常",
-      "description": "保留链路号、方向和两端事件。先确认是直连还是经过 NVSwitch，再判断哪一段最先异常。",
+      "title": "NVLink 链路错误",
+      "description": "GPU 在 NVLink 通信过程中检测到错误。上报错误的 GPU 和故障所在的设备可能不同。",
       "symbol": "NVLINK_ERROR",
       "actions": [
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "链路信息",
+          "text": "记录链路编号和状态字，通过连接拓扑确定对端 GPU 或 NVSwitch 端口。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "排查方法",
+          "text": "比较链路两端的错误计数增量，检查同期的 Xid、SXid 和链路状态变化。"
         }
       ],
       "architectures": {
@@ -1432,19 +1432,19 @@
       "row": null
     },
     "75": {
-      "title": "复制引擎异常 · CE 6",
-      "description": "先按实例 6 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 6 · 复制引擎异常",
+      "description": "CE 实例 6 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE6_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -1458,19 +1458,19 @@
       "row": null
     },
     "76": {
-      "title": "复制引擎异常 · CE 7",
-      "description": "先按实例 7 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 7 · 复制引擎异常",
+      "description": "CE 实例 7 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE7_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -1484,19 +1484,19 @@
       "row": null
     },
     "77": {
-      "title": "复制引擎异常 · CE 8",
-      "description": "先按实例 8 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 8 · 复制引擎异常",
+      "description": "CE 实例 8 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE8_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -1510,19 +1510,19 @@
       "row": null
     },
     "78": {
-      "title": "vGPU 启动未完成",
-      "description": "核对主机管理组件、来宾驱动、配置规格和许可状态，再评估兼容版本的升级路径。",
+      "title": "vGPU 启动失败",
+      "description": "宿主机未能启动指定的虚拟 GPU。",
       "symbol": "VGPU_START_ERROR",
       "actions": [
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "vGPU 配置",
+          "text": "检查 vGPU 配置、可用资源、许可状态和管理服务日志。"
         },
         {
           "key": "guest",
-          "label": "确认虚拟机边界",
-          "text": "关联宿主机与来宾的事件，确认其他租户影响，按虚拟化平台流程安排来宾重启。"
+          "label": "处理建议",
+          "text": "核对宿主机管理组件与来宾驱动的兼容性。需重启虚拟机时，先确认业务影响。"
         }
       ],
       "architectures": {
@@ -1536,19 +1536,19 @@
       "row": null
     },
     "79": {
-      "title": "GPU 从 PCIe 总线失联",
-      "description": "在同一启动周期回查掉卡前的 AER、链路降级和供电记录。失联后管理工具可能也无法读到该卡。",
+      "title": "GPU 与 PCIe 总线失联",
+      "description": "驱动无法通过 PCIe 访问 GPU。此时，nvidia-smi 可能不再列出该设备。",
       "symbol": "ROBUST_CHANNEL_GPU_HAS_FALLEN_OFF_THE_BUS",
       "actions": [
         {
           "key": "host",
-          "label": "隔离节点",
-          "text": "先确认任务影响和管理通道。按平台要求在维护窗口恢复主机，随后核对枚举、拓扑和健康检查。"
+          "label": "故障处理",
+          "text": "根据内核日志中的 PCI 地址确认失联的 GPU。暂停向受影响的节点分配新作业，重启前保存诊断报告。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "检查项目",
+          "text": "检查上游端口的 PCIe AER 记录、链路状态和服务器供电告警。恢复后核对 GPU 数量和 UUID。"
         }
       ],
       "architectures": {
@@ -1562,19 +1562,19 @@
       "row": null
     },
     "80": {
-      "title": "命令缓冲区 CRC 不符",
-      "description": "核对 PBDMA 所在通道和缓冲区复用时机，同时查传输路径的纠错记录。",
+      "title": "命令缓冲区 CRC 校验失败",
+      "description": "PBDMA 读取的命令数据与预期校验值不符。",
       "symbol": "PBDMA_PUSHBUFFER_CRC_MISMATCH",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "应用检查",
+          "text": "记录出错通道和任务，检查缓冲区是否被提前复用。"
         },
         {
           "key": "api",
-          "label": "缩小复现范围",
-          "text": "在测试环境固定驱动和输入，逐步减少并发流、扩展库和自定义算子。"
+          "label": "命令传输",
+          "text": "检查数据传输路径上是否同时出现 PCIe 纠错或重传。"
         }
       ],
       "architectures": {
@@ -1588,8 +1588,8 @@
       "row": null
     },
     "81": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_VGA_SUBSYSTEM_ERROR",
       "actions": [],
       "architectures": {
@@ -1603,19 +1603,19 @@
       "row": null
     },
     "82": {
-      "title": "JPEG 解码异常 · NVJPG 0",
-      "description": "先按实例 0 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 0 · JPEG 解码异常",
+      "description": "NVJPG 实例 0 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG0_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -1629,19 +1629,19 @@
       "row": null
     },
     "83": {
-      "title": "视频解码异常 · NVDEC 1",
-      "description": "先按实例 1 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 1 · 视频解码异常",
+      "description": "NVDEC 实例 1 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC1_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -1655,19 +1655,19 @@
       "row": null
     },
     "84": {
-      "title": "视频解码异常 · NVDEC 2",
-      "description": "先按实例 2 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 2 · 视频解码异常",
+      "description": "NVDEC 实例 2 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC2_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -1681,19 +1681,19 @@
       "row": null
     },
     "85": {
-      "title": "复制引擎异常 · CE 9",
-      "description": "先按实例 9 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 9 · 复制引擎异常",
+      "description": "CE 实例 9 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE9_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -1707,19 +1707,19 @@
       "row": null
     },
     "86": {
-      "title": "光流计算异常 · OFA 0",
-      "description": "先按实例 0 筛出相关任务。查前后帧顺序、分辨率和输入缓冲区同步，固定帧对复测。",
+      "title": "OFA 0 · 光流计算异常",
+      "description": "OFA 实例 0 在执行光流计算任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_OFA0_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查输入帧的顺序、分辨率和缓冲区同步状态。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "使用相同的两帧图像复测，确认错误是否只发生在该实例。"
         }
       ],
       "architectures": {
@@ -1733,8 +1733,8 @@
       "row": null
     },
     "87": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "NVTELEMETRY_DRIVER_REPORT",
       "actions": [],
       "architectures": {
@@ -1748,19 +1748,19 @@
       "row": null
     },
     "88": {
-      "title": "视频解码异常 · NVDEC 3",
-      "description": "先按实例 3 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 3 · 视频解码异常",
+      "description": "NVDEC 实例 3 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC3_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -1774,19 +1774,19 @@
       "row": null
     },
     "89": {
-      "title": "视频解码异常 · NVDEC 4",
-      "description": "先按实例 4 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 4 · 视频解码异常",
+      "description": "NVDEC 实例 4 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC4_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -1800,8 +1800,8 @@
       "row": null
     },
     "90": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "LTC_ERROR",
       "actions": [],
       "architectures": {
@@ -1815,8 +1815,8 @@
       "row": null
     },
     "91": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "RESERVED_XID",
       "actions": [],
       "architectures": {
@@ -1830,19 +1830,19 @@
       "row": null
     },
     "92": {
-      "title": "可纠正 ECC 中断密集",
-      "description": "用两次采样计算增长速度，核对是否集中于同一位置，避免把累计值当作本次增量。",
+      "title": "单比特 ECC 错误频率过高",
+      "description": "短时间内发生了大量可纠正的 ECC 错误。",
       "symbol": "EXCESSIVE_SBE_INTERRUPTS",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "状态检查",
+          "text": "在相同负载下分两次采集 ECC 计数，计算单位时间内的增量。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "后续处理",
+          "text": "若错误持续增加，记录错误位置、采样间隔和负载，提交设备供应商分析。"
         }
       ],
       "architectures": {
@@ -1856,19 +1856,19 @@
       "row": null
     },
     "93": {
-      "title": "InfoROM 擦写达到限制",
-      "description": "保留板卡身份和固件版本，核对新记录能否持久化，避免反复尝试写入。",
+      "title": "InfoROM 擦写次数达到上限",
+      "description": "InfoROM 的擦写次数已达到设定上限。此事件本身不表示 GPU 已停止运行。",
       "symbol": "INFOROM_ERASE_LIMIT_EXCEEDED",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "状态检查",
+          "text": "保存板卡序列号、固件版本和 InfoROM 状态。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "后续处理",
+          "text": "检查后续记录是否能正常保存。若出现写入失败，联系设备供应商。"
         }
       ],
       "architectures": {
@@ -1882,19 +1882,19 @@
       "row": null
     },
     "94": {
-      "title": "错误影响已被隔离",
-      "description": "确认受影响的上下文已退出以及其他作业仍正常。回查同卡和对端更早的内存事件。",
+      "title": "已隔离的内存错误",
+      "description": "错误已被限制在受影响的应用或上下文内。其他作业通常可以继续运行。",
       "symbol": "ROBUST_CHANNEL_CONTAINED_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "影响范围",
+          "text": "确认出错进程已退出。设备无其他恢复要求时，重新运行该作业。"
         },
         {
           "key": "previous",
-          "label": "回看前序事件",
-          "text": "在同一启动周期沿进程和设备往前找，核对作业终止、运维操作和更早的异常。"
+          "label": "存储器检查",
+          "text": "检查同一 GPU 的 ECC 计数和 Xid 48、63。涉及跨卡访问时，同时检查对端。"
         }
       ],
       "architectures": {
@@ -1908,19 +1908,19 @@
       "row": null
     },
     "95": {
-      "title": "错误超出隔离范围",
-      "description": "同卡其他作业也可能受到影响。核对 MIG、相邻设备和恢复要求后再考虑恢复服务。",
+      "title": "未隔离的内存错误",
+      "description": "错误可能影响同一 GPU 上的其他应用。",
       "symbol": "ROBUST_CHANNEL_UNCONTAINED_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "作业调度",
+          "text": "暂停向该 GPU 分配新作业。核对受影响的进程、MIG 实例和设备恢复要求。"
         },
         {
           "key": "previous",
-          "label": "回看前序事件",
-          "text": "在同一启动周期沿进程和设备往前找，核对作业终止、运维操作和更早的异常。"
+          "label": "恢复检查",
+          "text": "检查此前的 ECC 错误及对端访问记录。按平台要求处理后，复查 GPU 状态。"
         }
       ],
       "architectures": {
@@ -1934,19 +1934,19 @@
       "row": null
     },
     "96": {
-      "title": "视频解码异常 · NVDEC 5",
-      "description": "先按实例 5 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 5 · 视频解码异常",
+      "description": "NVDEC 实例 5 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC5_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -1960,19 +1960,19 @@
       "row": null
     },
     "97": {
-      "title": "视频解码异常 · NVDEC 6",
-      "description": "先按实例 6 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 6 · 视频解码异常",
+      "description": "NVDEC 实例 6 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC6_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -1986,19 +1986,19 @@
       "row": null
     },
     "98": {
-      "title": "视频解码异常 · NVDEC 7",
-      "description": "先按实例 7 筛出相关任务。保留触发失败的帧号、编码格式和码流边界，检查相同片段能否在其他实例解码。",
+      "title": "NVDEC 7 · 视频解码异常",
+      "description": "NVDEC 实例 7 在执行视频解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVDEC7_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "记录视频格式、码流位置和出错帧编号。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在其他解码实例上处理相同片段，检查错误是否出现在同一帧。"
         }
       ],
       "architectures": {
@@ -2012,19 +2012,19 @@
       "row": null
     },
     "99": {
-      "title": "JPEG 解码异常 · NVJPG 1",
-      "description": "先按实例 1 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 1 · JPEG 解码异常",
+      "description": "NVJPG 实例 1 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG1_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -2038,19 +2038,19 @@
       "row": null
     },
     "100": {
-      "title": "JPEG 解码异常 · NVJPG 2",
-      "description": "先按实例 2 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 2 · JPEG 解码异常",
+      "description": "NVJPG 实例 2 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG2_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -2064,19 +2064,19 @@
       "row": null
     },
     "101": {
-      "title": "JPEG 解码异常 · NVJPG 3",
-      "description": "先按实例 3 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 3 · JPEG 解码异常",
+      "description": "NVJPG 实例 3 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG3_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -2090,19 +2090,19 @@
       "row": null
     },
     "102": {
-      "title": "JPEG 解码异常 · NVJPG 4",
-      "description": "先按实例 4 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 4 · JPEG 解码异常",
+      "description": "NVJPG 实例 4 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG4_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -2116,19 +2116,19 @@
       "row": null
     },
     "103": {
-      "title": "JPEG 解码异常 · NVJPG 5",
-      "description": "先按实例 5 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 5 · JPEG 解码异常",
+      "description": "NVJPG 实例 5 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG5_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -2142,19 +2142,19 @@
       "row": null
     },
     "104": {
-      "title": "JPEG 解码异常 · NVJPG 6",
-      "description": "先按实例 6 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 6 · JPEG 解码异常",
+      "description": "NVJPG 实例 6 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG6_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -2168,19 +2168,19 @@
       "row": null
     },
     "105": {
-      "title": "JPEG 解码异常 · NVJPG 7",
-      "description": "先按实例 7 筛出相关任务。核对出错图片的尺寸、采样格式与批次位置，单独解码该图片。",
+      "title": "NVJPG 7 · JPEG 解码异常",
+      "description": "NVJPG 实例 7 在执行JPEG 解码任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_NVJPG7_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查图像尺寸、采样格式和输入缓冲区长度。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "单独解码出错图像，再与同一批次的其他图像比较。"
         }
       ],
       "architectures": {
@@ -2194,14 +2194,14 @@
       "row": null
     },
     "106": {
-      "title": "SMBPBI 测试事件",
-      "description": "与管理控制器的测试时间核对，排除人工注入的告警。",
+      "title": "SMBPBI 测试消息",
+      "description": "管理接口报告了 SMBPBI 测试事件。",
       "symbol": "SMBPBI_TEST_MESSAGE",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "检查方法",
+          "text": "核对管理控制器的测试记录和执行时间。"
         }
       ],
       "architectures": {
@@ -2215,14 +2215,14 @@
       "row": null
     },
     "107": {
-      "title": "SMBPBI 静默测试标记",
-      "description": "查询带外测试任务。常规告警中没有对应项也可能符合测试模式。",
+      "title": "SMBPBI 静默测试消息",
+      "description": "管理接口报告了静默测试事件。该模式下可能没有对应的常规告警。",
       "symbol": "SMBPBI_TEST_MESSAGE_SILENT",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "检查方法",
+          "text": "检查带外管理系统是否在该时段执行了测试。"
         }
       ],
       "architectures": {
@@ -2236,8 +2236,8 @@
       "row": null
     },
     "108": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "NVLINK_REMOTE_TRANSLATION_ERROR",
       "actions": [],
       "architectures": {
@@ -2251,19 +2251,19 @@
       "row": null
     },
     "109": {
-      "title": "上下文切换超时",
-      "description": "结合引擎号、通道和抢占记录，定位最后成功执行的任务。",
+      "title": "GPU 上下文切换超时",
+      "description": "GPU 未在规定时间内完成上下文切换。",
       "symbol": "ROBUST_CHANNEL_CTXSW_TIMEOUT_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "设备状态",
+          "text": "记录出错引擎、通道和进程，检查 GPU 恢复要求。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "任务调度",
+          "text": "检查超时前的任务抢占情况和其他引擎的响应，确认是否有多个任务同时停滞。"
         }
       ],
       "architectures": {
@@ -2277,19 +2277,19 @@
       "row": null
     },
     "110": {
-      "title": "安全单元报告异常",
-      "description": "检查受保护操作的发生阶段及固件组合，记录失败状态码。",
+      "title": "GPU 安全单元异常",
+      "description": "GPU 在执行受保护的操作时发生安全异常。",
       "symbol": "SEC_FAULT_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "错误记录",
+          "text": "保留状态码和设备恢复要求。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "驱动与固件",
+          "text": "核对驱动和固件版本，检查异常发生在设备初始化还是任务执行阶段。"
         }
       ],
       "architectures": {
@@ -2303,8 +2303,8 @@
       "row": null
     },
     "111": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "BUNDLE_ERROR_EVENT",
       "actions": [],
       "architectures": {
@@ -2318,8 +2318,8 @@
       "row": null
     },
     "112": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "DISP_SUPERVISOR_ERROR",
       "actions": [],
       "architectures": {
@@ -2333,8 +2333,8 @@
       "row": null
     },
     "113": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "DP_LT_FAILURE",
       "actions": [],
       "architectures": {
@@ -2348,8 +2348,8 @@
       "row": null
     },
     "114": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "HEAD_RG_UNDERFLOW",
       "actions": [],
       "architectures": {
@@ -2363,8 +2363,8 @@
       "row": null
     },
     "115": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "CORE_CHANNEL_REGS",
       "actions": [],
       "architectures": {
@@ -2378,8 +2378,8 @@
       "row": null
     },
     "116": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "WINDOW_CHANNEL_REGS",
       "actions": [],
       "architectures": {
@@ -2393,8 +2393,8 @@
       "row": null
     },
     "117": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "CURSOR_CHANNEL_REGS",
       "actions": [],
       "architectures": {
@@ -2408,8 +2408,8 @@
       "row": null
     },
     "118": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "HEAD_REGS",
       "actions": [],
       "architectures": {
@@ -2423,19 +2423,19 @@
       "row": null
     },
     "119": {
-      "title": "GSP 请求超时",
-      "description": "按 RPC 编号查最后一次成功响应，判断是否同时出现 PCIe 异常或主机调度停顿。",
+      "title": "GSP RPC 超时",
+      "description": "驱动向 GPU 系统处理器（GSP）发送请求后，未在规定时间内收到响应。",
       "symbol": "GSP_RPC_TIMEOUT",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "超时记录",
+          "text": "记录超时的 RPC 编号、等待时间和设备恢复要求。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "相关日志",
+          "text": "检查超时前是否出现 Xid 120、PCIe 错误或主机长时间暂停。"
         }
       ],
       "architectures": {
@@ -2450,18 +2450,18 @@
     },
     "120": {
       "title": "GSP 执行异常",
-      "description": "保存异常类型、任务号和调用位置。对照同卡 119 和 154，区分固件异常、请求超时与恢复动作。",
+      "description": "GPU 系统处理器（GSP）在执行固件任务时发生异常。",
       "symbol": "GSP_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "异常记录",
+          "text": "从内核日志中记录异常类型、任务号和程序计数器（PC）。若随后出现 Xid 154，检查其恢复要求。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "重复故障",
+          "text": "记录驱动和 GSP 固件版本。若异常反复发生，比较每次的任务号和异常地址。"
         }
       ],
       "architectures": {
@@ -2475,19 +2475,19 @@
       "row": null
     },
     "121": {
-      "title": "Grace 与 GPU 之间的 C2C 纠错",
-      "description": "对齐 CPU 和 GPU 两侧的 NVLink-C2C 计数，观察同一负载下的增量。",
+      "title": "NVLink-C2C 可纠正错误",
+      "description": "Grace CPU 与 GPU 之间的 NVLink-C2C 发生了已纠正的传输错误。",
       "symbol": "C2C_ERROR",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "链路状态",
+          "text": "记录 CPU 和 GPU 两端的链路状态和错误计数。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "错误计数",
+          "text": "在相同负载下比较计数增量。若错误持续增加，提交两端的诊断记录。"
         }
       ],
       "architectures": {
@@ -2501,8 +2501,8 @@
       "row": null
     },
     "122": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SPI_PMU_RPC_READ_FAIL",
       "actions": [],
       "architectures": {
@@ -2516,8 +2516,8 @@
       "row": null
     },
     "123": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SPI_PMU_RPC_WRITE_FAIL",
       "actions": [],
       "architectures": {
@@ -2531,8 +2531,8 @@
       "row": null
     },
     "124": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "SPI_PMU_RPC_ERASE_FAIL",
       "actions": [],
       "architectures": {
@@ -2546,8 +2546,8 @@
       "row": null
     },
     "125": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "INFOROM_FS_ERROR",
       "actions": [],
       "architectures": {
@@ -2561,19 +2561,19 @@
       "row": null
     },
     "126": {
-      "title": "复制引擎异常 · CE 10",
-      "description": "先按实例 10 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 10 · 复制引擎异常",
+      "description": "CE 实例 10 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE10_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2587,19 +2587,19 @@
       "row": null
     },
     "127": {
-      "title": "复制引擎异常 · CE 11",
-      "description": "先按实例 11 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 11 · 复制引擎异常",
+      "description": "CE 实例 11 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE11_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2613,19 +2613,19 @@
       "row": null
     },
     "128": {
-      "title": "复制引擎异常 · CE 12",
-      "description": "先按实例 12 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 12 · 复制引擎异常",
+      "description": "CE 实例 12 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE12_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2639,19 +2639,19 @@
       "row": null
     },
     "129": {
-      "title": "复制引擎异常 · CE 13",
-      "description": "先按实例 13 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 13 · 复制引擎异常",
+      "description": "CE 实例 13 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE13_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2665,19 +2665,19 @@
       "row": null
     },
     "130": {
-      "title": "复制引擎异常 · CE 14",
-      "description": "先按实例 14 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 14 · 复制引擎异常",
+      "description": "CE 实例 14 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE14_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2691,19 +2691,19 @@
       "row": null
     },
     "131": {
-      "title": "复制引擎异常 · CE 15",
-      "description": "先按实例 15 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 15 · 复制引擎异常",
+      "description": "CE 实例 15 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE15_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2717,19 +2717,19 @@
       "row": null
     },
     "132": {
-      "title": "复制引擎异常 · CE 16",
-      "description": "先按实例 16 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 16 · 复制引擎异常",
+      "description": "CE 实例 16 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE16_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2743,19 +2743,19 @@
       "row": null
     },
     "133": {
-      "title": "复制引擎异常 · CE 17",
-      "description": "先按实例 17 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 17 · 复制引擎异常",
+      "description": "CE 实例 17 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE17_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2769,19 +2769,19 @@
       "row": null
     },
     "134": {
-      "title": "复制引擎异常 · CE 18",
-      "description": "先按实例 18 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 18 · 复制引擎异常",
+      "description": "CE 实例 18 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE18_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2795,19 +2795,19 @@
       "row": null
     },
     "135": {
-      "title": "复制引擎异常 · CE 19",
-      "description": "先按实例 19 筛出相关任务。核对源、目标、传输长度和 P2P 映射，比较本地复制与跨卡复制。",
+      "title": "CE 19 · 复制引擎异常",
+      "description": "CE 实例 19 在执行内存复制任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_CE19_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查源地址、目标地址、传输长度及缓冲区的有效期。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "若仅在跨 GPU 复制时出错，检查 P2P 映射和设备间链路。"
         }
       ],
       "architectures": {
@@ -2821,19 +2821,19 @@
       "row": null
     },
     "136": {
-      "title": "NVLink 自动训练未完成",
-      "description": "按链路比较启动时的速率、训练重试和对端就绪时间，再检查信号质量。",
+      "title": "NVLink 链路训练失败",
+      "description": "NVLink 未能完成链路训练，相关端口可能无法进入工作状态。",
       "symbol": "ALI_TRAINING_FAIL",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "链路状态",
+          "text": "检查两端端口的状态、速率和训练重试次数。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "信号质量",
+          "text": "若同一端口反复训练失败，检查对端初始化时间和链路信号质量。"
         }
       ],
       "architectures": {
@@ -2847,19 +2847,19 @@
       "row": null
     },
     "137": {
-      "title": "对端内存访问被拒",
-      "description": "找出发起访问的通道和远端 MMU，核对 P2P 权限、映射和缓冲区释放顺序。",
+      "title": "NVLink 对端访问权限错误",
+      "description": "对端 GPU 的 MMU 拒绝了通过 NVLink 发起的内存访问。",
       "symbol": "NVLINK_PRIV_ERR",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "访问来源",
+          "text": "确定发起访问的进程、目标 GPU 和故障地址。"
         },
         {
           "key": "debug",
-          "label": "追踪访问位置",
-          "text": "在隔离环境使用 Compute Sanitizer 检查越界与释放后访问，保留第一个失败的调用栈。"
+          "label": "内存权限",
+          "text": "检查 P2P 访问权限、地址映射及目标缓冲区是否已被释放。"
         }
       ],
       "architectures": {
@@ -2873,8 +2873,8 @@
       "row": null
     },
     "138": {
-      "title": "历史或保留编号",
-      "description": "按日志中的符号和驱动版本查证旧定义。当前目录不给此编号分配恢复动作。",
+      "title": "保留编号",
+      "description": "当前目录未定义此编号的处理方法。分析历史日志时，请查阅对应驱动版本的说明。",
       "symbol": "ROBUST_CHANNEL_DLA_ERROR",
       "actions": [],
       "architectures": {
@@ -2888,19 +2888,19 @@
       "row": null
     },
     "139": {
-      "title": "光流计算异常 · OFA 1",
-      "description": "先按实例 1 筛出相关任务。查前后帧顺序、分辨率和输入缓冲区同步，固定帧对复测。",
+      "title": "OFA 1 · 光流计算异常",
+      "description": "OFA 实例 1 在执行光流计算任务时发生错误。",
       "symbol": "ROBUST_CHANNEL_OFA1_ERROR",
       "actions": [
         {
           "key": "job",
-          "label": "核对作业",
-          "text": "保存失败输入和退出码。设备可用且没有待执行的恢复要求时，再单独重跑失败进程。"
+          "label": "输入检查",
+          "text": "检查输入帧的顺序、分辨率和缓冲区同步状态。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "使用相同的两帧图像复测，确认错误是否只发生在该实例。"
         }
       ],
       "architectures": {
@@ -2914,19 +2914,19 @@
       "row": null
     },
     "140": {
-      "title": "ECC 错误未能恢复",
-      "description": "将设备留在待检查状态，保留不可纠正计数、隔离结果与重映射失败标志。",
+      "title": "ECC 错误恢复失败",
+      "description": "GPU 无法从本次 ECC 错误中恢复。",
       "symbol": "UNRECOVERABLE_ECC_ERROR_ESCAPE",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "处理建议",
+          "text": "停止分配新作业，保存诊断信息并检查 GPU 恢复要求。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "诊断数据",
+          "text": "检查不可纠正的 ECC 计数、错误隔离状态和行重映射失败标志，提交设备供应商分析。"
         }
       ],
       "architectures": {
@@ -2941,18 +2941,18 @@
     },
     "141": {
       "title": "CUDA 快速路径异常",
-      "description": "对照相同输入在不同运行库组合上的结果，记录最早失败的 CUDA 调用。",
+      "description": "驱动在处理 CUDA 快速路径请求时检测到错误。",
       "symbol": "ROBUST_CHANNEL_FAST_PATH_ERROR",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "应用检查",
+          "text": "记录首个失败的 CUDA 调用和应用返回值。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "故障复现",
+          "text": "在相同输入下核对驱动和运行库版本，记录可复现的版本组合。"
         }
       ],
       "architectures": {
@@ -2967,13 +2967,13 @@
     },
     "142": {
       "title": "NVENC 3 编码异常",
-      "description": "记录输入格式、编码参数和并发会话，核对是否只影响编码实例 3。",
+      "description": "视频编码器 NVENC 实例 3 在处理编码任务时发生异常。",
       "symbol": "ROBUST_CHANNEL_NVENC3_ERROR",
       "actions": [
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "检查方法",
+          "text": "记录输入格式、编码参数和并发会话数。若仅该实例反复出错，提交设备供应商分析。"
         }
       ],
       "architectures": {
@@ -2987,19 +2987,19 @@
       "row": null
     },
     "143": {
-      "title": "GPU 初始化中断",
-      "description": "对照枚举、驱动绑定和固件加载的顺序，找出该卡与正常卡最早的分歧。",
+      "title": "GPU 初始化失败",
+      "description": "驱动未能完成 GPU 初始化，设备可能无法接受作业。",
       "symbol": "GPU_INIT_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "错误记录",
+          "text": "检查 PCIe 枚举、驱动绑定和固件加载日志。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "驱动与固件",
+          "text": "与正常 GPU 的初始化记录比较，确定首次失败的步骤和返回码。"
         }
       ],
       "architectures": {
@@ -3013,19 +3013,19 @@
       "row": null
     },
     "144": {
-      "title": "NVLink · SAW 上报",
-      "description": "先查 SAW 子码和本端内存记录。若另有 48，核对 poison 传播方向与隔离结果。",
+      "title": "NVLink SAW 异常",
+      "description": "NVLink 的 SAW 单元报告错误。部分子码涉及内存数据错误。",
       "symbol": "NVLINK_SAW_ERROR",
       "actions": [
         {
           "key": "decode",
-          "label": "定位状态位",
-          "text": "用驱动分支选择掩码，再核对 IntrInfo 和 ErrorStatus。多个候选时保留原值和所有命中项。"
+          "label": "寄存器解码",
+          "text": "按驱动版本核对 IntrInfo 和 ErrorStatus，确定 SAW 子码。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "关联事件",
+          "text": "检查本端 Xid 48 以及两端的 Xid 94、95，确认是否有设备访问了标记为错误的数据。"
         }
       ],
       "architectures": {
@@ -3039,19 +3039,19 @@
       "row": null
     },
     "145": {
-      "title": "NVLink · RLW 上报",
-      "description": "提取 RLW 状态位，按接收端口回看对端的发送和重放计数。",
+      "title": "NVLink RLW 异常",
+      "description": "NVLink 的 RLW 单元报告接收路径异常。",
       "symbol": "NVLINK_RLW_ERROR",
       "actions": [
         {
           "key": "decode",
-          "label": "定位状态位",
-          "text": "用驱动分支选择掩码，再核对 IntrInfo 和 ErrorStatus。多个候选时保留原值和所有命中项。"
+          "label": "寄存器解码",
+          "text": "按 IntrInfo 确定子码。若为 RLW_SRC_TRACK，检查 ErrorStatus 的 0x04 和 0x08 位。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "关联事件",
+          "text": "核对本端接收计数及对端发送、重传记录，检查丢包发生的时间。"
         }
       ],
       "architectures": {
@@ -3065,19 +3065,19 @@
       "row": null
     },
     "146": {
-      "title": "NVLink · TLW 上报",
-      "description": "对照 TLW 子码与发送端链路状态，检查对端是否先退出服务。",
+      "title": "NVLink TLW 异常",
+      "description": "NVLink 的 TLW 单元报告传输异常。子码可区分收发方向和处理单元。",
       "symbol": "NVLINK_TLW_ERROR",
       "actions": [
         {
           "key": "decode",
-          "label": "定位状态位",
-          "text": "用驱动分支选择掩码，再核对 IntrInfo 和 ErrorStatus。多个候选时保留原值和所有命中项。"
+          "label": "寄存器解码",
+          "text": "根据驱动版本和 IntrInfo 确定 TLW 子码及收发方向。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "关联事件",
+          "text": "检查对应端口的链路状态及对端是否在此前下线。"
         }
       ],
       "architectures": {
@@ -3091,19 +3091,19 @@
       "row": null
     },
     "147": {
-      "title": "NVLink · TREX 上报",
-      "description": "区分 TREX 寄存器里的多处置位，对照同端口更早的流量异常。",
+      "title": "NVLink TREX 异常",
+      "description": "NVLink 的 TREX 单元报告错误。一次中断可能对应多个状态位。",
       "symbol": "NVLINK_TREX_ERROR",
       "actions": [
         {
           "key": "decode",
-          "label": "定位状态位",
-          "text": "用驱动分支选择掩码，再核对 IntrInfo 和 ErrorStatus。多个候选时保留原值和所有命中项。"
+          "label": "寄存器解码",
+          "text": "按子码逐位核对 ErrorStatus，保留所有置位项。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "关联事件",
+          "text": "检查同一端口在错误发生前的流量和链路状态。"
         }
       ],
       "architectures": {
@@ -3117,19 +3117,19 @@
       "row": null
     },
     "148": {
-      "title": "NVLink · NVLPW 控制异常",
-      "description": "回看链路启停和功耗状态变化，核对 NVLPW 子码与控制操作的先后。",
+      "title": "NVLink 控制异常",
+      "description": "NVLink 的 NVLPW 控制单元报告错误。",
       "symbol": "NVLINK_NVLPW_CTRL_ERROR",
       "actions": [
         {
           "key": "decode",
-          "label": "定位状态位",
-          "text": "用驱动分支选择掩码，再核对 IntrInfo 和 ErrorStatus。多个候选时保留原值和所有命中项。"
+          "label": "寄存器解码",
+          "text": "根据 IntrInfo 和 ErrorStatus 确定控制操作及状态。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "关联事件",
+          "text": "核对链路启停时间，检查同期是否发生电源状态切换。"
         }
       ],
       "architectures": {
@@ -3143,19 +3143,19 @@
       "row": null
     },
     "149": {
-      "title": "NVLink · NETIR 上报",
-      "description": "将 NETIR 状态与路由、交换端口及其他 GPU 的时序放在一起核对。",
+      "title": "NVLink NETIR 异常",
+      "description": "NETIR 报告本端链路状态异常。触发事件可能来自对端。",
       "symbol": "NVLINK_NETIR_ERROR",
       "actions": [
         {
           "key": "decode",
-          "label": "定位状态位",
-          "text": "用驱动分支选择掩码，再核对 IntrInfo 和 ErrorStatus。多个候选时保留原值和所有命中项。"
+          "label": "寄存器解码",
+          "text": "根据驱动版本和 IntrInfo 确定子码，检查本端端口的状态变化。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "关联事件",
+          "text": "对比相连端口、NVSwitch 和对端 GPU 的日志，确定链路中断的先后顺序。"
         }
       ],
       "architectures": {
@@ -3169,19 +3169,19 @@
       "row": null
     },
     "150": {
-      "title": "NVLink · MSE 上报",
-      "description": "按 MSE 状态位分开检查，保留当时的工作模式与链路初始化记录。",
+      "title": "NVLink MSE 异常",
+      "description": "NVLink 的 MSE 单元报告错误。",
       "symbol": "NVLINK_MSE_ERROR",
       "actions": [
         {
           "key": "decode",
-          "label": "定位状态位",
-          "text": "用驱动分支选择掩码，再核对 IntrInfo 和 ErrorStatus。多个候选时保留原值和所有命中项。"
+          "label": "寄存器解码",
+          "text": "按驱动版本核对 IntrInfo 和 ErrorStatus，确定错误类型。"
         },
         {
           "key": "link",
-          "label": "对齐两端",
-          "text": "按时间、端口和拓扑找对端，检查双方计数变化与交换端记录。仅凭同时报警无法判定起点。"
+          "label": "关联事件",
+          "text": "检查链路初始化日志和运行模式，核对两端的固件版本。"
         }
       ],
       "architectures": {
@@ -3195,19 +3195,19 @@
       "row": null
     },
     "151": {
-      "title": "密钥轮换中断",
-      "description": "检查来宾生命周期与密钥切换时序，工单中只保留非敏感状态码。",
+      "title": "密钥轮换失败",
+      "description": "GPU 未能完成密钥更新。",
       "symbol": "ROBUST_CHANNEL_KEY_ROTATION_ERROR",
       "actions": [
         {
           "key": "guest",
-          "label": "确认虚拟机边界",
-          "text": "关联宿主机与来宾的事件，确认其他租户影响，按虚拟化平台流程安排来宾重启。"
+          "label": "虚拟机状态",
+          "text": "对照宿主机与虚拟机的事件时间，检查来宾系统是否需要重启。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "诊断数据",
+          "text": "提交异常状态码和版本信息。诊断材料中不得包含密钥。"
         }
       ],
       "architectures": {
@@ -3222,18 +3222,18 @@
     },
     "152": {
       "title": "DLA 地址转换异常",
-      "description": "提取 SMMU 流标识和访问地址，核对加速器任务的内存映射。",
+      "description": "系统内存管理单元（SMMU）无法完成深度学习加速器（DLA）的内存访问请求。",
       "symbol": "ROBUST_CHANNEL_DLA_SMMU_ERROR",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "故障信息",
+          "text": "记录 SMMU 流标识和故障地址。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "排查方法",
+          "text": "检查对应任务的地址映射、缓冲区大小和访问权限。"
         }
       ],
       "architectures": {
@@ -3247,19 +3247,19 @@
       "row": null
     },
     "153": {
-      "title": "DLA 任务超时",
-      "description": "核对加速器队列、输入就绪和前序任务完成时间，检查是否伴随 152。",
+      "title": "DLA 执行超时",
+      "description": "深度学习加速器（DLA）未在规定时间内完成任务。",
       "symbol": "ROBUST_CHANNEL_DLA_TIMEOUT",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "任务状态",
+          "text": "检查输入数据是否就绪及前序任务是否完成。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "相关错误",
+          "text": "检查队列中是否有任务阻塞，核对同期的 Xid 152。"
         }
       ],
       "architectures": {
@@ -3273,19 +3273,19 @@
       "row": null
     },
     "154": {
-      "title": "GPU 恢复要求发生变化",
-      "description": "这条状态记录说明接下来需要做什么。回看前一条相关事件，保留动作原文和变化时间。",
+      "title": "GPU 恢复操作变更",
+      "description": "驱动更新了 GPU 所需的恢复操作。Xid 154 本身不计为一次独立故障。",
       "symbol": "GPU_RECOVERY_ACTION_CHANGED",
       "actions": [
         {
           "key": "policy",
-          "label": "读取恢复要求",
-          "text": "保留动作变化前后的值，按同一启动周期的最新有效状态安排维护，避免重复执行旧动作。"
+          "label": "当前恢复操作",
+          "text": "查看日志中变更后的操作，使用 nvidia-smi -q 核对当前的 GPU Recovery Action。"
         },
         {
           "key": "previous",
-          "label": "回看前序事件",
-          "text": "在同一启动周期沿进程和设备往前找，核对作业终止、运维操作和更早的异常。"
+          "label": "触发原因",
+          "text": "检查同一 GPU 此前报告的 Xid，确认触发恢复操作的错误。"
         }
       ],
       "architectures": {
@@ -3299,19 +3299,19 @@
       "row": null
     },
     "155": {
-      "title": "软件触发的 NVLink 状态变化",
-      "description": "比对休眠、管理操作与链路下线时间，确认是否为计划内变更。",
+      "title": "软件触发的 NVLink 状态变更",
+      "description": "软件请求关闭链路或切换到休眠状态时，驱动可能记录此事件。",
       "symbol": "NVLINK_SW_DEFINED_ERROR",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "状态检查",
+          "text": "核对链路下线时间和设备恢复要求。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "后续处理",
+          "text": "检查电源管理或维护操作记录，确认链路状态变化是否符合预期。"
         }
       ],
       "architectures": {
@@ -3325,19 +3325,19 @@
       "row": null
     },
     "156": {
-      "title": "资源退役已记录",
-      "description": "确认资源类型和待生效状态，维护前后对比可用资源，避免混同行重映射计数。",
+      "title": "GPU 资源退役",
+      "description": "驱动记录了停用部分 GPU 资源的事件。",
       "symbol": "RESOURCE_RETIREMENT_EVENT",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "状态检查",
+          "text": "从原始记录确认资源类型和是否需要复位。"
         },
         {
           "key": "retire",
-          "label": "验证修复状态",
-          "text": "区分待生效、已生效和失败。维护后用同一 UUID 复查计数、容量及可用性。"
+          "label": "后续处理",
+          "text": "维护后检查可用资源数量。资源退役与显存行重映射应分别统计。"
         }
       ],
       "architectures": {
@@ -3351,19 +3351,19 @@
       "row": null
     },
     "157": {
-      "title": "资源退役未完成",
-      "description": "找出无法隔离的资源及此前的 156，核对健康状态是否持续异常。",
+      "title": "GPU 资源退役失败",
+      "description": "驱动未能停用指定的 GPU 资源。",
       "symbol": "RESOURCE_RETIREMENT_FAILURE",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "状态检查",
+          "text": "检查故障资源的类型和设备健康状态。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "后续处理",
+          "text": "核对此前的 Xid 156。若故障持续，提交设备供应商分析。"
         }
       ],
       "architectures": {
@@ -3378,18 +3378,18 @@
     },
     "158": {
       "title": "GPU 严重超时",
-      "description": "保存最后一次可用的设备快照，对照同一主机的总线和固件超时。",
+      "description": "GPU 操作超时，设备可能已停止响应。",
       "symbol": "GPU_FATAL_TIMEOUT",
       "actions": [
         {
           "key": "reset",
-          "label": "评估复位范围",
-          "text": "暂停派发，保存现场。按设备恢复状态和平台规程确认受影响的卡组，获批并排空后再安排复位。"
+          "label": "处理建议",
+          "text": "暂停分配新作业，保存最近一次有效的设备状态和恢复要求。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "相关日志",
+          "text": "检查同一时段的 PCIe、固件和主机超时记录。"
         }
       ],
       "architectures": {
@@ -3403,19 +3403,19 @@
       "row": null
     },
     "159": {
-      "title": "C2C 上的 CHI 非数据异常",
-      "description": "回看 UVM 映射与 CPU 侧互连记录。若找不到上游事件，按独立异常跟进。",
+      "title": "CHI 非数据传输异常",
+      "description": "通过 C2C 互连的 GPU 报告 CHI 非数据类错误。",
       "symbol": "ROBUST_CHANNEL_CHI_NON_DATA_ERROR",
       "actions": [
         {
           "key": "previous",
-          "label": "回看前序事件",
-          "text": "在同一启动周期沿进程和设备往前找，核对作业终止、运维操作和更早的异常。"
+          "label": "故障信息",
+          "text": "检查统一虚拟内存（UVM）的地址映射及 CPU 侧互连日志。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "排查方法",
+          "text": "若未发现其他关联错误，保留原始状态码并提交设备供应商分析。"
         }
       ],
       "architectures": {
@@ -3429,19 +3429,19 @@
       "row": null
     },
     "160": {
-      "title": "通道退役已记录",
-      "description": "按通道追踪所属进程，区分一次清理和同一程序反复失去通道。",
+      "title": "GPU 通道退役",
+      "description": "驱动记录了通道退役事件。",
       "symbol": "CHANNEL_RETIREMENT_EVENT",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "状态检查",
+          "text": "根据通道号确定所属进程及退出状态。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "后续处理",
+          "text": "检查同一应用是否反复发生通道退役，核对软件版本和此前的异常。"
         }
       ],
       "architectures": {
@@ -3455,19 +3455,19 @@
       "row": null
     },
     "161": {
-      "title": "通道退役未完成",
-      "description": "对比 160 和残留上下文，检查同一软件版本是否持续出现清理失败。",
+      "title": "GPU 通道退役失败",
+      "description": "驱动未能完成指定通道的退役操作。",
       "symbol": "CHANNEL_RETIREMENT_FAILURE",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "状态检查",
+          "text": "检查该通道是否仍有活动上下文。"
         },
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "后续处理",
+          "text": "核对同一进程的 Xid 160 和驱动日志，确认是否反复出现。"
         }
       ],
       "architectures": {
@@ -3481,14 +3481,14 @@
       "row": null
     },
     "162": {
-      "title": "功率平滑重新接入",
-      "description": "与此前的 163 配对，观察温度恢复后功率波动是否收敛。",
+      "title": "功率平滑功能恢复",
+      "description": "GPU 已重新启用功率平滑电路。",
       "symbol": "PSHC_REENGAGED",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "检查方法",
+          "text": "核对上一次 Xid 163 的时间，检查温度和功率波动是否恢复正常。"
         }
       ],
       "architectures": {
@@ -3502,19 +3502,19 @@
       "row": null
     },
     "163": {
-      "title": "功率平滑退出",
-      "description": "区分温度保护和超时，核对散热趋势及功率尖峰。单凭此码无需复位。",
+      "title": "功率平滑功能停用",
+      "description": "GPU 已停用功率平滑电路。温度过高或操作超时均可能触发此事件。",
       "symbol": "PSHC_DISENGAGED",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "状态检查",
+          "text": "检查温度和功率峰值。仅出现此事件时无需复位 GPU。"
         },
         {
           "key": "power",
-          "label": "检查供电路径",
-          "text": "比对电源遥测与负载峰值。涉及接插件的检查由合格人员按停机断电规程执行。"
+          "label": "后续处理",
+          "text": "根据日志中的停用原因检查散热条件或驱动超时记录。"
         }
       ],
       "architectures": {
@@ -3528,19 +3528,19 @@
       "row": null
     },
     "164": {
-      "title": "功率平滑寿命余量低",
-      "description": "评估失去平滑功能后供电系统能否承受负载变化，提前安排容量评审。",
+      "title": "功率平滑电路寿命不足",
+      "description": "功率平滑电路的剩余使用寿命已低于阈值。",
       "symbol": "PSHC_LOW_LIFETIME",
       "actions": [
         {
           "key": "power",
-          "label": "检查供电路径",
-          "text": "比对电源遥测与负载峰值。涉及接插件的检查由合格人员按停机断电规程执行。"
+          "label": "供电检查",
+          "text": "检查负载变化期间的功率峰值和供电余量。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "维护建议",
+          "text": "若设备运行依赖功率平滑功能，联系供应商安排维护。"
         }
       ],
       "architectures": {
@@ -3554,19 +3554,19 @@
       "row": null
     },
     "165": {
-      "title": "功率平滑寿命已耗尽",
-      "description": "确认功能状态，测算峰值余量。业务依赖平滑功能时与供应商评估更换方案。",
+      "title": "功率平滑电路寿命耗尽",
+      "description": "功率平滑电路已达到使用寿命上限，GPU 将无法继续使用该功能。",
       "symbol": "PSHC_ZERO_LIFETIME",
       "actions": [
         {
           "key": "power",
-          "label": "检查供电路径",
-          "text": "比对电源遥测与负载峰值。涉及接插件的检查由合格人员按停机断电规程执行。"
+          "label": "供电检查",
+          "text": "检查功率峰值是否超过系统供电能力。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "设备维护",
+          "text": "若业务要求启用功率平滑功能，与设备供应商确认更换方案。"
         }
       ],
       "architectures": {
@@ -3580,19 +3580,19 @@
       "row": null
     },
     "166": {
-      "title": "NVLink 加密尚未就绪",
-      "description": "在机密计算环境检查首次受保护传输与链路配置完成的先后。",
+      "title": "NVLink 加密配置未完成",
+      "description": "在机密计算（CC）模式下，链路完成加密配置前已收到受保护流量。",
       "symbol": "NVLINK_SECURE_CRYPTO_ERR",
       "actions": [
         {
           "key": "cc",
-          "label": "核对安全模式",
-          "text": "对照两端的机密计算配置与链路初始化顺序，保留状态码，勿导出密钥或关闭保护。"
+          "label": "状态检查",
+          "text": "核对两端的 CC 配置及链路初始化顺序。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "初始化顺序",
+          "text": "比较首次传输时间和加密配置完成时间。提交状态码时移除敏感信息。"
         }
       ],
       "architectures": {
@@ -3607,18 +3607,18 @@
     },
     "167": {
       "title": "PCIe 严重超时",
-      "description": "对齐根端口、交换芯片和设备侧记录，留意超时前的 AER 与链路训练。",
+      "description": "GPU 报告 PCIe 操作超时，设备通信可能中断。",
       "symbol": "PCIE_FATAL_TIMEOUT",
       "actions": [
         {
           "key": "previous",
-          "label": "回看前序事件",
-          "text": "在同一启动周期沿进程和设备往前找，核对作业终止、运维操作和更早的异常。"
+          "label": "状态检查",
+          "text": "检查超时前的 PCIe AER 和链路重新训练记录。"
         },
         {
           "key": "host",
-          "label": "隔离节点",
-          "text": "先确认任务影响和管理通道。按平台要求在维护窗口恢复主机，随后核对枚举、拓扑和健康检查。"
+          "label": "上游链路",
+          "text": "沿上游端口检查交换芯片和根端口的状态。若设备失联，参照 Xid 79 处理。"
         }
       ],
       "architectures": {
@@ -3632,19 +3632,19 @@
       "row": null
     },
     "168": {
-      "title": "写保护区异常与容量变化",
-      "description": "核对 WPR、ECC 开关与启动后的可用显存。更改配置前先确认该机型的恢复流程。",
+      "title": "GPU 可用显存减少",
+      "description": "写保护区域（WPR）发生错误，GPU 可用显存可能减少。",
       "symbol": "REDUCED_GPU_MEMORY_CAPACITY",
       "actions": [
         {
           "key": "observe",
-          "label": "先保留记录",
-          "text": "核对作业结果和邻近事件。仅有这条记录时，先跟踪变化。"
+          "label": "状态检查",
+          "text": "记录 ECC 模式、WPR 错误和启动后可用的显存容量。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "显存修复",
+          "text": "核对该型号支持的显存修复方式。调整 ECC 设置前，确认维护要求。"
         }
       ],
       "architectures": {
@@ -3658,19 +3658,19 @@
       "row": null
     },
     "169": {
-      "title": "SEC2 控制器停滞",
-      "description": "保留首个停滞位置、固件装载记录和驱动状态，确认是否在初始化期间发生。",
+      "title": "SEC2 控制器停止运行",
+      "description": "GPU 内部的 SEC2 控制器已停止执行固件任务。",
       "symbol": "SEC2_HALT_ERROR",
       "actions": [
         {
           "key": "stack",
-          "label": "比对版本",
-          "text": "将内核模块、固件和用户态库与最近一次成功运行的组合逐项对照。"
+          "label": "错误记录",
+          "text": "保存首次异常时的固件状态和驱动日志。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "驱动与固件",
+          "text": "检查故障是否发生在固件加载或设备初始化期间。"
         }
       ],
       "architectures": {
@@ -3684,19 +3684,19 @@
       "row": null
     },
     "170": {
-      "title": "机密计算链路中断信号",
-      "description": "核查 CC 模式与两端安全状态，另查 166 以区分初始化时序问题。",
+      "title": "NVLink 安全中断",
+      "description": "机密计算（CC）模式下，NVLink 报告安全相关中断。",
       "symbol": "NVLINK_SECURE_OTHER",
       "actions": [
         {
           "key": "cc",
-          "label": "核对安全模式",
-          "text": "对照两端的机密计算配置与链路初始化顺序，保留状态码，勿导出密钥或关闭保护。"
+          "label": "状态检查",
+          "text": "检查链路两端的 CC 模式和安全状态。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "后续处理",
+          "text": "若伴随 Xid 166，核对加密配置与首次数据传输的先后顺序。"
         }
       ],
       "architectures": {
@@ -3710,19 +3710,19 @@
       "row": null
     },
     "171": {
-      "title": "不可纠正错误定位到 DRAM",
-      "description": "对照同卡 48 与 DRAM 计数，确认是否为同一次错误的位置补充，再查行重映射。",
+      "title": "DRAM 不可纠正错误",
+      "description": "此事件将不可纠正的 ECC 错误定位到 DRAM，可作为 Xid 48 的补充信息。",
       "symbol": "UNCORRECTABLE_DRAM_ERROR",
       "actions": [
         {
           "key": "mem",
-          "label": "判断影响范围",
-          "text": "在同卡找 48、94、95、154 和 ECC 增量。先隔离有风险的作业，再按实际恢复要求处理。"
+          "label": "影响范围",
+          "text": "检查同一 GPU 的 Xid 48、DRAM 错误计数和错误隔离状态。"
         },
         {
           "key": "retire",
-          "label": "验证修复状态",
-          "text": "区分待生效、已生效和失败。维护后用同一 UUID 复查计数、容量及可用性。"
+          "label": "存储器检查",
+          "text": "核对行重映射状态。若与 Xid 48 对应同一次错误，仅统计一次。"
         }
       ],
       "architectures": {
@@ -3736,19 +3736,19 @@
       "row": null
     },
     "172": {
-      "title": "不可纠正错误定位到 SRAM",
-      "description": "对照同卡 48 与 SRAM 分项，记录阈值标志。显存行重映射无法解释全部片上错误。",
+      "title": "SRAM 不可纠正错误",
+      "description": "此事件将不可纠正的 ECC 错误定位到片上 SRAM，可作为 Xid 48 的补充信息。",
       "symbol": "UNCORRECTABLE_SRAM_ERROR",
       "actions": [
         {
           "key": "mem",
-          "label": "判断影响范围",
-          "text": "在同卡找 48、94、95、154 和 ECC 增量。先隔离有风险的作业，再按实际恢复要求处理。"
+          "label": "影响范围",
+          "text": "检查同一 GPU 的 Xid 48 及 SRAM 各项错误计数。"
         },
         {
           "key": "ticket",
-          "label": "整理复发证据",
-          "text": "按 UUID 汇总独立发生次数，附上首次报错前后的内核日志和版本组合交给维护方。"
+          "label": "存储器检查",
+          "text": "查看 SRAM 错误阈值标志。显存行重映射状态不反映 SRAM 的修复情况。"
         }
       ],
       "architectures": {
