@@ -1,4 +1,5 @@
 """Verify partial, reordered and multi-day Xid copies from original kernel lines."""
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from datetime import datetime
 import hashlib
@@ -17,6 +18,7 @@ _JOURNAL = re.compile(r'journalctl -b -?\d{1,2}')
 # byte. Ignore only this diagnostic, never a valid or conflicting serial.
 _FILL = re.compile(rb'NVRM: GPU [0-9a-fA-F:.]+: GPU serial number is (?:\xff|\\x(?:ffffffff|ff)){8,}\.')
 _CONTINUATIONS = (b'NVRM: nvidia-bug-report.sh ', b'NVRM: the NVIDIA kernel module is unloaded.')
+_CONTEXT = 128
 _SECOND = 1_000_000_000
 # Local rejection limit, not an estimate of the machine clock. A long
 # interval can pass only with matching non-Xid evidence at both ends.
@@ -32,6 +34,10 @@ class _Row(NamedTuple):
     digest: bytes
     role: str
     address: str | None
+
+
+def _has_reset(text):
+    return b'GPU reset executed:' in text or b'Time jumped backwards' in text
 
 
 def _stamp(value):
@@ -259,6 +265,17 @@ class SourceEvidence:
         self.disabled = (not isinstance(self.host, str) or not self.host
                          or not report.get('complete') or len(self.events) > 1024)
 
+    def outside_window(self, first, last, block):
+        """Can a header-free span be ignored under the current section?"""
+        if self.disabled or not self.section or self.section in self.invalid:
+            return True
+        if _has_reset(block):
+            return False
+        if self.section in _CURRENT or self.section == 'dmesg':
+            return False
+        i = bisect_left(self.wanted, first - _CONTEXT)
+        return i == len(self.wanted) or self.wanted[i] > last + _CONTEXT
+
     def feed(self, n, raw):
         if self.disabled:
             return
@@ -274,15 +291,15 @@ class SourceEvidence:
         s = self.section
         if not s or s in self.invalid:
             return
-        if b'GPU reset executed:' in text or b'Time jumped backwards' in text:
+        if _has_reset(text):
             self.invalid.add(s)
             return
         if b'NVRM:' not in text:
             return
         if s not in _CURRENT and s != 'dmesg':
-            while self.cursor < len(self.wanted) and self.wanted[self.cursor] < n-128:
+            while self.cursor < len(self.wanted) and self.wanted[self.cursor] < n-_CONTEXT:
                 self.cursor += 1
-            if self.cursor == len(self.wanted) or self.wanted[self.cursor] > n+128:
+            if self.cursor == len(self.wanted) or self.wanted[self.cursor] > n+_CONTEXT:
                 return
         if len(self.rows) >= 16384:
             self.disabled = True

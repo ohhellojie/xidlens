@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import gzip
 import hashlib
+import io
 import json
 import re
 import struct
@@ -147,6 +148,30 @@ class Outline:
         return self.items
 
 
+def _index_ascii(source, limit, text, index, digest, outline, count, output):
+    """Index a bounded run of complete ASCII rows without re-encoding each line."""
+    data = source.peek(1)[:min(limit, MAX_LINE, 65536)]
+    end = data.rfind(b'\n') + 1
+    if not end:
+        return None
+    data = data[:end]
+    if not data.isascii() or b'\0' in data:
+        return None
+    normalized = data.replace(b'\r\n', b'\n')
+    if b'\r' in normalized:
+        return None
+    digest.update(source.read(end))
+    text.write(normalized)
+    offsets = []
+    for row in normalized[:-1].decode('ascii').split('\n'):
+        offsets.append(output)
+        count += 1
+        output += len(row) + 1
+        outline.consume(row, count)
+    index.write(struct.pack(f'<{len(offsets)}Q', *offsets))
+    return end, count, output
+
+
 class Job:
     def __init__(self, key, revision, path, report, root):
         self.key, self.revision, self.path, self.report = key, revision, path, report
@@ -277,8 +302,19 @@ class LogStore:
         warnings = []
         try:
             with open_source(job.path, job.report, job) as source, job.text.open('xb') as text, job.index.open('xb') as index:
+                batch = type(source) in (io.BufferedReader, gzip.GzipFile)
+                next_probe = 1  # Always decode the first line separately (possible BOM).
                 while True:
                     core.check_cancel(job)
+                    if batch and count >= next_probe:
+                        result = _index_ascii(source, limit - used, text, index, digest, outline, count, output)
+                        if result:
+                            size, count, output = result
+                            used += size
+                            job.state = {'state':'indexing', 'lines':count}
+                            core.check_cancel(job)
+                        else:
+                            next_probe = count + 32
                     raw = source.readline(min(MAX_LINE, limit - used + 1))
                     if not raw: break
                     used += len(raw)

@@ -67,20 +67,67 @@ MESSAGE_HINTS = ('nvrm', 'nvidia', 'gpu', 'aer:', 'pcie bus error:', 'soft locku
                  'nvswitch', 'nv-fabricmanager', 'device handle', 'no devices', 'cpu', '\x1b', ',', '$', '#')
 UNAVAILABLE = {'', '—', 'n/a', 'na', 'none', 'unknown', 'not specified', 'not available', 'not supported', 'to be filled by o.e.m.', 'default string', '0'}
 
-# Frequent driver trace lines can account for gigabytes of a report. Match
-# complete payloads rather than suppressing all messages from a given GPU.
-DRIVER_TRACE = re.compile(
-    r'(?:gpuHandleSanityCheckRegReadError_\w+: Possible bad register read: addr: 0x[\da-fA-F]+,'
-    r'\s+regvalue: 0x[\da-fA-F]+,\s+error code: \w+|'
-    r'knvlinkUpdatePostRxDetectLinkMask_\w+: Failed to update Rx Detect Link mask!|'
-    r"knvlinkDiscoverPostRxDetLinks_\w+: Getting peer\d+'s postRxDetLinkMask failed!|"
-    r'_issueRpcLarge: rpcSendMessage failed with status 0x[\da-fA-F]+ for fn \d+!|'
-    r'nvAssertFailedNoLog: Assertion failed: 0 @ rpc\.c:\d+|'
-    r"API mismatch: the client '[\w. -]+' \(pid \d+\)|"
-    r'has the version [\d.]+, but this kernel module has|'
+# Frequent traces can account for gigabytes of a report. Match complete
+# payloads, not arbitrary messages from the same device or process.
+_VERSION = (
+    r'(?:has the version [\d.]+, but this kernel module has|'
     r'the version [\d.]+ +Please make sure that this|kernel module and all NVIDIA driver components|'
-    r'have the same version\.|GPU [\da-fA-F:.]+: rm_init_adapter failed, device minor number \d+)')
+    r'have the same version\.)')
+_REGISTER = (
+    r'gpuHandleSanityCheckRegReadError_\w+: Possible bad register read: addr: 0x[\da-fA-F]+,'
+    r' +regvalue: 0x[\da-fA-F]+, +error code: (?:Unknown )?\w+')
+_LINK = (
+    r'(?:knvlinkUpdatePostRxDetectLinkMask_\w+: Failed to update Rx Detect Link mask!|'
+    r"knvlinkDiscoverPostRxDetLinks_\w+: Getting peer\d+'s postRxDetLinkMask failed!)")
+_MISMATCH = r"API mismatch: the client '[\w. -]+' \(pid \d+\)"
+DRIVER_TRACE = re.compile('|'.join((
+    _VERSION, _LINK, _MISMATCH,
+    r'gpuHandleSanityCheckRegReadError_\w+: Possible bad register read: addr: 0x[\da-fA-F]+,'
+    r'\s+regvalue: 0x[\da-fA-F]+,\s+error code: \w+',
+    r'_issueRpcLarge: rpcSendMessage failed with status 0x[\da-fA-F]+ for fn \d+!',
+    r'nvAssertFailedNoLog: Assertion failed: 0 @ rpc\.c:\d+',
+    r'GPU [\da-fA-F:.]+: rm_init_adapter failed, device minor number \d+',
+)))
 INIT_LINE = re.compile(r'GPU (' + core.BDF + r'): RmInitAdapter failed! (\([0-9a-fA-Fx:]+\))')
+NETIR_ROW = re.compile(r'0x[0-9a-fA-F]{8}(?: +0x[0-9a-fA-F]{8}){1,3} *')
+
+# The byte matcher stops before any partial row, unknown suffix, control
+# character or non-ASCII data other than the explicit UTF-8 month marker.
+# Keep each alternative line-local (no dot wildcards or \s).
+_KERNEL_PREFIX = (
+    r'(?:(?:(?:[A-Z][a-z]{2}|\d{1,2}月) +\d{1,2} \d\d:\d\d:\d\d|'
+    r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\d+Z:-]{0,20}) [\w.-]{1,80} kernel: '
+    r'(?:\[ *\d+\.\d+\] )?|\[ *\d+\.\d+\] )NVRM: ')
+_TRACE_BODY = '|'.join((
+    r"API mismatch: the client '[\w.-]+' \(pid \d+\)", _REGISTER, _LINK,
+    r'_issueRpcAndWait: rpcSendMessage failed with status 0x[\da-fA-F]+ for fn \d+ sequence \d+!',
+    r'_intrServiceStallCommonCheckBegin: Failed GPU reg read : 0x[\da-fA-F]+\. Check whether GPU is present on the bus',
+    r'nvAssertOkFailedNoLog: Assertion failed: GPU lost from the bus \[NV_ERR_GPU_IS_LOST\] '
+    r'\(0x[\da-fA-F]+\) returned from _intrServiceStallCommonCheckBegin\(pGpu, pIntr, &pOldContext\) @ intr\.c:\d+',
+))
+_PLAIN_ROW = '|'.join((
+    NETIR_ROW.pattern,
+    r'entries\[\d+\] smPortNum \d+ portLID 0x[0-9a-fA-F]+',
+    r'\*{12,}(?: HEAVY SWEEP (?:START|END) \*+)?',
+    r'[0-9a-fA-F]{2,3}:(?: [0-9a-fA-F]{2}){16}',
+    r'(?!(?:lscpu|lspci)\b)[a-zA-Z0-9+/]{76}',
+    r'\[ *\d+\.\d+\] \(--\) NVIDIA\(GPU-\d+\): *(?:(?:DFP|CRT)-\d+: '
+    r'(?:disconnected|connected|Internal (?:DisplayPort|TMDS)|[\d.]+ MHz maximum pixel clock))?',
+    r' *NVRM: ' + _VERSION,  # Untimestamped continuations of one API mismatch.
+    _KERNEL_PREFIX + '(?:' + _TRACE_BODY + ')',
+))
+_PLAIN_BLOCK = re.compile((r'(?:(?=[^\r\n]{1,511}\r?\n)(?:' + _PLAIN_ROW + r')\r?\n)+').encode())
+_PLAIN_TEXT = re.compile(_PLAIN_ROW, re.ASCII)
+
+
+def _structured_candidate(line):
+    if line.isascii():
+        lower = line.lower()
+        if ('nvidia-nvswitch' not in lower and 'event-log' not in lower
+                and 'operational' not in lower):
+            return False
+    return STRUCTURED_TEXT.search(line)
+
 
 def digest(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -216,11 +263,28 @@ class Parser(BaseParser):
                     collector.consume('\n'*(self.structured_prefix_lines-1),1,self.section,self.boot)
                 collector.json_bytes=self.structured_prefix_bytes
             if json_candidate:collector.json_mode=True
-        elif not collector.json_mode and not collector.goe_enabled and not STRUCTURED_TEXT.search(line):
+        elif not collector.json_mode and not collector.goe_enabled and not _structured_candidate(line):
             if collector.sxid_pending and (core.section_boundary(line) or 'NVRM: loading' in line):
                 collector.sxid_pending.clear()
             return False
         return collector.consume(line,n,self.section,self.boot)
+
+    def _plain_rows(self):
+        # Even a non-event can terminate a table or affect the next line.
+        # Let the normal path handle the transition out of such a section.
+        diag = self.diagnostics
+        return not (self.current_gpu or self.pci_node or self.csv_columns or self.in_sysfs
+                    or self.filtered_smi.active or diag.snapshot or diag.tree_stack or diag.pci
+                    or diag.cpu_columns or diag.count >= 50000)
+
+    def plain_prefix(self, data):
+        if (self.structured.json_mode is not False or self.structured.goe_enabled
+                or self.subnet.block or self.remote_links.active or self.link_status.active
+                or self.slot_history.pending or self.slot_history.in_lids
+                or 'hostname' in self.section.lower() or not self._plain_rows()):
+            return 0
+        match = _PLAIN_BLOCK.match(data)
+        return match.end() if match else 0
 
     def _background_message(self, line, n):
         """A no-op only when no active section needs a row or a state reset."""
@@ -253,7 +317,12 @@ class Parser(BaseParser):
                 if match := INIT_LINE.fullmatch(message):
                     self.event('init', core.bdf(match[1]), match[2], n, line)
                     return
-            if line.startswith('0x') and re.fullmatch(r'0x[0-9a-fA-F]{8}(?: +0x[0-9a-fA-F]{8}){1,3} *', line):
+            if not line and n > 200 and self._plain_rows():
+                return
+            if line.startswith('0x') and NETIR_ROW.fullmatch(line):
+                return
+            if (n > 200 and 20 <= len(line) < 512 and self._plain_rows()
+                    and _PLAIN_TEXT.fullmatch(line) and 'hostname' not in self.section.lower()):
                 return
             if (line.startswith(('entries[', 'fmMajorVer ', 'baseVer ')) or
                     (line.startswith('[') and '] [INFO]' in line and
@@ -369,7 +438,7 @@ class Parser(BaseParser):
         # Explicit nvidia-smi CSV headers establish the BDF/identity mapping.
         if ',' in s:
             values=next(csv.reader([s]))
-            labels=[re.sub(r'\s*\[.*?\]\s*','',v).strip().lower() for v in values]
+            labels=[(re.sub(r'\s*\[.*?\]\s*','',v) if '[' in v else v).strip().lower() for v in values]
             aliases={'pci.bus_id':'pci','pci bus id':'pci','bus id':'pci','uuid':'uuid','gpu uuid':'uuid','serial':'serial','serial number':'serial','name':'model','gpu name':'model','index':'index'}
             columns={aliases[label]:i for i,label in enumerate(labels) if label in aliases}
             if 'pci' in columns and any(k in columns for k in ('uuid','serial','model')):

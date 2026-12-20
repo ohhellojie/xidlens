@@ -35,6 +35,14 @@ python app/main.py
 python -c "import sys, pathlib; sys.path.insert(0, 'app'); from parser import analyze; r = analyze(pathlib.Path('app/demo.txt'))[0]; print(len(r['gpus'])); [print(e['line'], e['code'], e['address']) for e in r['events']]"
 ```
 
+### 大日志的分块读取
+
+[parser.py](../app/parser.py) 的 `plain_prefix` 只批量处理格式完整、不会改变解析状态的连续行。遇到陌生后缀、表格、未收齐的端口映射或半行时，交回逐行解析。所有字节仍参与摘要计算，行号和解压上限不变。新增解析规则时，检查它能否匹配 `_PLAIN_ROW` 中的任意一行，并在 [test_bulk_parser.py](../tests/test_bulk_parser.py) 中补充反例。
+
+[原文索引](../app/log_reader.py) 在首次查看时单独构建。首行、混合编码、嵌入 NUL 和没有换行符的末行都需要核对。用 [test_log_reader.py](../tests/test_log_reader.py) 检查每个偏移量对应的文本和章节目录。
+
+比较性能时，分别计时文件导入到概览可用、解析、跨来源核对和首次打开原文。使用相同输入、并发数和程序构建方式，逐份对照内容摘要、设备身份、事件原始行号、配对关系、故障过程和拓扑。
+
 ## 修改前端与运行测试
 
 [持续集成](../.github/workflows/checks.yml) 在 Windows 和 Ubuntu 使用 Python 3.12、Node.js 24.22.1。先安装 `requirements-desktop.txt` 中适用于当前平台的依赖。在仓库根目录运行测试。

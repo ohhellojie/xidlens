@@ -264,8 +264,10 @@ class Collector:
     def consume(self, line, n):
         s = LOG_PREFIX.sub('', ANSI_CSI.sub('', line).strip())
         boundary = core.section_boundary(s)
-        command = re.search(r'\bnvidia-smi\s+topo\s+(-mp|-m)(?:\s|$)', s)
-        other_topo = re.search(r'\bnvidia-smi\s+topo\s+-(?!mp\b|m\b)\S+', s)
+        command = other_topo = None
+        if 'nvidia-smi' in s and 'topo' in s:
+            command = re.search(r'\bnvidia-smi\s+topo\s+(-mp|-m)(?:\s|$)', s)
+            other_topo = re.search(r'\bnvidia-smi\s+topo\s+-(?!mp\b|m\b)\S+', s)
         if boundary or command or other_topo or re.match(r'(?:\$\s*)?(?:sudo\s+)?(?:lspci|lscpu|nvidia-smi)\b', s):
             self.snapshot = self.matrix = self.pci = None
             self.hierarchy = []
@@ -280,7 +282,7 @@ class Collector:
             self.owner.r['complete'] = False
             self.owner.warn('状态与拓扑字段达到 50000 条保存上限。')
             return
-        if self.consume_lspci_tree(line, n):
+        if (self.tree_stack or '[' in line) and self.consume_lspci_tree(line, n):
             return
         m = core.SMI_GPU_RE.match(line)
         if m:

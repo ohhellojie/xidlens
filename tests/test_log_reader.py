@@ -43,6 +43,27 @@ class LogReaderTests(unittest.TestCase):
         self.assertEqual(meta['state'],'ready',meta)
         return meta
 
+    def test_batched_index_preserves_offsets_sections_and_fallback(self):
+        lines = ['NVIDIA bug report log file', '*** lspci'] + ['']*8400
+        lines += ['[ 11.42] heartbeat']*1023 + ['=== section ===', 'kernel: NVRM: Xid (PCI:0000:41:00): 79, lost']
+        lines += ['*** nvidia-smi -q', 'product']*250 + ['设备', 'before\0after', 'tail']
+        raw = b'\xef\xbb\xbf' + b''.join(
+            line.encode('gb18030') + (b'\n' if i % 2 else b'\r\n')
+            for i, line in enumerate(lines[:-1])) + b'tail'
+        lines[-2] = r'before\0after'
+        expected = Outline()
+        for i, line in enumerate(lines, 1):
+            expected.consume(line, i)
+        for name, data in [('bulk.log', raw), ('bulk.log.gz', gzip.compress(raw))]:
+            with self.subTest(name=name):
+                key, = self.add(data, name)
+                meta = self.ready(key)
+                self.assertEqual(meta['lines'], len(lines))
+                self.assertEqual(meta['outline'], expected.finish(len(lines)))
+                self.assertIn('GB18030', meta['encoding'])
+                for start in range(0, len(lines), 200):
+                    self.assertEqual(self.store.lines(key, key, start+1, 200)['lines'], lines[start:start+200])
+
     def test_exact_lines_and_evidence_addresses(self):
         key = self.add()[0]
         meta = self.ready(key)

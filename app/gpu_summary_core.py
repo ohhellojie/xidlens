@@ -7,6 +7,7 @@ import csv
 from datetime import date, datetime
 import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -54,10 +55,16 @@ def single_report(name):
 
 def section_boundary(line):
     s = line.strip()
-    return (line.startswith('*** ') and not line.startswith('*** ls:')) or (s.startswith('__________') and set(s) == {'_'}) or s.startswith('-- Boot ') or s == '-- Reboot --' or bool(COMMAND_RE.fullmatch(s))
+    return ((line.startswith('*** ') and not line.startswith('*** ls:'))
+            or (s.startswith('__________') and set(s) == {'_'})
+            or s.startswith('-- Boot ') or s == '-- Reboot --'
+            or (('lspci' in s or 'lscpu' in s or 'dmidecode' in s or 'nvidia-smi' in s)
+                and bool(COMMAND_RE.fullmatch(s))))
 
 def nvidia_driver_version(line):
-    match = re.match(r'^\s*\|?\s*(?:NVIDIA-SMI\s+\S+\s+)?Driver Version\s*:\s*(\d[\d.]+)(?=\s|\||$)', line, re.I)
+    if line.isascii() and 'version' not in line.lower():
+        return ''
+    match = re.match(r'^\s*(?:\|\s*)?(?:NVIDIA-SMI\s+\S+\s+)?Driver Version\s*:\s*(\d[\d.]+)(?=\s|\||$)', line, re.I)
     if not match and 'NVRM version:' in line:
         match = re.search(r'Kernel Module.*?(\d{3,}\.\d+(?:\.\d+)?)', line)
     return match[1] if match else ''
@@ -107,6 +114,9 @@ def timestamp(line):
 
 
 class Parser:
+    # Optional adapter hook returning the byte length of verified no-op lines.
+    plain_prefix = None
+
     def __init__(self, source, max_bytes=512*1024*1024, max_groups=2000, cancel_event=None, progress=None):
         self.cancel_event = cancel_event
         self.progress = progress
@@ -280,29 +290,32 @@ class Parser:
                             self.r['complete'] = False
                             self.warn('非零健康计数达到保存上限。')
         # 只提取实际记录；不把 lspci 的能力、掩码或 "UESta: ...-" 当成 AER 故障。
-        if 'NVRM:' in line:
-            m = XID_RE.search(line)
-            if m:
-                self.event('xid', bdf(m[1]), m[2], n, line)
+        lower = line.lower()
+        nvrm = 'NVRM:' in line
+        xid = XID_RE.search(line) if nvrm else None
+        if nvrm:
+            if xid:
+                self.event('xid', bdf(xid[1]), xid[2], n, line)
             m = INIT_RE.search(line)
             if m:
                 self.event('init', bdf(m[1]), m[2] or '', n, line)
-            if 'fallen off the bus' in line.lower() and not XID_RE.search(line):
+            if 'fallen off the bus' in lower and not xid:
                 m = BDF_RE.search(line)
                 self.event('fallen', bdf(m[1]) if m else None, '', n, line)
-            if not XID_RE.search(line) and re.search(r'(?:channel.*timed?\s*out|channel.*timeout)', line, re.I):
+            if not xid and 'channel' in lower and re.search(r'(?:channel.*timed?\s*out|channel.*timeout)', line, re.I):
                 m = BDF_RE.search(line)
                 self.event('channel', bdf(m[1]) if m else None, '', n, line)
         if 'AER:' in line or 'PCIe Bus Error:' in line:
             if re.search(r'PCIe Bus Error:|AER:.*(?:error|aer_status:\s*0x0*[1-9a-f]|severity=|Uncorrect|Corrected)', line, re.I):
                 m = BDF_RE.search(line)
                 self.event('aer', bdf(m[1]) if m else None, '', n, line)
-        if 'soft lockup' in line.lower() and ('watchdog' in line.lower() or 'BUG:' in line):
+        if 'soft lockup' in lower and ('watchdog' in lower or 'BUG:' in line):
             self.event('lockup', None, '', n, line)
-        if re.search(r'Unable to determine the device handle|Failed: No devices were found|NVIDIA-SMI has failed|^No devices were found', line, re.I):
+        if (('device handle' in lower or 'devices were found' in lower or 'nvidia-smi has failed' in lower or not line.isascii())
+                and re.search(r'Unable to determine the device handle|Failed: No devices were found|NVIDIA-SMI has failed|^No devices were found', line, re.I)):
             m = BDF_RE.search(line)
             self.event('smi_error', bdf(m[1]) if m else None, '', n, line)
-        if 'NVRM:' in line and not XID_RE.search(line) and re.search(r'uncorrectable.*ECC|ECC.*uncorrectable|double.bit.*ECC', line, re.I):
+        if nvrm and not xid and 'ecc' in lower and re.search(r'uncorrectable.*ECC|ECC.*uncorrectable|double.bit.*ECC', line, re.I):
             m = BDF_RE.search(line)
             self.event('ecc', bdf(m[1]) if m else None, '', n, line)
         if 'Error Code =' in line or 'Nonmemory error code' in line or 'NONMEMORY FAILURE' in line:
@@ -314,9 +327,27 @@ class Parser:
     def parse(self, stream):
         digest = hashlib.sha256()
         last_progress = 0
+        batch = self.plain_prefix if type(stream) in (io.BufferedReader, gzip.GzipFile) else None
+        next_probe = 200
         try:
             while True:
                 check_cancel(self.cancel_event)
+                # Only inspect buffered data. Do not read ahead into another
+                # archive member or bypass the decompressed byte budget.
+                if batch and self.r['lines_read'] >= next_probe:
+                    remaining = self.max_bytes - self.r['bytes_read']
+                    size = batch(stream.peek(1)[:min(remaining, 65536)])
+                    if size:
+                        block = stream.read(size)
+                        digest.update(block)
+                        self.r['bytes_read'] += size
+                        self.r['lines_read'] += block.count(b'\n')
+                        if self.progress and (now := time.monotonic()) - last_progress >= .15:
+                            self.progress(self.r['bytes_read'], self.r['lines_read'])
+                            last_progress = now
+                        check_cancel(self.cancel_event)
+                    else:
+                        next_probe = self.r['lines_read'] + 16
                 raw = stream.readline(min(1024*1024, self.max_bytes-self.r['bytes_read']+1))
                 if not raw:
                     break

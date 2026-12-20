@@ -384,12 +384,16 @@ class _Message(NamedTuple):
     xid: bool
 
 
+_SECTION_MARKERS = (b'___', b'*** ', b'-- Boot ', b'-- Reboot', b'journalctl', b'/var/log/', b'dmesg')
+
+
 class _Windows:
     """A streaming sink for copy_original. Retain only bounded context fingerprints."""
     def __init__(self, pairs, links, collectors=()):
         self.collectors = collectors
         self.expected = {n: (sec.encode(), digest) for a, sa, b, sb, _, ha, hb, *_ in links
                          for n, sec, digest in ((a, sa, ha), (b, sb, hb))}
+        self.next_expected = min(self.expected, default=None)
         self.verified = 0
         self.identities = defaultdict(set)
         self.require_uuid = {(a, b) for _, a, _, b, _, _, _, _, needs_id in links if needs_id}
@@ -402,13 +406,46 @@ class _Windows:
         self.number = 0
         self.tail = b''
 
+    def _outside_evidence(self, block, last):
+        # Header-free blocks may still contain identity conflicts, a target
+        # line or a collector's context window. Each is an independent veto.
+        while self.ranges and self.number + 1 > self.ranges[-1] + _RADIUS:
+            self.ranges.pop()
+        if self.ranges and self.ranges[-1] - _RADIUS <= last:
+            return False
+        if self.expected and self.next_expected <= last:
+            if self.next_expected not in self.expected:
+                self.next_expected = min(self.expected)
+            if self.next_expected <= last:
+                return False
+        for collector in self.collectors:
+            if isinstance(collector, SourceEvidence):
+                if not collector.outside_window(self.number + 1, last, block):
+                    return False
+            elif not isinstance(collector, (BootEvidence, CrashEvidence)) or collector.section:
+                return False
+        if self.section and self.require_uuid and b'GPU at PCI:' in block:
+            return False
+        return not any(token in block for token in _SECTION_MARKERS)
+
     def write(self, data):
         if not self.ranges and not self.expected and not self.collectors:
             return
-        lines = (self.tail + data).split(b'\n')
-        self.tail = lines.pop()
+        block = self.tail + data
+        end = block.rfind(b'\n') + 1
+        self.tail = block[end:]
         if len(self.tail) > MAX_LINE:
             raise ValueError('line too long')
+        if not end:
+            return
+        # Include the previous tail when checking for split headers.
+        # copy_original still hashes the entire input.
+        last = self.number + block.count(b'\n')
+        if self._outside_evidence(block, last):
+            self.number = last
+            return
+        lines = block.split(b'\n')
+        lines.pop()
         for raw in lines:
             self.number += 1
             for collector in self.collectors:
@@ -420,7 +457,7 @@ class _Windows:
                     continue
                 break
             text = raw.strip()
-            if text.startswith((b'___', b'*** ', b'-- Boot ', b'-- Reboot', b'journalctl', b'/var/log/', b'dmesg')):
+            if text.startswith(_SECTION_MARKERS):
                 header = _HEADER.fullmatch(text) or _SEQUENCE_HEADER.fullmatch(text) or _EXTRA.fullmatch(text)
                 self.section = header[1] if header else b''
             if self.require_uuid and self.section and b'GPU at PCI:' in text and len(text) <= 4096:
