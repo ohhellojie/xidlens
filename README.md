@@ -69,13 +69,13 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 - **导入**　支持 `nvidia-bug-report`、`dmesg`、`journalctl`、`nvidia-smi`、`lspci` 和 DCGM 诊断 JSON 等文件，可直接读取 `.gz`、`.zip`、`.tar`、`.tar.gz` 和 `.tgz`。
 - **导出**　设备清单可复制到 Excel 或导出 CSV。完整报告保存为 JSON，原始日志保存为 TXT。分享前请核对设备标识及日志内容。
 - **本地保存**　日志在本机解析。便携版默认把日志副本、报告、规则和设置放在程序旁的 `runtime/`，手动升级时请保留该目录。
-- **联网更新**　「偏好设置 → 软件与资料版本」可检查应用更新。本机版内置 NVIDIA 英文资料和项目中文译文。NVIDIA 外部解析规则需单独检查。软件自动检查默认开启，可在此关闭。
+- **联网更新**　「偏好设置 → 软件与资料版本」可检查应用更新。当前源码内置旧版 NVIDIA 英文资料和项目中文译文，随软件更新。NVIDIA 外部解析规则需单独检查。软件自动检查默认开启，可在此关闭。
 
 ## 文档与反馈
 
 [使用指南](docs/usage.md) · [状态判定与拓扑采集](docs/diagnostics.md) · [DCGM、SXid 与实验性 GOE](docs/structured-events.md)
 
-[Xid 规则](docs/catalog.md) · [资料包更新](docs/reference-packages.md) · [源码与构建](docs/development.md) · [贡献指南](CONTRIBUTING.md)
+[Xid 规则](docs/catalog.md) · [内置双语资料](docs/reference-packages.md) · [源码与构建](docs/development.md) · [贡献指南](CONTRIBUTING.md)
 
 遇到解析问题，请在 [Issue](https://github.com/ohhellojie/xidlens/issues/new?template=bug_report.yml) 中附上能复现问题的最小脱敏片段，并说明预期结果和实际结果。
 
@@ -83,4 +83,4 @@ XidLens 在本机解析 NVIDIA 日志。用 PCI 地址找到报错的 GPU，沿�
 
 本仓库的 XidLens 自有代码在 v2.1.0 之后采用 [GNU AGPL 第 3 版](LICENSE)（`AGPL-3.0-only`）。允许商业使用。分发程序时须遵守相应的源码提供义务。若修改后的程序支持网络交互，须向通过网络与其交互的用户显著提供免费获取该版本对应源码的方式。
 
-[已发布的 v2.1.0](https://github.com/ohhellojie/xidlens/tree/v2.1.0) 及更早的 MIT 版本保留[原许可](licenses/XidLens-MIT-LICENSE.txt)。自编双语目录与手册从资料版 2.0.0 起采用相同的 AGPL 许可。第三方组件和外部资料适用各自条款。其他授权须另行取得。详见[许可范围与依赖说明](NOTICE.md)。
+[已发布的 v2.1.0](https://github.com/ohhellojie/xidlens/tree/v2.1.0) 及更早的 MIT 版本保留[原许可](licenses/XidLens-MIT-LICENSE.txt)。内置的历史资料和相关译文不适用项目代码的 AGPL 许可。第三方组件和外部资料适用各自条款。其他授权须另行取得。详见[许可范围与依赖说明](NOTICE.md)。

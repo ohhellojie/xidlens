@@ -83,7 +83,7 @@ python tools/build_windows.py --local-bilingual
 python tools/smoke_ui.py --local-bilingual
 ```
 
-程序和构建记录保存在 `dist/bilingual/`。构建时核对两份内置资料的 SHA-256，并检查解析目录与中文条目是否一致。此分支仅供本机使用，保留公开构建与资料包的原有许可检查。不要将本机版推送或打包为公开发行版。
+程序和构建记录保存在 `dist/bilingual/`。构建时核对两份内置资料的 SHA-256，并检查解析目录与中文条目是否一致。该命令只生成本机构建。正式版和独立资料包仍须通过[发布核验](releasing.md)，当前历史资料未通过公开打包的许可检查。
 
 ## 提交前检查
 
